@@ -1,5 +1,5 @@
 // Fonctionnement hors ligne : on garde les fichiers de l'application en cache
-const CACHE = "gestion-depot-v3";
+const CACHE = "gestion-depot-v4";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));

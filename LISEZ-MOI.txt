@@ -11,6 +11,17 @@ Nouveautés de cette version :
    (lecteur Bluetooth, ou caméra du téléphone sur Android).
 
 
+SCAN À LA VENTE ET EFFACEMENT DES DONNÉES (nouveau)
+---------------------------------------------------
+ - Vente : zone « Scannez l'article » en haut. Après le scan, la fiche de
+   l'article s'affiche (prix unité, prix colis, stock). Scanner deux fois le
+   même article ajoute 1 à la quantité. Sur PC, la douchette marche même
+   sans cliquer dans la zone.
+ - Paramètres > Effacer les données (admin, mot de passe + mot EFFACER) :
+   « Effacer les opérations » garde produits, prix et mots de passe ;
+   « Tout effacer » remet l'application à neuf. Une sauvegarde complète est
+   faite juste avant.
+
 1) METTRE À JOUR (application déjà en ligne sur GitHub)
 ------------------------------------------------------
  a. Sur GitHub, dépôt gestion-depot : « Add file » > « Upload files »,

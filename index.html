@@ -92,6 +92,14 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(min-width:600px){#modal{align-items:center}#modal .boite{border-radius:18px}}
 .boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1;margin-top:0}
 .ferr{color:var(--rouge);font-size:14px;font-weight:600;margin-top:10px;white-space:pre-line}
+.scan{display:flex;gap:8px;padding:10px;border:2px dashed var(--vert2);border-radius:12px;background:var(--vertc)}
+.scan input{margin:0;background:var(--card);font-size:17px}
+.fiche{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.fiche.rupture{border-color:var(--rouge);background:var(--rose)}.fiche.alerte{background:var(--jaune)}
+.fn{font-size:19px;font-weight:800;line-height:1.2}.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.fg span{display:block;font-size:12px;color:var(--mut)}.fg b{font-size:16px;font-variant-numeric:tabular-nums}
+.fe{margin-top:8px;font-weight:700;color:var(--rouge)}.fe.j{color:var(--ink)}
+.danger{border-color:var(--rouge)}.danger h2{color:var(--rouge)}.danger button{width:100%;margin-bottom:8px;text-align:left}
 .aj3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
 .aj3 button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;min-height:60px}
 .aj3 b{display:block;font-size:15px}.aj3 span{font-size:12px;color:var(--mut)}
@@ -121,7 +129,7 @@ const ROLES={admin:"Administrateur",gerant:"Gérant"};
 const ACTIONS={INIT:"Création de l'application",CONNEXION:"Connexion",ECHEC_CONNEXION:"Mot de passe faux",DECONNEXION:"Déconnexion",
  VERROUILLAGE:"Verrouillage automatique",VENTE:"Vente",ENTREE:"Entrée de stock",ANNULATION:"Annulation",AJUSTEMENT:"Ajustement de stock",
  PRODUIT:"Produit créé",PRODUIT_MODIF:"Produit modifié",PRODUIT_SUPPR:"Produit supprimé",CLOTURE:"Clôture de caisse",
- TICKET:"Ticket imprimé",MDP:"Mot de passe changé",SECOURS:"Code de secours",PARAM:"Paramètres",SAUVEGARDE:"Sauvegarde",RESTAURATION:"Restauration",MIGRATION:"Mise à jour"};
+ TICKET:"Ticket imprimé",RESET:"Données effacées",MDP:"Mot de passe changé",SECOURS:"Code de secours",PARAM:"Paramètres",SAUVEGARDE:"Sauvegarde",RESTAURATION:"Restauration",MIGRATION:"Mise à jour"};
 let S=null,U=null,stockage="idb",dernierAct=Date.now(),echecs=0,bloqueJusqua=0;
 
 // ===================================================== utilitaires
@@ -273,17 +281,31 @@ async function scanCamera(){let flux;
   $("modal").classList.add("on");const vid=$("scv");vid.srcObject=flux;vid.play().catch(()=>{});$("scx").onclick=()=>stop(null);
   const boucle=async()=>{if(fini)return;try{const r=await det.detect(vid);if(r.length)return stop(r[0].rawValue)}catch(e){}setTimeout(boucle,250)};boucle()})}
 const parCode=code=>S.P.find(x=>x.code&&x.code===String(code).trim());
-function choisirParCode(code){code=String(code||"").trim();if(!code)return;const p=parCode(code);
- if(!p||!p.actif)return info(`Aucun produit avec le code-barres ${code}.`+(admin()?"\nAjoutez ce code dans la fiche du produit (onglet Produits).":"\nDemandez à l'administrateur de l'enregistrer."));
- V.pid=p.id;afficher();setTimeout(()=>{const q=$("vq");if(q){q.focus();q.select()}},50)}
+let audio=null;
+function bip(ok){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();
+ o.frequency.value=ok?1400:300;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(ok?.08:.3))}catch(e){}}
+const pcClavier=()=>matchMedia("(pointer:fine)").matches;
+function focusScan(){if(pcClavier()){const sc=$("vscan");if(sc)sc.focus()}}
+function choisirParCode(code){code=String(code||"").trim();const sc=$("vscan");if(sc)sc.value="";if(!code)return;const p=parCode(code);
+ if(!p||!p.actif){bip(false);return info(`Aucun produit avec le code-barres ${code}.`+(admin()?"\nAjoutez ce code dans la fiche du produit (onglet Produits).":"\nDemandez à l'administrateur de l'enregistrer."))}
+ if(onglet==="vente"&&V.pid===p.id&&$("vq")){$("vq").value=(parseInt($("vq").value)||0)+1;majVente()}
+ else{onglet="vente";V.pid=p.id;afficher()}
+ bip(true);focusScan()}
+// Lecteur de codes-barres (douchette) : il tape très vite puis « Entrée ». On le reconnaît même sans cliquer dans le champ.
+let tampon="",tDer=0,cibleScan=null,valAvant=null;
+document.addEventListener("keydown",e=>{if(!U||onglet!=="vente"||$("modal").classList.contains("on"))return;const t=e.target;
+ if(t&&t.id==="vscan")return;
+ const n=Date.now();if(n-tDer>80){tampon="";cibleScan=t;valAvant=t&&t.tagName==="INPUT"?t.value:null}tDer=n;
+ if(e.key==="Enter"){if(tampon.length>=4){e.preventDefault();if(cibleScan&&valAvant!==null)cibleScan.value=valAvant;choisirParCode(tampon)}tampon="";return}
+ if(e.key.length===1)tampon+=e.key},true);
 
 // ===================================================== VENTE
 const V={pid:null,mode:"detail"};
 const prixDefaut=p=>V.mode==="gros"?p.prix*p.upc:p.prix;
 function vVente(){const p=V.pid?prod(V.pid):null,ro=admin()?"":" readonly";
  return `<div class="grille"><section class="card"><h2>Nouvelle vente</h2>
- <div class="outils" style="margin:0"><input id="vscan" placeholder="Scanner ou taper un code-barres" autocomplete="off" aria-label="Code-barres">${CAMERA?`<button class="s" type="button" data-a="cam">Caméra</button>`:""}</div>
- <label>Produit<select id="vp">${opts(V.pid)}</select></label><div class="info" id="vinfo"></div>
+ <div class="scan"><input id="vscan" placeholder="Scannez l'article (ou tapez son code)" autocomplete="off" aria-label="Code-barres">${CAMERA?`<button class="s" type="button" data-a="cam">Caméra</button>`:""}</div>
+ <label>Produit<select id="vp">${opts(V.pid)}</select></label><div id="vfiche"></div>
  <div class="seg"><button type="button" data-a="mode" data-v="detail" class="${V.mode==="detail"?"on":""}">Au détail</button><button type="button" data-a="mode" data-v="gros" class="${V.mode==="gros"?"on":""}">En gros (colis)</button></div>
  <div class="row2"><label><span id="vlq">${V.mode==="gros"?"Nombre de colis":"Nombre d'unités"}</span><div class="qty"><button type="button" data-a="qte" data-v="-1" aria-label="Moins">−</button><input id="vq" inputmode="numeric" value="1"><button type="button" data-a="qte" data-v="1" aria-label="Plus">+</button></div></label>
  <label><span id="vlp">${V.mode==="gros"?"Prix d'un colis":"Prix d'une unité"}</span><input id="vx" inputmode="numeric" value="${p?prixDefaut(p):""}"${ro}></label></div>
@@ -294,7 +316,11 @@ function vVente(){const p=V.pid?prod(V.pid):null,ro=admin()?"":" readonly";
  <button class="p" type="button" data-a="vendre">Enregistrer la vente</button></section>
  <section class="card"><h3>${admin()?"Ventes du jour":"Mes ventes du jour"} <span id="vjt"></span></h3><div id="vl"></div>
  ${admin()?"":`<p class="note">Vous pouvez annuler une vente pendant ${S.cfg.delai} minutes, avec un motif. L'administrateur voit toutes les annulations.</p>`}</section></div>`}
-function majVente(){const p=V.pid?prod(V.pid):null;$("vinfo").textContent=p?`En stock : ${fQ(stock(p.id),p.upc)} (${p.upc} u/colis)`:"";
+function ficheArticle(p){const s=stock(p.id),e=s<=0?"rupture":(p.seuil&&s<=p.seuil*p.upc)?"alerte":"ok";
+ return `<div class="fiche ${e==="ok"?"":e}"><div class="fn">${esc(p.nom)}</div><div class="d">${[p.cat,p.code?"Code "+p.code:""].filter(Boolean).map(esc).join(" · ")||"&nbsp;"}</div>
+ <div class="fg"><div><span>Prix unité</span><b>${fF(p.prix)}</b></div><div><span>Colis de ${p.upc}</span><b>${fF(p.prix*p.upc)}</b></div><div><span>En stock</span><b>${esc(fQ(s,p.upc))}</b></div></div>
+ ${e==="rupture"?`<div class="fe">Rupture de stock : vente impossible</div>`:e==="alerte"?`<div class="fe j">Stock bas : pensez à recommander</div>`:""}</div>`}
+function majVente(){const p=V.pid?prod(V.pid):null;$("vfiche").innerHTML=p&&p.id?ficheArticle(p):"";
  try{$("vt").textContent=fF(num($("vq").value)*num($("vx").value))}catch(e){$("vt").textContent="—"}
  const l=S.M.filter(m=>estVente(m)&&m.d.startsWith(jour())&&(admin()||m.par===U)).reverse();
  $("vjt").textContent=fF(l.filter(m=>!m.an).reduce((a,m)=>a+m.m,0));
@@ -454,7 +480,7 @@ function vJournal(){return `<section class="card"><div id="jint"></div>${periode
  <button class="s" type="button" data-a="xjournal">Exporter</button></div>
  <p class="note">Le journal note tout ce qui se fait dans l'application. Personne ne peut le modifier : toute modification est détectée.</p>
  <div class="pied" id="jpied"></div><div id="jl"></div></section>`}
-const SURV=["ANNULATION","ECHEC_CONNEXION","AJUSTEMENT","MDP","SECOURS","RESTAURATION","PRODUIT_MODIF","PRODUIT_SUPPR"];
+const SURV=["RESET","ANNULATION","ECHEC_CONNEXION","AJUSTEMENT","MDP","SECOURS","RESTAURATION","PRODUIT_MODIF","PRODUIT_SUPPR"];
 const aSurveiller=e=>SURV.includes(e.a)||(e.a==="CLOTURE"&&/écart [−+]/.test(e.x))||(e.a==="VENTE"&&e.x.includes("prix modifié"));
 function filtreJournal(){const per=lirePer("j");JO.par=$("ju").value;JO.a=$("ja").value;
  return S.J.filter(e=>dans(e.d,per)&&(!JO.par||e.par===JO.par)&&(!JO.a||(JO.a==="!"?aSurveiller(e):e.a===JO.a))).reverse()}
@@ -479,7 +505,29 @@ function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt<
  <section class="card"><h2>Sauvegarde</h2><p class="d">${S.P.length} produits · ${S.M.length} opérations · ${S.J.length} lignes de journal</p>
  <div class="row2"><button class="s" type="button" data-a="psauv">Sauvegarder</button><button class="s" type="button" data-a="prest">Restaurer</button></div>
  ${stockage==="pc"&&INFO_PC?`<div class="bandeau v" style="margin-top:12px">Données dans le fichier :<br>${esc(INFO_PC.fichier)}<br>Copie automatique chaque jour dans :<br>${esc(INFO_PC.sauvegardes)}</div><button class="s" type="button" data-a="pdos" style="width:100%">Ouvrir le dossier des données</button>`:""}
- <p class="note">${stockage==="pc"?"Copiez aussi de temps en temps le dossier des données sur une clé USB.":"Faites une sauvegarde chaque semaine et envoyez-la par WhatsApp ou copiez-la sur une clé. Ne videz jamais les données du navigateur ou de l'application."}</p></section></div>`}
+ <p class="note">${stockage==="pc"?"Copiez aussi de temps en temps le dossier des données sur une clé USB.":"Faites une sauvegarde chaque semaine et envoyez-la par WhatsApp ou copiez-la sur une clé. Ne videz jamais les données du navigateur ou de l'application."}</p></section>
+ <section class="card danger"><h2>Effacer les données</h2>
+ <button class="s" type="button" data-a="reset" data-v="ops">Effacer les opérations<br><span class="d">garder les produits, les prix et les mots de passe</span></button>
+ <button class="s" type="button" data-a="reset" data-v="tout">Tout effacer<br><span class="d">comme une nouvelle installation</span></button>
+ <p class="note">Mot de passe administrateur demandé. Une sauvegarde est faite automatiquement juste avant.</p></section></div>`}
+async function reinitialiser(mode){const tout=mode==="tout";
+ const r=await formulaire(`<h2 style="color:var(--rouge)">${tout?"Tout effacer":"Effacer les opérations"}</h2>
+ <p>${tout?"Produits, ventes, entrées, caisse, journal et mots de passe seront supprimés.\nL'application redemandera la première configuration.":"Toutes les ventes, entrées, ajustements, clôtures de caisse et le journal seront supprimés.\nLes produits, les prix, les codes-barres et les mots de passe sont gardés.\nLe stock de chaque produit repart à zéro (à refaire avec « Corriger »)."}</p>
+ <p class="note">Une sauvegarde complète est faite juste avant l'effacement.</p>
+ <label>Mot de passe administrateur<input id="rm" type="password" autocomplete="current-password"></label>
+ <label>Écrivez EFFACER pour confirmer<input id="rk" autocomplete="off" autocapitalize="characters"></label>`,["Annuler","Effacer"],
+  (i,v)=>!v.rm?"Entrez le mot de passe administrateur.":v.rk.trim().toUpperCase()!=="EFFACER"?"Écrivez EFFACER pour confirmer.":null);
+ if(r.i!==1)return;
+ if(!await verifier(S.U.admin,r.v.rm)){await journal("ECHEC_CONNEXION","Mot de passe faux pour effacer les données");await sauver();return info("Mot de passe incorrect. Rien n'a été effacé.")}
+ const nom=`avant_effacement_${jour()}_${maintenant().slice(11).replace(/:/g,"")}.json`,nb=S.M.length;
+ await journal("RESET",`${tout?"Tout effacer":"Effacer les opérations"} demandé. Sauvegarde : ${nom}`);await sauver();
+ const copie=JSON.stringify(S);let ou="";
+ if(stockage==="pc"){try{ou=await api().sauvegarde_securite(nom,copie)}catch(e){return info("La sauvegarde a échoué : rien n'a été effacé.\n"+e.message)}}
+ else{telecharger(nom,copie,"application/json");ou="dans les téléchargements (ou là où vous l'avez partagée)"}
+ if(tout){S=migrer(null);delete S._ancien;U=null}
+ else{const seq=S.seq;S.M=[];S.C=[];S.J=[];S.seq=seq;await journal("RESET",`${nb} opérations effacées par l'administrateur. Sauvegarde avant effacement : ${nom}`)}
+ await sauver();onglet=tout?"vente":"stock";afficher();
+ info(`Données effacées.\n\nSauvegarde faite juste avant :\n${nom}\n${ou}`)}
 async function changerMdp(role){const min=role==="admin"?6:4;
  const r=await formulaire(`<h2>Mot de passe : ${ROLES[role]}</h2><label>Nouveau mot de passe (${min} caractères minimum)<input id="m1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="m2" type="password" autocomplete="new-password"></label>`,
   ["Annuler","Enregistrer"],(i,v)=>v.m1.length<min?`Au moins ${min} caractères.`:v.m1!==v.m2?"Les deux mots de passe sont différents.":null);
@@ -549,7 +597,7 @@ function afficher(){$("titre").textContent=S.cfg.nom;
  const ok=ONGLETS.filter(o=>o[4]||admin());if(!ok.some(o=>o[0]===onglet))onglet="vente";
  $("nav").hidden=false;$("qui").hidden=false;$("qui").textContent=ROLES[U];$("btnLock").hidden=false;
  $("nav").innerHTML=ok.map(o=>`<button type="button" data-t="${o[0]}" class="${o[0]===onglet?"on":""}">${o[1]}${o[0]==="journal"&&etatJournal?'<span class="pt">!</span>':""}</button>`).join("");
- const o=ONGLETS.find(x=>x[0]===onglet);$("vue").innerHTML=o[2]();if(o[3])o[3]()}
+ const o=ONGLETS.find(x=>x[0]===onglet);$("vue").innerHTML=o[2]();if(o[3])o[3]();if(onglet==="vente")focusScan()}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;onglet=b.dataset.t;afficher();scrollTo(0,0)});
 $("btnLock").addEventListener("click",()=>deconnecter());
 const vue=$("vue");
@@ -592,6 +640,7 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="psauv"){await journal("SAUVEGARDE",`${S.P.length} produits, ${S.M.length} opérations`);await sauver();telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json")}
  else if(a==="prest")$("fichier").click();
  else if(a==="pdos"&&stockage==="pc")api().ouvrir_dossier();
+ else if(a==="reset")reinitialiser(b.dataset.v);
  else if(a==="tessai")imprimer(ticketHTML({id:0,p:(actifs()[0]||{}).id,t:"D",u:2,m:2*((actifs()[0]||{}).prix||500),d:maintenant(),par:U,c:""},true));
  else if(a==="pscan"){let code=null;
   if(CAMERA){code=await scanCamera()}
