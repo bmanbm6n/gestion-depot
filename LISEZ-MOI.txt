@@ -1,76 +1,59 @@
-GESTION DÉPÔT DE BOISSONS - VERSION 2 (PC + Android + iPhone)
-=============================================================
+YO BEIDY - VERSION TÉLÉPHONE (Android / iPhone)
+===============================================
 
-UNE SEULE APPLICATION pour le PC, Android et iPhone (même apparence).
-Nouveau dans la version 2 :
- - Deux accès avec mot de passe : ADMINISTRATEUR (le patron) et GÉRANT (vendeur).
- - Journal infalsifiable : tout est noté (ventes, annulations, entrées,
-   connexions, mots de passe faux, changements de prix...).
- - Rien ne s'efface : une vente annulée reste visible, barrée, avec qui,
-   quand et pourquoi.
- - Clôture de caisse : le gérant déclare l'argent compté, l'écart est calculé.
- - À chaque connexion, l'admin voit ce qui s'est passé depuis sa dernière visite.
-
-
-1) QUI PEUT FAIRE QUOI
-----------------------
-GÉRANT : Vente (prix bloqué), Entrée de stock, voir le Stock, Clôture de caisse.
-         Il peut annuler SA vente pendant 10 minutes, avec un motif obligatoire.
-         Il ne peut pas annuler une entrée, corriger le stock, changer les prix,
-         voir l'historique, les rapports, le journal, ni restaurer une sauvegarde.
-ADMIN  : tout, plus Produits, Historique, Rapports, Journal, Paramètres
-         (mots de passe, délai d'annulation, verrouillage, sauvegardes).
-L'application se verrouille seule après 15 minutes sans utilisation.
+Nouveautés de cette version :
+ - Nouveau nom : Yo Beidy.
+ - Entrée de stock simplifiée (plus de fournisseur ni de n° de bon).
+ - Stock : trois boutons séparés : Corriger (après comptage), Retirer
+   (casse, perte), Ajouter.
+ - Ticket de caisse au format petite imprimante (58 ou 80 mm).
+ - Codes-barres préparés : champ dans la fiche produit, scan à la vente
+   (lecteur Bluetooth, ou caméra du téléphone sur Android).
 
 
-2) METTRE À JOUR (si la version 1 est déjà en ligne sur GitHub)
---------------------------------------------------------------
- a. Sur GitHub, dans le dépôt gestion-depot : « Add file » > « Upload files »,
-    glisser index.html et sw.js (remplacent les anciens) > Commit changes.
- b. Attendre 2 minutes. Sur chaque téléphone, ouvrir l'application AVEC
-    internet, la fermer et la rouvrir : la version 2 s'installe toute seule.
-    L'APK fait la même chose : PAS BESOIN de refaire l'APK.
- c. Au premier lancement : écran « Première configuration ».
-    LE PATRON DOIT LE FAIRE LUI-MÊME TOUT DE SUITE (sinon le premier venu
-    choisit le mot de passe admin). Les données existantes sont gardées.
- d. Noter le CODE DE SECOURS sur papier (sert si le mot de passe admin est
-    oublié). Le garder loin du dépôt.
- Chaque appareil (PC, téléphone) a ses propres données et ses propres mots
- de passe : faire la première configuration sur chacun.
+1) METTRE À JOUR (application déjà en ligne sur GitHub)
+------------------------------------------------------
+ a. Sur GitHub, dépôt gestion-depot : « Add file » > « Upload files »,
+    glisser index.html, sw.js et manifest.json > Commit changes.
+ b. Attendre 2 minutes, ouvrir l'application AVEC internet, la fermer et
+    la rouvrir : la nouvelle version s'installe. Les données sont gardées.
+ c. Le nom affiché en haut devient « Yo Beidy ».
 
 
-3) INSTALLER SUR LE PC (remplace l'ancien GestionDepot.exe)
-----------------------------------------------------------
- a. Ouvrir l'adresse https://VOTRE-NOM.github.io/gestion-depot/ dans
-    Microsoft Edge (ou Chrome).
- b. Edge : menu ... > Applications > « Installer ce site en tant qu'application ».
-    Chrome : icône d'installation à droite de la barre d'adresse.
- c. Une icône « Dépôt » apparaît sur le bureau / menu Démarrer. Elle s'ouvre
-    dans sa propre fenêtre et marche sans internet.
-
- Reprendre les données de l'ancienne version PC (si elle contenait de
- vraies données) :
- a. Copier convertir_ancienne_version_pc.py à côté de depot.db
- b. Dans ce dossier : python convertir_ancienne_version_pc.py depot.db
- c. Dans la nouvelle application (admin) : Paramètres > Restaurer >
-    choisir le fichier reprise_depot_....json, puis choisir les mots de passe.
+2) NOM SOUS L'ICÔNE DE L'APK (« Dépôt » -> « Yo Beidy »)
+--------------------------------------------------------
+Le contenu de l'APK se met à jour tout seul, mais le nom sous l'icône est
+fixé dans l'APK. Pour le changer, refaire l'APK sur pwabuilder.com :
+ a. Coller l'adresse GitHub > Package for stores > Android > Options.
+ b. App name : Yo Beidy ; Launcher name : Yo Beidy.
+ c. GARDER LE MÊME « Package ID » que la première fois (voir le Readme
+    du premier zip, ex. io.github.votrenom.twa).
+ d. Signing key : « Use mine » > envoyer l'ancien  signing.keystore
+    avec les mots de passe de  signing-key-info.
+ e. Installer le nouvel APK PAR-DESSUS l'ancien (sans désinstaller) :
+    les données restent.
+ Sans la même clé et le même Package ID, Android refuse la mise à jour.
 
 
-4) ANDROID / IPHONE
--------------------
-Android : APK déjà fait (il se met à jour tout seul), ou Chrome > ⋮ >
-          « Installer l'application ».
-iPhone  : Safari > Partager > « Sur l'écran d'accueil ». Toujours ouvrir
-          par l'icône.
+3) TICKET
+---------
+Paramètres > Ticket de caisse : largeur (58 ou 80 mm), téléphone, message,
+« Ticket d'essai ». Sur Android, il faut une imprimante thermique Bluetooth
+avec une application de service d'impression (ex. « RawBT ») ; l'application
+envoie le ticket au service d'impression d'Android.
+Une réimpression porte la mention DUPLICATA et est notée au journal.
 
 
-5) LIMITES À CONNAÎTRE (honnêtement)
-------------------------------------
-- Si quelqu'un efface les données de l'application (Paramètres Android >
-  Applications > Effacer les données), TOUT disparaît, journal compris.
-  L'admin s'en rend compte (écran « Première configuration ») mais ne peut
-  récupérer que la dernière sauvegarde. => SAUVEGARDE CHAQUE SEMAINE
-  (Paramètres > Sauvegarder), gardée par l'admin seul.
-- Une modification directe des données par un informaticien est détectée
-  (alerte rouge dans le Journal), mais pas empêchée.
-- Le gérant ne doit jamais connaître le mot de passe admin ni le code de secours.
+4) CODES-BARRES
+---------------
+ - Fiche produit : champ « Code-barres ».
+ - Vente : champ « Scanner ou taper un code-barres » + bouton « Caméra »
+   (Android avec Chrome uniquement ; pas sur iPhone).
+ - Un lecteur Bluetooth fonctionne partout : il « tape » le code.
+
+
+5) RAPPELS
+----------
+ - Le patron fait la première configuration et garde le code de secours.
+ - Sauvegarde chaque semaine (Paramètres > Sauvegarder).
+ - Ne jamais « Effacer les données » de l'application.

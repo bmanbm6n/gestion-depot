@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f4c3a">
-<title>Gestion Dépôt</title>
+<title>Yo Beidy</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -92,16 +92,26 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(min-width:600px){#modal{align-items:center}#modal .boite{border-radius:18px}}
 .boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1;margin-top:0}
 .ferr{color:var(--rouge);font-size:14px;font-weight:600;margin-top:10px;white-space:pre-line}
+.aj3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.aj3 button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;min-height:60px}
+.aj3 b{display:block;font-size:15px}.aj3 span{font-size:12px;color:var(--mut)}
+.aj3 button:nth-child(2) b{color:var(--rouge)}.aj3 button:nth-child(3) b{color:var(--vert2)}
+#ticket{display:none}
+@media print{body{padding:0!important;background:#fff!important}body>*:not(#ticket){display:none!important}
+ #ticket{display:block!important;color:#000;font:12px/1.35 ui-monospace,Consolas,"Courier New",monospace;padding:2mm 1mm}
+ .tk-c{text-align:center}.tk-g{font-weight:700;font-size:14px}.tk-l{border-top:1px dashed #000;margin:5px 0}
+ .tk-r{display:flex;justify-content:space-between;gap:6px}.tk-t{font-weight:700;font-size:15px}}
 .radio{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin-top:8px}.radio input{width:22px;min-height:22px;margin:0;flex:none}
 @media(prefers-reduced-motion:no-preference){#modal .boite{animation:monte .18s ease-out}@keyframes monte{from{transform:translateY(30px);opacity:0}}}
 </style>
 </head>
 <body>
-<header><h1 id="titre">Gestion Dépôt</h1><span class="qui" id="qui" hidden></span><button id="btnLock" type="button" hidden>Verrouiller</button></header>
+<header><h1 id="titre">Yo Beidy</h1><span class="qui" id="qui" hidden></span><button id="btnLock" type="button" hidden>Verrouiller</button></header>
 <div class="alerteMsg" id="msgStockage">Attention : ce navigateur n'enregistre pas les données. Elles seront perdues à la fermeture.</div>
 <nav id="nav" hidden></nav>
 <main id="vue"><p class="vide">Chargement…</p></main>
 <div id="modal"><div class="boite" id="boite"></div></div>
+<div id="ticket"></div><style id="pagestyle"></style>
 <input type="file" id="fichier" accept=".json,application/json" hidden>
 <script>
 {
@@ -111,7 +121,7 @@ const ROLES={admin:"Administrateur",gerant:"Gérant"};
 const ACTIONS={INIT:"Création de l'application",CONNEXION:"Connexion",ECHEC_CONNEXION:"Mot de passe faux",DECONNEXION:"Déconnexion",
  VERROUILLAGE:"Verrouillage automatique",VENTE:"Vente",ENTREE:"Entrée de stock",ANNULATION:"Annulation",AJUSTEMENT:"Ajustement de stock",
  PRODUIT:"Produit créé",PRODUIT_MODIF:"Produit modifié",PRODUIT_SUPPR:"Produit supprimé",CLOTURE:"Clôture de caisse",
- MDP:"Mot de passe changé",SECOURS:"Code de secours",PARAM:"Paramètres",SAUVEGARDE:"Sauvegarde",RESTAURATION:"Restauration",MIGRATION:"Mise à jour"};
+ TICKET:"Ticket imprimé",MDP:"Mot de passe changé",SECOURS:"Code de secours",PARAM:"Paramètres",SAUVEGARDE:"Sauvegarde",RESTAURATION:"Restauration",MIGRATION:"Mise à jour"};
 let S=null,U=null,stockage="idb",dernierAct=Date.now(),echecs=0,bloqueJusqua=0;
 
 // ===================================================== utilitaires
@@ -142,18 +152,30 @@ const DB={db:null,
   r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
  lire(){return new Promise((ok,ko)=>{const q=this.db.transaction("kv").objectStore("kv").get("etat");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
  ecrire(v){return new Promise((ok,ko)=>{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").put(v,"etat");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}};
+const MODE_PC=new URLSearchParams(location.search).has("pc");let INFO_PC=null;
+const api=()=>window.pywebview&&window.pywebview.api;
+function attendrePy(){return new Promise(ok=>{if(api()&&api().lire)return ok(true);
+ addEventListener("pywebviewready",()=>ok(true),{once:true});setTimeout(()=>ok(!!(api()&&api().lire)),10000)})}
 async function charger(){let d=null;
+ if(MODE_PC){if(!await attendrePy())throw new Error("Le programme n'a pas pu accéder au fichier de données. Fermez et relancez GestionDepot.exe.");
+  stockage="pc";const t=await api().lire();
+  if(t){try{d=JSON.parse(t)}catch(e){throw new Error("Le fichier de données est abîmé.\nNe faites rien d'autre : copiez la dernière copie du dossier « sauvegardes » à la place de depot_donnees.json.")}}
+  try{INFO_PC=await api().infos()}catch(e){}
+  S=migrer(d);return}
  try{await DB.ouvrir();d=await DB.lire()}
  catch(e){try{stockage="ls";d=JSON.parse(localStorage.getItem("gestion-depot")||"null")}catch(e2){stockage="aucun";$("msgStockage").style.display="block"}}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  S=migrer(d)}
 function migrer(d){d=d||{};const ancien=d.v&&d.v<2;
  d.seq=d.seq||1;d.P=d.P||[];d.M=d.M||[];d.J=d.J||[];d.C=d.C||[];d.U=d.U||null;
- d.cfg=Object.assign({nom:"Gestion Dépôt de Boissons",delai:10,inactif:15},d.cfg||{});
+ d.cfg=Object.assign({nom:"Yo Beidy",delai:10,inactif:15,papier:"80",ticketAuto:false,merci:"Merci de votre visite !",tel:""},d.cfg||{});
+ if(d.cfg.nom==="Gestion Dépôt de Boissons")d.cfg.nom="Yo Beidy";
+ for(const p of d.P)p.code=p.code||"";
  for(const m of d.M)m.par=m.par||"admin";
  d.v=2;d._ancien=ancien;return d}
 async function sauver(){
- try{if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem("gestion-depot",JSON.stringify(S));}
+ try{if(stockage==="pc"){const r=await api().ecrire(JSON.stringify(S));if(r!==true)throw new Error(String(r))}
+  else if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem("gestion-depot",JSON.stringify(S));}
  catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.")}}
 
 // ===================================================== mots de passe et journal
@@ -187,7 +209,9 @@ const info=m=>formulaire(`<p>${esc(m)}</p>`,["OK"]);
 const demander=async(m,oui="Confirmer")=>(await formulaire(`<p>${esc(m)}</p>`,["Annuler",oui])).i===1;
 
 // ===================================================== export
-function telecharger(nom,contenu,type){const blob=new Blob([contenu],{type});
+function telecharger(nom,contenu,type){
+ if(stockage==="pc"){api().enregistrer_sous(nom,contenu).then(r=>{if(r)info("Fichier enregistré :\n"+r)}).catch(e=>info(e.message));return}
+ const blob=new Blob([contenu],{type});
  try{const f=new File([blob],nom,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nom}).catch(()=>{});return}}catch(e){}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 function csv(nom,ent,lignes){const c=v=>typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):`"${String(v??"").replace(/"/g,'""')}"`;
@@ -220,14 +244,45 @@ async function annuler(id){const m=S.M.find(x=>x.id===id);if(!m||!peutAnnuler(m)
  await sauver();afficher()}
 function ligneMvt(m,opt={}){const p=prod(m.p);const q=estVente(m)?qteVente(m):fQ(m.u,p.upc);
  return `<div class="ligne${m.an?" annule":""}"><div><div class="n">${esc(p.nom)}</div><div class="d">${opt.date?m.d.slice(0,16):m.d.slice(11,16)} · ${opt.type?esc(TYPES[m.t]):(m.t==="G"?"Gros":m.t==="D"?"Détail":esc(TYPES[m.t]))} · ${esc(q)}${m.c?" · "+esc(m.c):""}${m.n?" · "+esc(m.n):""}${admin()?` · <span class="chip">${ROLES[m.par]||esc(m.par)}</span>`:""}</div></div>
- <div class="r">${m.m?`<b>${fF(m.m)}</b>`:`<b>${esc(q)}</b>`}${peutAnnuler(m)?`<br><button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button>`:""}</div>
+ <div class="r">${m.m?`<b>${fF(m.m)}</b>`:`<b>${esc(q)}</b>`}<br>${estVente(m)&&!m.an?`<button class="x" type="button" data-a="ticket" data-id="${m.id}" style="color:var(--vert2)">Ticket</button>`:""}${peutAnnuler(m)?`<button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button>`:""}</div>
  ${m.an?`<div class="anl">Annulée le ${m.an.d.slice(0,16)} par ${ROLES[m.an.par]||esc(m.an.par)} : ${esc(m.an.motif)}</div>`:""}</div>`}
+
+// ===================================================== TICKET
+function ticketHTML(m,essai){const p=prod(m.p),c=S.cfg,nb=m.t==="G"?m.u/p.upc:m.u,pu=nb?m.m/nb:0,d=m.d;
+ return `<div class="tk-c tk-g">${esc(c.nom)}</div>${c.tel?`<div class="tk-c">Tél : ${esc(c.tel)}</div>`:""}<div class="tk-l"></div>
+ <div>${essai?"TICKET D'ESSAI":"Ticket n° "+m.id}</div><div>${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)} à ${d.slice(11,16)}</div><div>Vendeur : ${esc(ROLES[m.par]||m.par)}</div>
+ <div class="tk-l"></div><div class="tk-g">${esc(p.nom)}</div>
+ <div class="tk-r"><span>${nb} ${m.t==="G"?"colis":"u"} x ${fF(pu)}</span><span>${fF(m.m)}</span></div>${m.t==="G"?`<div>(colis de ${p.upc})</div>`:""}${m.c?`<div>Client : ${esc(m.c)}</div>`:""}
+ <div class="tk-l"></div><div class="tk-r tk-t"><span>TOTAL</span><span>${fF(m.m)}</span></div>
+ ${m.an?`<div class="tk-c tk-g">*** VENTE ANNULÉE ***</div>`:""}${(m.tk||0)>1?`<div class="tk-c">DUPLICATA</div>`:""}
+ <div class="tk-l"></div><div class="tk-c">${esc(c.merci||"")}</div><div style="height:6mm"></div>`}
+function imprimer(html){const t=$("ticket"),l=S.cfg.papier==="58"?58:80;t.style.width=(l-6)+"mm";t.innerHTML=html;
+ $("pagestyle").textContent=`@media print{@page{size:${l}mm auto;margin:0}}`;
+ setTimeout(()=>{try{window.print()}catch(e){info("Impression impossible sur cet appareil.")}},80)}
+async function imprimerTicket(id){const m=S.M.find(x=>x.id===id);if(!m||!estVente(m))return;m.tk=(m.tk||0)+1;
+ await journal("TICKET",`Ticket n°${m.id}${m.tk>1?" (DUPLICATA n°"+(m.tk-1)+")":""} : ${prod(m.p).nom}, ${fF(m.m)}`,m.id);await sauver();imprimer(ticketHTML(m))}
+
+// ===================================================== CODES-BARRES
+const CAMERA=("BarcodeDetector" in window)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+async function scanCamera(){let flux;
+ try{flux=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){info("Caméra refusée ou indisponible.");return null}
+ let det;try{det=new BarcodeDetector()}catch(e){flux.getTracks().forEach(t=>t.stop());info("Le scan par caméra n'est pas disponible ici.");return null}
+ return new Promise(ok=>{let fini=false;const stop=v=>{if(fini)return;fini=true;flux.getTracks().forEach(t=>t.stop());$("modal").classList.remove("on");ok(v)};
+  $("boite").onclick=null;$("boite").onkeydown=null;
+  $("boite").innerHTML=`<h2>Scanner un code-barres</h2><video id="scv" playsinline muted style="width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover"></video><p class="note">Placez le code-barres devant la caméra.</p><div class="btns"><button class="s" type="button" id="scx">Annuler</button></div>`;
+  $("modal").classList.add("on");const vid=$("scv");vid.srcObject=flux;vid.play().catch(()=>{});$("scx").onclick=()=>stop(null);
+  const boucle=async()=>{if(fini)return;try{const r=await det.detect(vid);if(r.length)return stop(r[0].rawValue)}catch(e){}setTimeout(boucle,250)};boucle()})}
+const parCode=code=>S.P.find(x=>x.code&&x.code===String(code).trim());
+function choisirParCode(code){code=String(code||"").trim();if(!code)return;const p=parCode(code);
+ if(!p||!p.actif)return info(`Aucun produit avec le code-barres ${code}.`+(admin()?"\nAjoutez ce code dans la fiche du produit (onglet Produits).":"\nDemandez à l'administrateur de l'enregistrer."));
+ V.pid=p.id;afficher();setTimeout(()=>{const q=$("vq");if(q){q.focus();q.select()}},50)}
 
 // ===================================================== VENTE
 const V={pid:null,mode:"detail"};
 const prixDefaut=p=>V.mode==="gros"?p.prix*p.upc:p.prix;
 function vVente(){const p=V.pid?prod(V.pid):null,ro=admin()?"":" readonly";
  return `<div class="grille"><section class="card"><h2>Nouvelle vente</h2>
+ <div class="outils" style="margin:0"><input id="vscan" placeholder="Scanner ou taper un code-barres" autocomplete="off" aria-label="Code-barres">${CAMERA?`<button class="s" type="button" data-a="cam">Caméra</button>`:""}</div>
  <label>Produit<select id="vp">${opts(V.pid)}</select></label><div class="info" id="vinfo"></div>
  <div class="seg"><button type="button" data-a="mode" data-v="detail" class="${V.mode==="detail"?"on":""}">Au détail</button><button type="button" data-a="mode" data-v="gros" class="${V.mode==="gros"?"on":""}">En gros (colis)</button></div>
  <div class="row2"><label><span id="vlq">${V.mode==="gros"?"Nombre de colis":"Nombre d'unités"}</span><div class="qty"><button type="button" data-a="qte" data-v="-1" aria-label="Moins">−</button><input id="vq" inputmode="numeric" value="1"><button type="button" data-a="qte" data-v="1" aria-label="Plus">+</button></div></label>
@@ -235,6 +290,7 @@ function vVente(){const p=V.pid?prod(V.pid):null,ro=admin()?"":" readonly";
  ${admin()?"":`<p class="note">Prix fixé par l'administrateur.</p>`}
  <div class="total"><span>Total</span><b id="vt">0 F</b></div>
  <details><summary>Client, note${admin()?", date":""} (facultatif)</summary><label>Client<input id="vc" maxlength="60"></label><label>Note<input id="vn" maxlength="120"></label>${admin()?`<label>Date<input type="date" id="vj" value="${jour()}"></label>`:""}</details>
+ <label class="radio"><input type="checkbox" id="vtk"${V.tk??S.cfg.ticketAuto?" checked":""}> Imprimer le ticket</label>
  <button class="p" type="button" data-a="vendre">Enregistrer la vente</button></section>
  <section class="card"><h3>${admin()?"Ventes du jour":"Mes ventes du jour"} <span id="vjt"></span></h3><div id="vl"></div>
  ${admin()?"":`<p class="note">Vous pouvez annuler une vente pendant ${S.cfg.delai} minutes, avec un motif. L'administrateur voit toutes les annulations.</p>`}</section></div>`}
@@ -251,7 +307,7 @@ async function vendre(){const p=V.pid?prod(V.pid):null;if(!p||!p.id)return info(
  const m=ajouterMvt({p:p.id,t:V.mode==="gros"?"G":"D",u,m:q*x,c:$("vc").value,n:$("vn").value,j:admin()&&$("vj")?$("vj").value:null});
  const prixNormal=prixDefaut(p);
  await journal("VENTE",`${p.nom} : ${qteVente(m)} = ${fF(m.m)}${x!==prixNormal?` (prix modifié : ${fF(x)} au lieu de ${fF(prixNormal)})`:""}${m.c?", client "+m.c:""}`,m.id);
- await sauver();afficher()}
+ V.tk=$("vtk").checked;await sauver();afficher();if(V.tk)imprimerTicket(m.id)}
 
 // ===================================================== ENTRÉE
 const EN={pid:null};
@@ -259,8 +315,7 @@ function vEntree(){return `<div class="grille"><section class="card"><h2>Récept
  <label>Produit<select id="ep">${opts(EN.pid)}</select></label><div class="info" id="einfo"></div>
  <div class="row2"><label>Nombre de colis reçus<input id="ec" inputmode="numeric" value="0"></label><label>Unités en plus<input id="eu" inputmode="numeric" value="0"></label></div>
  <div class="total"><span>Total reçu</span><b id="et">0 u</b></div>
- <label>Fournisseur<input id="ef" maxlength="60"></label>
- <details><summary>Note${admin()?", date":""} (facultatif)</summary><label>Note / n° bon<input id="en" maxlength="120"></label>${admin()?`<label>Date<input type="date" id="ej" value="${jour()}"></label>`:""}</details>
+ ${admin()?`<details><summary>Date (si l'entrée date d'un autre jour)</summary><label>Date<input type="date" id="ej" value="${jour()}"></label></details>`:""}
  <button class="p" type="button" data-a="entree">Enregistrer l'entrée</button>
  ${admin()?"":`<p class="note">Une entrée enregistrée ne peut être annulée que par l'administrateur.</p>`}</section>
  <section class="card"><h3>Entrées des 30 derniers jours</h3><div id="el"></div></section></div>`}
@@ -272,36 +327,36 @@ async function entree(){const p=EN.pid?prod(EN.pid):null;if(!p||!p.id)return inf
  let c,u;try{c=num($("ec").value,true);u=num($("eu").value,true)}catch(e){return info(e.message)}
  const t=c*p.upc+u;if(t<=0)return info("Indiquez la quantité reçue.");
  if(!await demander(`Confirmer l'entrée de stock ?\n\n${p.nom}\n${c} colis de ${p.upc} + ${u} unités\n= ${t} unités au total`))return;
- const m=ajouterMvt({p:p.id,t:"E",u:t,c:$("ef").value,n:$("en").value,j:admin()&&$("ej")?$("ej").value:null});
- await journal("ENTREE",`${p.nom} : ${fQ(t,p.upc)} (${t} u)${m.c?", fournisseur "+m.c:""}`,m.id);await sauver();afficher()}
+ const m=ajouterMvt({p:p.id,t:"E",u:t,j:admin()&&$("ej")?$("ej").value:null});
+ await journal("ENTREE",`${p.nom} : ${fQ(t,p.upc)} (${t} u)`,m.id);await sauver();afficher()}
 
 // ===================================================== STOCK
 const ST={q:"",al:false};
 function etatStock(){const r=stocks();return actifs().map(p=>{const s=r.get(p.id)||0;const e=s<=0?"rupture":(p.seuil&&s<=p.seuil*p.upc)?"alerte":"ok";return{p,s,e,val:s*p.prix}})}
 function vStock(){return `<section class="card"><div class="outils"><input id="sq" placeholder="Rechercher…" value="${esc(ST.q)}">
- ${admin()?`<button class="s" type="button" data-a="ajust">Ajustement / casse</button><button class="s" type="button" data-a="xstock">Exporter</button>`:""}</div>
+ ${admin()?`<button class="s" type="button" data-a="xstock">Exporter</button>`:""}</div>
+ ${admin()?`<div class="aj3"><button type="button" data-a="ajust" data-v="="><b>Corriger</b><span>après comptage</span></button><button type="button" data-a="ajust" data-v="-"><b>Retirer</b><span>casse, perte</span></button><button type="button" data-a="ajust" data-v="+"><b>Ajouter</b><span>trouvé, retour</span></button></div>`:""}
  <label class="radio"><input type="checkbox" id="sal"${ST.al?" checked":""}> Seulement stock bas / rupture</label>
  <div id="sl" style="margin-top:8px"></div><div class="pied" id="spied"></div></section>`}
 function majStock(){const all=etatStock(),q=ST.q.toLowerCase();
- const l=all.filter(x=>(!q||x.p.nom.toLowerCase().includes(q)||(x.p.cat||"").toLowerCase().includes(q))&&(!ST.al||x.e!=="ok"));
- $("sl").innerHTML=l.length?l.map(x=>`<div class="ligne ${x.e==="ok"?"":x.e}"><div><div class="n">${esc(x.p.nom)}</div><div class="d">${esc(x.p.cat||"")} · ${x.s} unités · ${fF(x.p.prix)}/u</div></div><div class="r"><b>${esc(fQ(x.s,x.p.upc))}</b><br>${x.e==="rupture"?'<span class="chip r">Rupture</span>':x.e==="alerte"?'<span class="chip j">Stock bas</span>':`<span class="d">${fF(x.val)}</span>`}</div></div>`).join(""):`<p class="vide">${S.P.length?"Aucun produit ne correspond.":"Aucun produit pour l'instant."}</p>`;
+ const l=all.filter(x=>(!q||x.p.nom.toLowerCase().includes(q)||(x.p.cat||"").toLowerCase().includes(q)||(x.p.code||"")===ST.q.trim())&&(!ST.al||x.e!=="ok"));
+ $("sl").innerHTML=l.length?l.map(x=>`<div class="ligne ${x.e==="ok"?"":x.e}"><div><div class="n">${esc(x.p.nom)}</div><div class="d">${x.p.cat?esc(x.p.cat)+" · ":""}${x.s} unités · ${fF(x.p.prix)}/u</div></div><div class="r"><b>${esc(fQ(x.s,x.p.upc))}</b><br>${x.e==="rupture"?'<span class="chip r">Rupture</span>':x.e==="alerte"?'<span class="chip j">Stock bas</span>':`<span class="d">${fF(x.val)}</span>`}</div></div>`).join(""):`<p class="vide">${S.P.length?"Aucun produit ne correspond.":"Aucun produit pour l'instant."}</p>`;
  $("spied").textContent=`Valeur du stock (prix de vente) : ${fF(all.reduce((a,x)=>a+x.val,0))} · Stock bas : ${all.filter(x=>x.e==="alerte").length} · Ruptures : ${all.filter(x=>x.e==="rupture").length}`}
-async function ajustement(){
- const r=await formulaire(`<h2>Ajustement de stock</h2><label>Produit<select id="ap">${opts(null)}</select></label><div class="info" id="ainfo"></div>
- <label class="radio"><input type="radio" name="sens" value="=" checked> Corriger : il y a exactement… (après comptage)</label>
- <label class="radio"><input type="radio" name="sens" value="-"> Retirer (casse, perte)</label>
- <label class="radio"><input type="radio" name="sens" value="+"> Ajouter</label>
+const AJ={"=":["Corriger le stock","Ce que vous avez compté dans le dépôt","Correction après comptage"],
+ "-":["Retirer du stock","Quantité à retirer (casse, perte…)","Casse / perte"],"+":["Ajouter au stock","Quantité à ajouter","Ajout"]};
+async function ajustement(sens){const [titre,lq,mdef]=AJ[sens];
+ const r=await formulaire(`<h2>${titre}</h2><label>Produit<select id="ap">${opts(null)}</select></label><div class="info" id="ainfo"></div>
+ <p class="d" style="margin:10px 0 0">${lq}</p>
  <div class="row2"><label>Colis<input id="ac" inputmode="numeric" value="0"></label><label>Unités<input id="au" inputmode="numeric" value="0"></label></div>
- <label>Motif<input id="am" maxlength="120"></label>`,["Annuler","Valider"],(i,v)=>{const p=prod(Number(v.ap));if(!p.id)return "Choisissez un produit.";
-  const u=num(v.ac,true)*p.upc+num(v.au,true);if(v.sens!=="="&&u<=0)return "Indiquez une quantité.";
-  if(v.sens==="-"&&u>stock(p.id))return `Impossible : le stock n'est que de ${fQ(stock(p.id),p.upc)}.`;return null});
- if(r.i!==1)return;const v=r.v,p=prod(Number(v.ap)),act=stock(p.id);let u=num(v.ac,true)*p.upc+num(v.au,true),sens=v.sens,motif=v.am.trim();
+ <label>Motif${sens==="="?" (facultatif)":""}<input id="am" maxlength="120" placeholder="${mdef}"></label>`,["Annuler","Valider"],(i,v)=>{const p=prod(Number(v.ap));if(!p.id)return "Choisissez un produit.";
+  const u=num(v.ac,true)*p.upc+num(v.au,true);if(sens!=="="&&u<=0)return "Indiquez une quantité.";
+  if(sens==="-"&&u>stock(p.id))return `Impossible : le stock n'est que de ${fQ(stock(p.id),p.upc)}.`;return null});
+ if(r.i!==1)return;const v=r.v,p=prod(Number(v.ap)),act=stock(p.id);let u=num(v.ac,true)*p.upc+num(v.au,true),s2=sens,motif=v.am.trim()||mdef;
  if(sens==="="){const ec=u-act;if(ec===0)return info("Le stock est déjà correct.");
   if(!await demander(`${p.nom}\n\nStock dans l'application : ${fQ(act,p.upc)}\nStock compté : ${fQ(u,p.upc)}\n\nCorriger de ${ec>0?"+":"−"}${Math.abs(ec)} unités ?`))return;
-  sens=ec>0?"+":"-";u=Math.abs(ec);motif=motif||"Correction après comptage"}
- else motif=motif||(sens==="-"?"Casse / perte":"Ajout");
- const m=ajouterMvt({p:p.id,t:"A"+sens,u,n:motif});
- await journal("AJUSTEMENT",`${p.nom} : ${sens==="+"?"+":"−"}${u} u (${motif}). Stock : ${fQ(act,p.upc)} → ${fQ(stock(p.id),p.upc)}`,m.id);await sauver();afficher()}
+  s2=ec>0?"+":"-";u=Math.abs(ec)}
+ const m=ajouterMvt({p:p.id,t:"A"+s2,u,n:motif});
+ await journal("AJUSTEMENT",`${p.nom} : ${s2==="+"?"+":"−"}${u} u (${motif}). Stock : ${fQ(act,p.upc)} → ${fQ(stock(p.id),p.upc)}`,m.id);await sauver();afficher()}
 // mise à jour de l'info stock dans la boîte d'ajustement
 document.addEventListener("change",e=>{if(e.target.id==="ap"){const p=prod(Number(e.target.value));$("ainfo").textContent=p.id?`Stock actuel : ${fQ(stock(p.id),p.upc)}`:""}});
 
@@ -328,26 +383,28 @@ async function cloturer(){const c=caisseEnCours();let compte;try{if($("cc").valu
 // ===================================================== PRODUITS (admin)
 const PR={inact:false};
 function vProduits(){const l=S.P.filter(p=>PR.inact||p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
- return `<section class="card"><button class="p" type="button" data-a="fiche" style="margin:0 0 8px">+ Nouveau produit</button>
+ return `<section class="card"><div class="row2" style="margin-bottom:8px"><button class="p" type="button" data-a="fiche" style="margin:0">+ Nouveau produit</button><button class="s" type="button" data-a="pscan">Scanner un code</button></div>
  <label class="radio"><input type="checkbox" id="pin"${PR.inact?" checked":""}> Afficher les produits désactivés</label>
- <div style="margin-top:8px">${l.length?l.map(p=>`<div class="ligne" data-a="fiche" data-id="${p.id}" style="cursor:pointer"><div><div class="n">${esc(p.nom)}${p.actif?"":' <span class="chip">désactivé</span>'}</div><div class="d">${esc(p.cat||"Sans catégorie")} · ${p.upc} u/colis · alerte ${p.seuil||0} colis</div></div><div class="r"><b>${fF(p.prix)}</b>/u<br><span class="d">${fF(p.prix*p.upc)}/colis</span></div></div>`).join(""):`<p class="vide">Aucun produit. Touchez « Nouveau produit ».</p>`}</div></section>`}
-async function fiche(id){const p=id?S.P.find(x=>x.id===id):null,cats=[...new Set(S.P.map(x=>x.cat).filter(Boolean))];
+ <div style="margin-top:8px">${l.length?l.map(p=>`<div class="ligne" data-a="fiche" data-id="${p.id}" style="cursor:pointer"><div><div class="n">${esc(p.nom)}${p.actif?"":' <span class="chip">désactivé</span>'}</div><div class="d">${esc(p.cat||"Sans catégorie")} · ${p.upc} u/colis · alerte ${p.seuil||0} colis${p.code?" · code "+esc(p.code):""}</div></div><div class="r"><b>${fF(p.prix)}</b>/u<br><span class="d">${fF(p.prix*p.upc)}/colis</span></div></div>`).join(""):`<p class="vide">Aucun produit. Touchez « Nouveau produit ».</p>`}</div></section>`}
+async function fiche(id,codeNouveau){const p=id?S.P.find(x=>x.id===id):null,cats=[...new Set(S.P.map(x=>x.cat).filter(Boolean))];
  const bts=p?["Annuler","Supprimer","Enregistrer"]:["Annuler","Enregistrer"],iE=bts.length-1;
  const r=await formulaire(`<h2>${p?"Modifier le produit":"Nouveau produit"}</h2>
  <label>Nom du produit *<input id="fn" maxlength="60" value="${esc(p?p.nom:"")}"></label>
  <label>Catégorie<input id="fc" list="fcl" maxlength="40" value="${esc(p?p.cat:"")}"><datalist id="fcl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
  <div class="row2"><label>Unités par colis *<input id="fu" inputmode="numeric" value="${p?p.upc:1}"></label><label>Prix d'une unité *<input id="fx" inputmode="numeric" value="${p?p.prix:""}"></label></div>
  <label>Alerte stock bas (en colis)<input id="fs" inputmode="numeric" value="${p?p.seuil:0}"></label>
+ <label>Code-barres (facultatif)<input id="fb" maxlength="40" autocomplete="off" value="${esc(p?p.code:codeNouveau||"")}" placeholder="Scannez ou tapez le code"></label>
  ${p?`<label class="radio"><input type="checkbox" id="fa"${p.actif?" checked":""}> Produit actif</label>`:`<div class="row2"><label>Stock initial : colis<input id="fi" inputmode="numeric" value="0"></label><label>+ unités<input id="fiu" inputmode="numeric" value="0"></label></div>`}
  <p class="note">Exemple : casier de 24 bouteilles → 24 unités par colis. Le stock initial = ce qu'il y a dans le dépôt aujourd'hui.</p>`,bts,
  (i,v)=>{if(i!==iE)return null;const nom=v.fn.trim();if(!nom)return "Le nom est obligatoire.";
   if(S.P.some(x=>x.nom.toLowerCase()===nom.toLowerCase()&&(!p||x.id!==p.id)))return `Un produit nommé « ${nom} » existe déjà.`;
-  if(num(v.fu,true)<1)return "Unités par colis : au moins 1.";num(v.fx);num(v.fs);if(!p){num(v.fi,true);num(v.fiu,true)}return null});
+  if(num(v.fu,true)<1)return "Unités par colis : au moins 1.";
+  const cb=v.fb.trim(),aut=cb&&S.P.find(x=>x.code===cb&&(!p||x.id!==p.id));if(aut)return `Ce code-barres est déjà utilisé par « ${aut.nom} ».`;num(v.fx);num(v.fs);if(!p){num(v.fi,true);num(v.fiu,true)}return null});
  if(r.i===0)return;
  if(p&&r.i===1)return supprimer(p);
- const v=r.v,d={nom:v.fn.trim(),cat:v.fc.trim(),upc:num(v.fu,true),prix:num(v.fx),seuil:num(v.fs)};
+ const v=r.v,d={nom:v.fn.trim(),cat:v.fc.trim(),upc:num(v.fu,true),prix:num(v.fx),seuil:num(v.fs),code:v.fb.trim()};
  if(p){const ch=[];if(p.nom!==d.nom)ch.push(`nom « ${p.nom} » → « ${d.nom} »`);if(p.prix!==d.prix)ch.push(`prix ${fF(p.prix)} → ${fF(d.prix)}`);
-  if(p.upc!==d.upc)ch.push(`u/colis ${p.upc} → ${d.upc}`);if(p.seuil!==d.seuil)ch.push(`alerte ${p.seuil} → ${d.seuil} colis`);if((p.cat||"")!==d.cat)ch.push(`catégorie → ${d.cat||"aucune"}`);
+  if(p.upc!==d.upc)ch.push(`u/colis ${p.upc} → ${d.upc}`);if(p.seuil!==d.seuil)ch.push(`alerte ${p.seuil} → ${d.seuil} colis`);if((p.cat||"")!==d.cat)ch.push(`catégorie → ${d.cat||"aucune"}`);if((p.code||"")!==d.code)ch.push(`code-barres → ${d.code||"aucun"}`);
   if(p.actif!==!!v.fa)ch.push(v.fa?"réactivé":"désactivé");Object.assign(p,d,{actif:!!v.fa});
   if(ch.length)await journal("PRODUIT_MODIF",`${d.nom} : ${ch.join(", ")}`,p.id)}
  else{const ini=num(v.fi,true)*d.upc+num(v.fiu,true),np={id:S.seq++,...d,actif:true};S.P.push(np);
@@ -409,7 +466,11 @@ function majJournal(){$("jint").innerHTML=etatJournal?`<div class="bandeau r">�
 function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt</h2>
  <label>Nom affiché<input id="pnom" maxlength="50" value="${esc(S.cfg.nom)}"></label>
  <div class="row2"><label>Délai d'annulation du gérant (minutes)<input id="pdel" inputmode="numeric" value="${S.cfg.delai}"></label><label>Verrouillage auto. (minutes)<input id="pina" inputmode="numeric" value="${S.cfg.inactif}"></label></div>
- <button class="p" type="button" data-a="pcfg">Enregistrer</button></section>
+ <h2 style="margin-top:18px">Ticket de caisse</h2>
+ <div class="row2"><label>Largeur du papier<select id="ppap"><option value="58"${S.cfg.papier==="58"?" selected":""}>58 mm (petite)</option><option value="80"${S.cfg.papier!=="58"?" selected":""}>80 mm</option></select></label><label>Téléphone (sur le ticket)<input id="ptel" maxlength="30" value="${esc(S.cfg.tel)}"></label></div>
+ <label>Message en bas du ticket<input id="pmer" maxlength="60" value="${esc(S.cfg.merci)}"></label>
+ <label class="radio"><input type="checkbox" id="pauto"${S.cfg.ticketAuto?" checked":""}> Cocher « Imprimer le ticket » par défaut</label>
+ <div class="row2"><button class="s" type="button" data-a="tessai" style="margin-top:14px">Ticket d'essai</button><button class="p" type="button" data-a="pcfg">Enregistrer</button></div></section>
  <section class="card"><h2>Mots de passe</h2>
  <button class="s" type="button" data-a="pmdp" data-v="admin" style="width:100%;margin-bottom:8px">Changer le mot de passe administrateur</button>
  <button class="s" type="button" data-a="pmdp" data-v="gerant" style="width:100%;margin-bottom:8px">Changer le mot de passe du gérant</button>
@@ -417,7 +478,8 @@ function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt<
  <p class="note">Le code de secours permet de retrouver l'accès administrateur si vous oubliez votre mot de passe. Gardez-le sur papier, loin du dépôt.</p></section>
  <section class="card"><h2>Sauvegarde</h2><p class="d">${S.P.length} produits · ${S.M.length} opérations · ${S.J.length} lignes de journal</p>
  <div class="row2"><button class="s" type="button" data-a="psauv">Sauvegarder</button><button class="s" type="button" data-a="prest">Restaurer</button></div>
- <p class="note">Faites une sauvegarde chaque semaine et envoyez-la par WhatsApp ou copiez-la sur une clé. Ne videz jamais les données du navigateur ou de l'application.</p></section></div>`}
+ ${stockage==="pc"&&INFO_PC?`<div class="bandeau v" style="margin-top:12px">Données dans le fichier :<br>${esc(INFO_PC.fichier)}<br>Copie automatique chaque jour dans :<br>${esc(INFO_PC.sauvegardes)}</div><button class="s" type="button" data-a="pdos" style="width:100%">Ouvrir le dossier des données</button>`:""}
+ <p class="note">${stockage==="pc"?"Copiez aussi de temps en temps le dossier des données sur une clé USB.":"Faites une sauvegarde chaque semaine et envoyez-la par WhatsApp ou copiez-la sur une clé. Ne videz jamais les données du navigateur ou de l'application."}</p></section></div>`}
 async function changerMdp(role){const min=role==="admin"?6:4;
  const r=await formulaire(`<h2>Mot de passe : ${ROLES[role]}</h2><label>Nouveau mot de passe (${min} caractères minimum)<input id="m1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="m2" type="password" autocomplete="new-password"></label>`,
   ["Annuler","Enregistrer"],(i,v)=>v.m1.length<min?`Au moins ${min} caractères.`:v.m1!==v.m2?"Les deux mots de passe sont différents.":null);
@@ -501,7 +563,8 @@ vue.addEventListener("change",e=>{const id=e.target.id;
  else if(["hdu","hau","ht","hp","hu","he"].includes(id))majHisto();
  else if(["rdu","rau"].includes(id))majRapport();
  else if(["jdu","jau","ju","ja"].includes(id))majJournal()});
-vue.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lm")connexion()});
+vue.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="lm")connexion();
+ else if(e.target.id==="vscan"){e.preventDefault();choisirParCode(e.target.value)}});
 vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
  if(a==="role"){roleChoisi=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);$("lm").focus()}
  else if(a==="login")connexion();else if(a==="oubli")oubli();else if(a==="init")initialiser();
@@ -511,8 +574,10 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="qte"){let q=parseInt($("vq").value)||0;q=Math.max(1,q+Number(b.dataset.v));$("vq").value=q;majVente()}
  else if(a==="vendre")vendre();else if(a==="entree")entree();else if(a==="cloturer")cloturer();
  else if(a==="annuler")annuler(Number(b.dataset.id));
+ else if(a==="ticket")imprimerTicket(Number(b.dataset.id));
+ else if(a==="cam"){const c=await scanCamera();if(c)choisirParCode(c)}
  else if(!admin())return;
- else if(a==="ajust")ajustement();
+ else if(a==="ajust")ajustement(b.dataset.v);
  else if(a==="fiche")fiche(b.dataset.id?Number(b.dataset.id):null);
  else if(a==="per"){const k=b.dataset.k;PER[k]=bornes(b.dataset.v);$(k+"du").value=PER[k][0];$(k+"au").value=PER[k][1];({h:majHisto,r:majRapport,j:majJournal})[k]()}
  else if(a==="xstock")csv(`stock_${jour()}.csv`,["Produit","Catégorie","Stock","Unités","Prix unité","Valeur","État"],etatStock().map(x=>[x.p.nom,x.p.cat,fQ(x.s,x.p.upc),x.s,x.p.prix,x.val,{ok:"OK",alerte:"Stock bas",rupture:"Rupture"}[x.e]]));
@@ -521,10 +586,17 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="xjournal")csv(`journal_${jour()}.csv`,["N°","Date","Utilisateur","Action","Détail"],filtreJournal().map(e=>[e.i,e.d,ROLES[e.par]||e.par,ACTIONS[e.a]||e.a,e.x]));
  else if(a==="pcfg"){try{const d=num($("pdel").value,true),i=num($("pina").value,true);if(i<1)throw new Error("Verrouillage : au moins 1 minute.");
    const ch=[];if(S.cfg.nom!==$("pnom").value.trim())ch.push("nom");if(S.cfg.delai!==d)ch.push(`délai d'annulation ${S.cfg.delai} → ${d} min`);if(S.cfg.inactif!==i)ch.push(`verrouillage ${S.cfg.inactif} → ${i} min`);
-   S.cfg.nom=$("pnom").value.trim()||S.cfg.nom;S.cfg.delai=d;S.cfg.inactif=i;if(ch.length)await journal("PARAM",ch.join(", "));await sauver();afficher();info("Paramètres enregistrés.")}catch(x){info(x.message)}}
+   if(S.cfg.papier!==$("ppap").value)ch.push(`papier ${$("ppap").value} mm`);
+   S.cfg.nom=$("pnom").value.trim()||S.cfg.nom;S.cfg.delai=d;S.cfg.inactif=i;S.cfg.papier=$("ppap").value;S.cfg.tel=$("ptel").value.trim();S.cfg.merci=$("pmer").value.trim();S.cfg.ticketAuto=$("pauto").checked;V.tk=undefined;if(ch.length)await journal("PARAM",ch.join(", "));await sauver();afficher();info("Paramètres enregistrés.")}catch(x){info(x.message)}}
  else if(a==="pmdp")changerMdp(b.dataset.v);else if(a==="psec")nouveauSecours();
  else if(a==="psauv"){await journal("SAUVEGARDE",`${S.P.length} produits, ${S.M.length} opérations`);await sauver();telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json")}
- else if(a==="prest")$("fichier").click()});
+ else if(a==="prest")$("fichier").click();
+ else if(a==="pdos"&&stockage==="pc")api().ouvrir_dossier();
+ else if(a==="tessai")imprimer(ticketHTML({id:0,p:(actifs()[0]||{}).id,t:"D",u:2,m:2*((actifs()[0]||{}).prix||500),d:maintenant(),par:U,c:""},true));
+ else if(a==="pscan"){let code=null;
+  if(CAMERA){code=await scanCamera()}
+  else{const r=await formulaire(`<h2>Scanner un code</h2><label>Code-barres<input id="sc" autocomplete="off" placeholder="Scannez avec le lecteur ou tapez"></label>`,["Annuler","Valider"],(i,v)=>v.sc.trim()?null:"Scannez ou tapez un code.");if(r.i===1)code=r.v.sc.trim()}
+  if(code){const p=parCode(code);if(p)fiche(p.id);else fiche(null,code)}}});
 $("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!admin())return;
  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.P)||!Array.isArray(d.M)||!d.seq)throw new Error("Ce fichier n'est pas une sauvegarde de l'application.");
   if(!await demander(`Remplacer TOUTES les données par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)\n\nLes mots de passe deviennent ceux de la sauvegarde.`,"Remplacer"))return;
@@ -538,7 +610,7 @@ setInterval(()=>{if(U&&Date.now()-dernierAct>S.cfg.inactif*60000)deconnecter(`In
 
 // ===================================================== démarrage
 if(!window.crypto||!crypto.subtle){$("vue").innerHTML=`<div class="ecran card"><h2>Ouverture impossible</h2><p>Ouvrez l'application depuis son adresse https (GitHub Pages) ou depuis l'application installée.</p></div>`}
-else charger().then(()=>afficher());
+else charger().then(()=>afficher()).catch(e=>{$("vue").innerHTML=`<div class="ecran card"><h2>Ouverture impossible</h2><p style="white-space:pre-line">${esc(e.message)}</p></div>`});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>

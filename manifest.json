@@ -1,7 +1,7 @@
 {
-  "name": "Gestion Dépôt de Boissons",
-  "short_name": "Dépôt",
-  "description": "Ventes en gros et au détail, entrées et stock d'un dépôt de boissons",
+  "name": "Yo Beidy",
+  "short_name": "Yo Beidy",
+  "description": "Yo Beidy : ventes en gros et au détail, entrées et stock d'un dépôt de boissons",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
