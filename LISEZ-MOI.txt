@@ -1,51 +1,76 @@
-GESTION DÉPÔT DE BOISSONS - VERSION ANDROID (application web)
-==============================================================
+GESTION DÉPÔT DE BOISSONS - VERSION 2 (PC + Android + iPhone)
+=============================================================
 
-Mêmes fonctions que la version PC : produits, entrées de stock (avec
-confirmation), ventes en gros et au détail, stock restant avec alertes,
-correction du stock après comptage, historique, rapports, export Excel,
-sauvegarde / restauration. Fonctionne SANS internet une fois installée.
-
-ATTENTION : les données du téléphone et celles du PC sont SÉPARÉES.
-Une vente faite sur le téléphone n'apparaît pas sur le PC.
-
-
-1) METTRE L'APPLICATION EN LIGNE (une seule fois, gratuit, ~10 min)
-------------------------------------------------------------------
-Il faut une adresse https pour que le téléphone puisse l'installer.
-Méthode GitHub Pages :
- a. Créer un compte gratuit sur https://github.com
- b. « New repository » -> nom : gestion-depot -> Public -> Create
- c. « uploading an existing file » -> glisser les 6 fichiers de ce dossier
-    (index.html, manifest.json, sw.js, icon-192.png, icon-512.png,
-    LISEZ-MOI.txt) -> Commit changes
- d. Settings -> Pages -> Branch : main, dossier / (root) -> Save
- e. Après 1 à 2 minutes, l'adresse est :
-    https://VOTRE-NOM.github.io/gestion-depot/
+UNE SEULE APPLICATION pour le PC, Android et iPhone (même apparence).
+Nouveau dans la version 2 :
+ - Deux accès avec mot de passe : ADMINISTRATEUR (le patron) et GÉRANT (vendeur).
+ - Journal infalsifiable : tout est noté (ventes, annulations, entrées,
+   connexions, mots de passe faux, changements de prix...).
+ - Rien ne s'efface : une vente annulée reste visible, barrée, avec qui,
+   quand et pourquoi.
+ - Clôture de caisse : le gérant déclare l'argent compté, l'écart est calculé.
+ - À chaque connexion, l'admin voit ce qui s'est passé depuis sa dernière visite.
 
 
-2) INSTALLER SUR LE TÉLÉPHONE ANDROID
--------------------------------------
- a. Ouvrir l'adresse ci-dessus dans Chrome (avec internet, une fois).
- b. Menu ⋮ -> « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
- c. L'icône « Dépôt » apparaît. Ensuite, plus besoin d'internet.
+1) QUI PEUT FAIRE QUOI
+----------------------
+GÉRANT : Vente (prix bloqué), Entrée de stock, voir le Stock, Clôture de caisse.
+         Il peut annuler SA vente pendant 10 minutes, avec un motif obligatoire.
+         Il ne peut pas annuler une entrée, corriger le stock, changer les prix,
+         voir l'historique, les rapports, le journal, ni restaurer une sauvegarde.
+ADMIN  : tout, plus Produits, Historique, Rapports, Journal, Paramètres
+         (mots de passe, délai d'annulation, verrouillage, sauvegardes).
+L'application se verrouille seule après 15 minutes sans utilisation.
 
 
-3) EN FAIRE UN FICHIER .APK (facultatif)
-----------------------------------------
-Une fois l'étape 1 faite :
- a. Aller sur https://www.pwabuilder.com
- b. Coller l'adresse https://VOTRE-NOM.github.io/gestion-depot/ -> Start
- c. « Package for stores » -> Android -> « Download Package »
- d. Dans le .zip téléchargé, le fichier .apk s'installe sur les téléphones
-    (autoriser « Sources inconnues » à l'installation).
+2) METTRE À JOUR (si la version 1 est déjà en ligne sur GitHub)
+--------------------------------------------------------------
+ a. Sur GitHub, dans le dépôt gestion-depot : « Add file » > « Upload files »,
+    glisser index.html et sw.js (remplacent les anciens) > Commit changes.
+ b. Attendre 2 minutes. Sur chaque téléphone, ouvrir l'application AVEC
+    internet, la fermer et la rouvrir : la version 2 s'installe toute seule.
+    L'APK fait la même chose : PAS BESOIN de refaire l'APK.
+ c. Au premier lancement : écran « Première configuration ».
+    LE PATRON DOIT LE FAIRE LUI-MÊME TOUT DE SUITE (sinon le premier venu
+    choisit le mot de passe admin). Les données existantes sont gardées.
+ d. Noter le CODE DE SECOURS sur papier (sert si le mot de passe admin est
+    oublié). Le garder loin du dépôt.
+ Chaque appareil (PC, téléphone) a ses propres données et ses propres mots
+ de passe : faire la première configuration sur chacun.
 
 
-4) LES DONNÉES
---------------
-- Elles sont gardées dans le téléphone (dans Chrome / l'application).
-- NE JAMAIS « Effacer les données » de Chrome ou de l'application :
-  tout serait perdu.
-- Chaque semaine : bouton « Sauvegarde » en haut -> Sauvegarder,
-  puis envoyer le fichier par WhatsApp ou le copier ailleurs.
-- Pour récupérer : bouton « Sauvegarde » -> Restaurer -> choisir le fichier.
+3) INSTALLER SUR LE PC (remplace l'ancien GestionDepot.exe)
+----------------------------------------------------------
+ a. Ouvrir l'adresse https://VOTRE-NOM.github.io/gestion-depot/ dans
+    Microsoft Edge (ou Chrome).
+ b. Edge : menu ... > Applications > « Installer ce site en tant qu'application ».
+    Chrome : icône d'installation à droite de la barre d'adresse.
+ c. Une icône « Dépôt » apparaît sur le bureau / menu Démarrer. Elle s'ouvre
+    dans sa propre fenêtre et marche sans internet.
+
+ Reprendre les données de l'ancienne version PC (si elle contenait de
+ vraies données) :
+ a. Copier convertir_ancienne_version_pc.py à côté de depot.db
+ b. Dans ce dossier : python convertir_ancienne_version_pc.py depot.db
+ c. Dans la nouvelle application (admin) : Paramètres > Restaurer >
+    choisir le fichier reprise_depot_....json, puis choisir les mots de passe.
+
+
+4) ANDROID / IPHONE
+-------------------
+Android : APK déjà fait (il se met à jour tout seul), ou Chrome > ⋮ >
+          « Installer l'application ».
+iPhone  : Safari > Partager > « Sur l'écran d'accueil ». Toujours ouvrir
+          par l'icône.
+
+
+5) LIMITES À CONNAÎTRE (honnêtement)
+------------------------------------
+- Si quelqu'un efface les données de l'application (Paramètres Android >
+  Applications > Effacer les données), TOUT disparaît, journal compris.
+  L'admin s'en rend compte (écran « Première configuration ») mais ne peut
+  récupérer que la dernière sauvegarde. => SAUVEGARDE CHAQUE SEMAINE
+  (Paramètres > Sauvegarder), gardée par l'admin seul.
+- Une modification directe des données par un informaticien est détectée
+  (alerte rouge dans le Journal), mais pas empêchée.
+- Le gérant ne doit jamais connaître le mot de passe admin ni le code de secours.

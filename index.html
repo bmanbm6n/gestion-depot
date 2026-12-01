@@ -10,37 +10,41 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* VOICE: outil de caisse, net et rapide, lisible en plein soleil
-   IDEA: le carnet de dépôt / la caisse du comptoir
+   IDEA: le carnet de dépôt / la caisse du comptoir, avec son cahier de contrôle
    PICTURE: l'outil lui-même (formulaire de vente + total en grand)
-   COLOUR: vert bouteille dominant, blanc, ambre pour les actions
+   COLOUR: vert bouteille dominant, blanc, ambre pour les actions, rouge pour les alertes
    TYPE: police système (hors ligne), chiffres tabulaires
-   LAYOUT: barre du haut, contenu en une colonne, onglets en bas sur téléphone */
+   LAYOUT: barre du haut, une colonne sur téléphone, deux sur PC, onglets en bas sur téléphone */
 :root{color-scheme:light dark;
  --bg:light-dark(#f3f5f2,#0d1512);--card:light-dark(#fff,#16211d);--ink:light-dark(#14201b,#e8efe9);
  --mut:light-dark(#5d6b64,#9aaba2);--line:light-dark(#dfe5e0,#26342e);--vert:#0f4c3a;--vert2:light-dark(#0f4c3a,#2f9c78);
- --ambre:#f2a900;--rouge:light-dark(#b3261e,#ff8a80);--jaune:light-dark(#fff4cc,#3a3313);--rose:light-dark(#fde2e0,#3d1b19)}
+ --ambre:#f2a900;--rouge:light-dark(#b3261e,#ff8a80);--jaune:light-dark(#fff4cc,#3a3313);--rose:light-dark(#fde2e0,#3d1b19);--vertc:light-dark(#e9f3ee,#13261f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;
  padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:var(--vert);color:#fff;display:flex;align-items:center;gap:10px;
+header{position:sticky;top:0;z-index:5;background:var(--vert);color:#fff;display:flex;align-items:center;gap:8px;
  padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
-header h1{font-size:18px;margin:0;flex:1;font-weight:700}
-header button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:8px 12px;font-size:15px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);
- border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;background:none;color:var(--mut);padding:10px 0;font-size:12px;font-weight:600;min-height:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header h1{font-size:18px;margin:0;flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:8px 12px;font-size:15px;min-height:40px}
+.qui{font-size:13px;background:#ffffff22;border-radius:20px;padding:4px 10px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;overflow-x:auto;background:var(--card);
+ border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);scrollbar-width:none}
+nav button{flex:1 0 74px;border:0;background:none;color:var(--mut);padding:10px 4px;font-size:12.5px;font-weight:600;min-height:56px;white-space:nowrap}
 nav button.on{color:var(--vert2);box-shadow:inset 0 3px 0 var(--ambre)}
-@media(min-width:900px){body{padding-bottom:20px}nav{position:sticky;top:52px;bottom:auto;max-width:1100px;margin:0 auto;border:0;background:var(--bg)}
- nav button{font-size:15px;border-radius:10px}nav button.on{background:var(--card);box-shadow:inset 0 -3px 0 var(--ambre)}}
+nav button .pt{display:inline-block;background:var(--rouge);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;margin-left:3px}
+@media(min-width:900px){body{padding-bottom:20px}nav{position:sticky;top:60px;bottom:auto;max-width:1100px;margin:0 auto;border:0;background:var(--bg)}
+ nav button{font-size:15px;border-radius:10px;flex:1 0 auto;padding:10px 14px}nav button.on{background:var(--card);box-shadow:inset 0 -3px 0 var(--ambre)}}
 main{max-width:1100px;margin:0 auto;padding:12px}
 .grille{display:grid;gap:12px}
 @media(min-width:900px){.grille{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card+.card{margin-top:12px}.grille .card+.card{margin-top:0}
 h2{font-size:17px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 0}
 input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:4px;min-height:46px}
+input[readonly]{background:var(--vertc);color:var(--mut)}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--ambre);outline-offset:1px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px}
@@ -48,324 +52,494 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--ambre);out
 .seg button.on{background:var(--vert);color:#fff}
 .qty{display:flex;gap:6px;margin-top:4px}.qty input{margin:0;text-align:center}
 .qty button{flex:none;width:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px}
-.total{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px;padding:12px;border-radius:12px;background:light-dark(#e9f3ee,#13261f)}
-.total b{font-size:clamp(26px,8vw,34px);color:var(--vert2);font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--vertc)}
+.total b{font-size:clamp(26px,8vw,34px);color:var(--vert2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .info{font-size:14px;color:var(--vert2);margin-top:6px;min-height:20px;font-weight:600}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
 button.p{width:100%;margin-top:14px;background:var(--ambre);color:#1d1600;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:17px;min-height:52px}
 button.s{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;min-height:42px}
-button.x{background:none;border:0;color:var(--rouge);font-size:14px;padding:8px;min-height:40px}
+button.x{background:none;border:0;color:var(--rouge);font-size:14px;padding:8px 0 8px 8px;min-height:40px}
 details{margin-top:10px}summary{color:var(--mut);font-size:14px;cursor:pointer;padding:6px 0}
 .ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.ligne:last-child{border-bottom:0}.ligne .n{font-weight:650}.ligne .d{font-size:13px;color:var(--mut)}
+.ligne:last-child{border-bottom:0}.ligne .n{font-weight:650}.d{font-size:13px;color:var(--mut)}
 .ligne .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ligne.alerte{background:var(--jaune);margin:0 -14px;padding:10px 14px}.ligne.rupture{background:var(--rose);margin:0 -14px;padding:10px 14px}
-.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--mut)}
-.chip.r{background:var(--rouge);color:#fff}.chip.j{background:var(--ambre);color:#1d1600}
+.ligne.alerte{background:var(--jaune);margin:0 -14px;padding:10px 14px}.ligne.rupture,.ligne.annule{background:var(--rose);margin:0 -14px;padding:10px 14px}
+.ligne.annule .n,.ligne.annule .r b{text-decoration:line-through}
+.anl{grid-column:1/-1;font-size:13px;color:var(--rouge);font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.chip.r{background:var(--rouge);color:#fff}.chip.j{background:var(--ambre);color:#1d1600}.chip.v{background:var(--vert2);color:#fff}
 .outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .outils input,.outils select{width:auto;flex:1 1 140px;margin:0}
-.pied{font-weight:700;color:var(--vert2);margin-top:10px}
+.pied{font-weight:700;color:var(--vert2);margin:6px 0}
 .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .cartes div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
 .cartes span{display:block;font-size:13px;color:var(--mut)}.cartes b{font-size:clamp(18px,5vw,24px);font-variant-numeric:tabular-nums}
+.cartes .rouge b{color:var(--rouge)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vide{color:var(--mut);text-align:center;padding:20px 0;font-size:14px}
+.bandeau{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-weight:600;font-size:14px}
+.bandeau.r{background:var(--rose);color:var(--rouge)}.bandeau.v{background:var(--vertc);color:var(--vert2)}
 .alerteMsg{background:var(--rose);color:var(--rouge);padding:10px 14px;font-size:14px;display:none}
+.ecran{max-width:440px;margin:6vh auto 0}
+.ecran .logo{width:72px;height:72px;border-radius:18px;display:block;margin:0 auto 12px}
+.ecran h2{text-align:center;font-size:22px}
+.lien{background:none;border:0;color:var(--vert2);text-decoration:underline;font:inherit;font-size:14px;margin-top:14px;padding:8px;width:100%}
+.code{font:700 28px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;text-align:center;background:var(--jaune);border-radius:12px;padding:16px;margin:10px 0}
 #modal{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
 #modal.on{display:flex}
 #modal .boite{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:600px){#modal{align-items:center}#modal .boite{border-radius:18px}}
-.boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1}
-.radio{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin-top:8px}.radio input{width:22px;min-height:22px;margin:0}
+.boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1;margin-top:0}
+.ferr{color:var(--rouge);font-size:14px;font-weight:600;margin-top:10px;white-space:pre-line}
+.radio{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin-top:8px}.radio input{width:22px;min-height:22px;margin:0;flex:none}
 @media(prefers-reduced-motion:no-preference){#modal .boite{animation:monte .18s ease-out}@keyframes monte{from{transform:translateY(30px);opacity:0}}}
 </style>
 </head>
 <body>
-<header><h1>Gestion Dépôt de Boissons</h1><button id="btnMenu" type="button">Sauvegarde</button></header>
+<header><h1 id="titre">Gestion Dépôt</h1><span class="qui" id="qui" hidden></span><button id="btnLock" type="button" hidden>Verrouiller</button></header>
 <div class="alerteMsg" id="msgStockage">Attention : ce navigateur n'enregistre pas les données. Elles seront perdues à la fermeture.</div>
-<nav id="nav">
- <button data-t="vente" type="button">Vente</button><button data-t="entree" type="button">Entrée</button>
- <button data-t="stock" type="button">Stock</button><button data-t="produits" type="button">Produits</button>
- <button data-t="histo" type="button">Historique</button><button data-t="rapport" type="button">Rapports</button>
-</nav>
+<nav id="nav" hidden></nav>
 <main id="vue"><p class="vide">Chargement…</p></main>
 <div id="modal"><div class="boite" id="boite"></div></div>
 <input type="file" id="fichier" accept=".json,application/json" hidden>
 <script>
 {
-// ===================================================== données
+// ===================================================== constantes et état
 const TYPES={E:"Entrée",G:"Vente en gros",D:"Vente au détail","A+":"Ajustement +","A-":"Ajustement − (casse/perte)"};
-let S={v:1,seq:1,P:[],M:[]};
-let stockage="idb";
-const DB={db:null,
- ouvrir(){return new Promise((ok,ko)=>{const r=indexedDB.open("gestion-depot",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
-  r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
- lire(){return new Promise((ok,ko)=>{const q=this.db.transaction("kv").objectStore("kv").get("etat");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
- ecrire(v){return new Promise((ok,ko)=>{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").put(v,"etat");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}};
-async function charger(){
- try{await DB.ouvrir();const v=await DB.lire();if(v)S=v;}
- catch(e){try{stockage="ls";const v=localStorage.getItem("gestion-depot");if(v)S=JSON.parse(v);localStorage.setItem("gestion-depot-test","1")}
-  catch(e2){stockage="aucun";document.getElementById("msgStockage").style.display="block"}}
- try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-}
-async function sauver(){
- try{if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem("gestion-depot",JSON.stringify(S));}
- catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.")}
-}
+const ROLES={admin:"Administrateur",gerant:"Gérant"};
+const ACTIONS={INIT:"Création de l'application",CONNEXION:"Connexion",ECHEC_CONNEXION:"Mot de passe faux",DECONNEXION:"Déconnexion",
+ VERROUILLAGE:"Verrouillage automatique",VENTE:"Vente",ENTREE:"Entrée de stock",ANNULATION:"Annulation",AJUSTEMENT:"Ajustement de stock",
+ PRODUIT:"Produit créé",PRODUIT_MODIF:"Produit modifié",PRODUIT_SUPPR:"Produit supprimé",CLOTURE:"Clôture de caisse",
+ MDP:"Mot de passe changé",SECOURS:"Code de secours",PARAM:"Paramètres",SAUVEGARDE:"Sauvegarde",RESTAURATION:"Restauration",MIGRATION:"Mise à jour"};
+let S=null,U=null,stockage="idb",dernierAct=Date.now(),echecs=0,bloqueJusqua=0;
 
 // ===================================================== utilitaires
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fF=x=>Math.round(x||0).toLocaleString("fr-FR").replace(/ | /g," ")+" F";
+const fF=x=>(x<0?"−":"")+Math.round(Math.abs(x||0)).toLocaleString("fr-FR").replace(/ | /g," ")+" F";
 function fQ(u,upc){u=Math.round(u||0);upc=upc||1;if(upc<=1)return u+" u";const s=u<0?"-":"";u=Math.abs(u);
  const c=Math.floor(u/upc),r=u%upc;return s+(c&&r?`${c} colis + ${r} u`:c?`${c} colis`:`${r} u`)}
 const p2=n=>String(n).padStart(2,"0");
 const jour=(d=new Date())=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const maintenant=()=>{const d=new Date();return `${jour(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
 const horo=j=>(!j||j===jour())?maintenant():j+" 12:00:00";
+const minutesDepuis=d=>(Date.now()-new Date(d.replace(" ","T")).getTime())/60000;
 function num(v,entier){const t=String(v??"").replace(/\s/g,"").replace(",",".");if(t==="")return 0;const n=Number(t);
  if(!isFinite(n)||n<0||(entier&&!Number.isInteger(n)))throw new Error("Nombre invalide : "+v);return n}
-const prod=id=>S.P.find(p=>p.id===id);
+const prod=id=>S.P.find(p=>p.id===id)||{nom:"(produit supprimé)",upc:1,prix:0};
 const actifs=()=>S.P.filter(p=>p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
-function stocks(){const m=new Map();for(const x of S.M){const s=(x.t==="E"||x.t==="A+")?x.u:-x.u;m.set(x.p,(m.get(x.p)||0)+s)}return m}
+const estVente=m=>m.t==="G"||m.t==="D";
+const admin=()=>U==="admin";
+function stocks(){const r=new Map();for(const x of S.M){if(x.an)continue;const s=(x.t==="E"||x.t==="A+")?x.u:-x.u;r.set(x.p,(r.get(x.p)||0)+s)}return r}
 const stock=id=>stocks().get(id)||0;
 function opts(sel,vide="Choisir un produit…"){return `<option value="">${vide}</option>`+actifs().map(p=>`<option value="${p.id}"${p.id===sel?" selected":""}>${esc(p.nom)}</option>`).join("")}
-function ajouterMvt(o){S.M.push({id:S.seq++,d:horo(o.j),p:o.p,t:o.t,u:o.u,m:o.m||0,c:(o.c||"").trim(),n:(o.n||"").trim()})}
+const qteVente=m=>m.t==="D"?m.u+" u":fQ(m.u,prod(m.p).upc);
+
+// ===================================================== stockage
+const DB={db:null,
+ ouvrir(){return new Promise((ok,ko)=>{const r=indexedDB.open("gestion-depot",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+  r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
+ lire(){return new Promise((ok,ko)=>{const q=this.db.transaction("kv").objectStore("kv").get("etat");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
+ ecrire(v){return new Promise((ok,ko)=>{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").put(v,"etat");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}};
+async function charger(){let d=null;
+ try{await DB.ouvrir();d=await DB.lire()}
+ catch(e){try{stockage="ls";d=JSON.parse(localStorage.getItem("gestion-depot")||"null")}catch(e2){stockage="aucun";$("msgStockage").style.display="block"}}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ S=migrer(d)}
+function migrer(d){d=d||{};const ancien=d.v&&d.v<2;
+ d.seq=d.seq||1;d.P=d.P||[];d.M=d.M||[];d.J=d.J||[];d.C=d.C||[];d.U=d.U||null;
+ d.cfg=Object.assign({nom:"Gestion Dépôt de Boissons",delai:10,inactif:15},d.cfg||{});
+ for(const m of d.M)m.par=m.par||"admin";
+ d.v=2;d._ancien=ancien;return d}
+async function sauver(){
+ try{if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem("gestion-depot",JSON.stringify(S));}
+ catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.")}}
+
+// ===================================================== mots de passe et journal
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async t=>hex(await crypto.subtle.digest("SHA-256",enc.encode(t)));
+async function deriver(mdp,sel){const k=await crypto.subtle.importKey("raw",enc.encode(mdp),"PBKDF2",false,["deriveBits"]);
+ return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(sel),iterations:100000,hash:"SHA-256"},k,256))}
+async function secret(mdp){const sel=hex(crypto.getRandomValues(new Uint8Array(16)));return{sel,h:await deriver(mdp,sel)}}
+const verifier=async(s,mdp)=>!!s&&await deriver(mdp,s.sel)===s.h;
+function codeSecours(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(8));let c="";r.forEach((x,i)=>{c+=a[x%a.length];if(i===3)c+="-"});return c}
+const ligneJ=(p,e)=>[p,e.i,e.d,e.par,e.a,e.x,e.r??""].join("|");
+async function journal(a,x,r){const prev=S.J.length?S.J[S.J.length-1].h:"";const e={i:S.J.length+1,d:maintenant(),par:U||"?",a,x:String(x||"")};
+ if(r!=null)e.r=r;e.h=await sha(ligneJ(prev,e));S.J.push(e)}
+async function controleJournal(){let prev="";
+ for(let k=0;k<S.J.length;k++){const e=S.J[k];if(e.i!==k+1||await sha(ligneJ(prev,e))!==e.h)return `Le journal a été modifié ou des lignes ont été supprimées (à partir de la ligne n°${k+1}).`;prev=e.h}
+ const ids=new Set(S.M.map(m=>m.id));const manq=S.J.filter(e=>e.r!=null&&["VENTE","ENTREE","AJUSTEMENT"].includes(e.a)&&!ids.has(e.r));
+ if(manq.length)return `${manq.length} opération(s) notée(s) au journal ont disparu des données (ex. : ${manq[0].x}).`;
+ return ""}
 
 // ===================================================== boîtes de dialogue
-let resoudre=null;
-function dialogue(html,boutons){$("boite").innerHTML=html+`<div class="btns">${boutons.map((b,i)=>`<button type="button" class="${b.p?"p":"s"}" data-r="${i}" style="margin-top:0">${esc(b.t)}</button>`).join("")}</div>`;
- $("modal").classList.add("on");return new Promise(ok=>{resoudre=v=>{$("modal").classList.remove("on");resoudre=null;ok(v)};})}
-$("boite").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b&&resoudre)resoudre(boutons_valeur(b))});
-function boutons_valeur(b){return Number(b.dataset.r)}
-const info=m=>dialogue(`<p>${esc(m)}</p>`,[{t:"OK",p:1}]);
-const demander=async(m,oui="Confirmer")=>(await dialogue(`<p>${esc(m)}</p>`,[{t:"Annuler"},{t:oui,p:1}]))===1;
+function valeursBoite(){const v={};for(const el of $("boite").querySelectorAll("input,select")){if(el.type==="radio"){if(el.checked)v[el.name]=el.value}else v[el.id]=el.type==="checkbox"?el.checked:el.value}return v}
+function formulaire(html,boutons,verif){return new Promise(ok=>{
+ $("boite").innerHTML=html+`<div class="ferr" id="ferr"></div><div class="btns">${boutons.map((t,i)=>`<button type="button" class="${i===boutons.length-1?"p":"s"}" data-f="${i}">${esc(t)}</button>`).join("")}</div>`;
+ $("modal").classList.add("on");const prem=$("boite").querySelector("input:not([type=radio]):not([type=checkbox]),select");if(prem)setTimeout(()=>prem.focus(),50);
+ const fin=(i,v)=>{$("boite").onclick=null;$("boite").onkeydown=null;$("modal").classList.remove("on");ok({i,v})};
+ $("boite").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=Number(b.dataset.f),v=valeursBoite();
+  if(i>0&&verif){let er;try{er=verif(i,v)}catch(x){er=x.message}if(er){$("ferr").textContent=er;return}}fin(i,v)};
+ $("boite").onkeydown=e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();$("boite").querySelector(`[data-f="${boutons.length-1}"]`).click()}}})}
+const info=m=>formulaire(`<p>${esc(m)}</p>`,["OK"]);
+const demander=async(m,oui="Confirmer")=>(await formulaire(`<p>${esc(m)}</p>`,["Annuler",oui])).i===1;
 
-// ===================================================== opérations
-function vendre(pid,mode,q,prix,c,n,j){const p=prod(pid);if(!p)throw new Error("Choisissez un produit.");
- if(!Number.isInteger(q)||q<=0)throw new Error("La quantité doit être un nombre entier supérieur à 0.");
- const u=mode==="gros"?q*p.upc:q,d=stock(pid);
- if(u>d)throw new Error(`Stock insuffisant pour « ${p.nom} ».\nDisponible : ${fQ(d,p.upc)}\nDemandé : ${fQ(u,p.upc)}`);
- ajouterMvt({p:pid,t:mode==="gros"?"G":"D",u,m:q*prix,c,n,j})}
-function annulerMvt(id){const m=S.M.find(x=>x.id===id);if(!m)return;
- if((m.t==="E"||m.t==="A+")&&stock(m.p)-m.u<0){const p=prod(m.p);
-  throw new Error(`Impossible d'annuler : une partie a déjà été vendue (stock actuel : ${fQ(stock(m.p),p.upc)}).`)}
- S.M=S.M.filter(x=>x.id!==id)}
-async function annulerAvecConfirmation(id){const m=S.M.find(x=>x.id===id),p=m&&prod(m.p);if(!m)return;
- if(!await demander(`Annuler cette opération ?\n${TYPES[m.t]} : ${p?p.nom:""}, ${fQ(m.u,p?p.upc:1)}\nLe stock sera recalculé.`,"Annuler l'opération"))return;
- try{annulerMvt(id);await sauver();afficher()}catch(e){info(e.message)}}
+// ===================================================== export
+function telecharger(nom,contenu,type){const blob=new Blob([contenu],{type});
+ try{const f=new File([blob],nom,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nom}).catch(()=>{});return}}catch(e){}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function csv(nom,ent,lignes){const c=v=>typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):`"${String(v??"").replace(/"/g,'""')}"`;
+ telecharger(nom,"﻿"+[ent,...lignes].map(l=>l.map(c).join(";")).join("\r\n"),"text/csv;charset=utf-8")}
 
 // ===================================================== période
 const PER={};
-function periodeHTML(cle,def){if(!PER[cle])PER[cle]=bornes(def);const v=PER[cle];
- return `<div class="outils"><input type="date" id="${cle}du" value="${v[0]}" aria-label="Du"><input type="date" id="${cle}au" value="${v[1]}" aria-label="Au"></div>
- <div class="outils">${[["jour","Aujourd'hui"],["sem","7 jours"],["mois","Ce mois"],["tout","Tout"]].map(([k,t])=>`<button class="s" type="button" data-a="per" data-k="${cle}" data-v="${k}">${t}</button>`).join("")}</div>`}
 function bornes(k){const d=new Date();if(k==="jour")return[jour(),jour()];if(k==="sem"){const a=new Date(d);a.setDate(d.getDate()-6);return[jour(a),jour()]}
  if(k==="mois")return[jour(new Date(d.getFullYear(),d.getMonth(),1)),jour()];return["",""]}
-function lirePeriode(cle){PER[cle]=[$(cle+"du").value,$(cle+"au").value];return PER[cle]}
-const dansPeriode=(m,[du,au])=>{const j=m.d.slice(0,10);return(!du||j>=du)&&(!au||j<=au)};
+function periodeHTML(c,def){if(!PER[c])PER[c]=bornes(def);const v=PER[c];
+ return `<div class="outils"><input type="date" id="${c}du" value="${v[0]}" aria-label="Du"><input type="date" id="${c}au" value="${v[1]}" aria-label="Au"></div>
+ <div class="outils">${[["jour","Aujourd'hui"],["sem","7 jours"],["mois","Ce mois"],["tout","Tout"]].map(([k,t])=>`<button class="s" type="button" data-a="per" data-k="${c}" data-v="${k}">${t}</button>`).join("")}</div>`}
+const lirePer=c=>(PER[c]=[$(c+"du").value,$(c+"au").value]);
+const dans=(d,[du,au])=>{const j=d.slice(0,10);return(!du||j>=du)&&(!au||j<=au)};
 
-// ===================================================== export
-function telecharger(nom,contenu,type){
- const blob=new Blob([contenu],{type});
- const f=new File([blob],nom,{type});
- if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nom}).catch(()=>{});return}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();
- setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-function csv(nom,entetes,lignes){const c=v=>typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):`"${String(v??"").replace(/"/g,'""')}"`;
- telecharger(nom,"﻿"+[entetes,...lignes].map(l=>l.map(c).join(";")).join("\r\n"),"text/csv;charset=utf-8")}
+// ===================================================== opérations communes
+function ajouterMvt(o){const m={id:S.seq++,d:horo(o.j),p:o.p,t:o.t,u:o.u,m:o.m||0,c:(o.c||"").trim(),n:(o.n||"").trim(),par:U};S.M.push(m);return m}
+function peutAnnuler(m){if(m.an)return false;if(admin())return true;
+ return estVente(m)&&m.par==="gerant"&&minutesDepuis(m.d)<=S.cfg.delai}
+async function annuler(id){const m=S.M.find(x=>x.id===id);if(!m||!peutAnnuler(m))return info("Vous ne pouvez plus annuler cette opération.");
+ const p=prod(m.p);
+ const r=await formulaire(`<h2>Annuler une opération</h2><p>${esc(TYPES[m.t])} : ${esc(p.nom)}, ${esc(estVente(m)?qteVente(m):fQ(m.u,p.upc))}${m.m?", "+fF(m.m):""}\nEnregistrée le ${m.d.slice(0,16)} par ${ROLES[m.par]||m.par}</p>
+ <label>Motif de l'annulation (obligatoire)<input id="mo" maxlength="120"></label>
+ <p class="note">L'annulation reste visible par l'administrateur, avec votre nom, l'heure et le motif.</p>`,["Retour","Annuler l'opération"],
+  (i,v)=>{if(v.mo.trim().length<3)return "Écrivez le motif de l'annulation.";
+   if((m.t==="E"||m.t==="A+")&&stock(m.p)-m.u<0)return `Impossible : une partie a déjà été vendue (stock actuel : ${fQ(stock(m.p),p.upc)}).`;return null});
+ if(r.i!==1)return;
+ m.an={d:maintenant(),par:U,motif:r.v.mo.trim()};
+ await journal("ANNULATION",`${TYPES[m.t]} n°${m.id} : ${p.nom}, ${estVente(m)?qteVente(m):fQ(m.u,p.upc)}${m.m?", "+fF(m.m):""} (enregistrée le ${m.d.slice(0,16)} par ${ROLES[m.par]||m.par}). Motif : ${m.an.motif}`,m.id);
+ await sauver();afficher()}
+function ligneMvt(m,opt={}){const p=prod(m.p);const q=estVente(m)?qteVente(m):fQ(m.u,p.upc);
+ return `<div class="ligne${m.an?" annule":""}"><div><div class="n">${esc(p.nom)}</div><div class="d">${opt.date?m.d.slice(0,16):m.d.slice(11,16)} · ${opt.type?esc(TYPES[m.t]):(m.t==="G"?"Gros":m.t==="D"?"Détail":esc(TYPES[m.t]))} · ${esc(q)}${m.c?" · "+esc(m.c):""}${m.n?" · "+esc(m.n):""}${admin()?` · <span class="chip">${ROLES[m.par]||esc(m.par)}</span>`:""}</div></div>
+ <div class="r">${m.m?`<b>${fF(m.m)}</b>`:`<b>${esc(q)}</b>`}${peutAnnuler(m)?`<br><button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button>`:""}</div>
+ ${m.an?`<div class="anl">Annulée le ${m.an.d.slice(0,16)} par ${ROLES[m.an.par]||esc(m.an.par)} : ${esc(m.an.motif)}</div>`:""}</div>`}
 
-// ===================================================== onglet VENTE
+// ===================================================== VENTE
 const V={pid:null,mode:"detail"};
-function vVente(){const p=prod(V.pid);
+const prixDefaut=p=>V.mode==="gros"?p.prix*p.upc:p.prix;
+function vVente(){const p=V.pid?prod(V.pid):null,ro=admin()?"":" readonly";
  return `<div class="grille"><section class="card"><h2>Nouvelle vente</h2>
  <label>Produit<select id="vp">${opts(V.pid)}</select></label><div class="info" id="vinfo"></div>
  <div class="seg"><button type="button" data-a="mode" data-v="detail" class="${V.mode==="detail"?"on":""}">Au détail</button><button type="button" data-a="mode" data-v="gros" class="${V.mode==="gros"?"on":""}">En gros (colis)</button></div>
- <div class="row2"><label><span id="vlq">${V.mode==="gros"?"Nombre de colis":"Nombre d'unités"}</span><div class="qty"><button type="button" data-a="qte" data-v="-1">−</button><input id="vq" inputmode="numeric" value="1"><button type="button" data-a="qte" data-v="1">+</button></div></label>
- <label><span id="vlp">${V.mode==="gros"?"Prix d'un colis":"Prix d'une unité"}</span><input id="vx" inputmode="numeric" value="${p?prixDefaut(p):""}"></label></div>
+ <div class="row2"><label><span id="vlq">${V.mode==="gros"?"Nombre de colis":"Nombre d'unités"}</span><div class="qty"><button type="button" data-a="qte" data-v="-1" aria-label="Moins">−</button><input id="vq" inputmode="numeric" value="1"><button type="button" data-a="qte" data-v="1" aria-label="Plus">+</button></div></label>
+ <label><span id="vlp">${V.mode==="gros"?"Prix d'un colis":"Prix d'une unité"}</span><input id="vx" inputmode="numeric" value="${p?prixDefaut(p):""}"${ro}></label></div>
+ ${admin()?"":`<p class="note">Prix fixé par l'administrateur.</p>`}
  <div class="total"><span>Total</span><b id="vt">0 F</b></div>
- <details><summary>Client, note, date (facultatif)</summary><label>Client<input id="vc"></label><label>Note<input id="vn"></label><label>Date<input type="date" id="vj" value="${jour()}"></label></details>
+ <details><summary>Client, note${admin()?", date":""} (facultatif)</summary><label>Client<input id="vc" maxlength="60"></label><label>Note<input id="vn" maxlength="120"></label>${admin()?`<label>Date<input type="date" id="vj" value="${jour()}"></label>`:""}</details>
  <button class="p" type="button" data-a="vendre">Enregistrer la vente</button></section>
- <section class="card"><h3>Ventes du jour <span id="vjt"></span></h3><div id="vl"></div></section></div>`}
-const prixDefaut=p=>V.mode==="gros"?p.prix*p.upc:p.prix;
-function majVente(){const p=prod(V.pid);$("vinfo").textContent=p?`En stock : ${fQ(stock(p.id),p.upc)} (${p.upc} u/colis)`:"";
- try{$("vt").textContent=fF(num($("vq").value)*num($("vx").value))}catch(e){$("vt").textContent="—"}}
-function listeVentesJour(){const j=jour();const l=S.M.filter(m=>(m.t==="G"||m.t==="D")&&m.d.startsWith(j)).reverse();
- $("vjt").textContent=fF(l.reduce((a,m)=>a+m.m,0));
- $("vl").innerHTML=l.length?l.map(m=>{const p=prod(m.p)||{nom:"?",upc:1};return `<div class="ligne"><div><div class="n">${esc(p.nom)}</div><div class="d">${m.d.slice(11,16)} · ${m.t==="G"?"Gros · "+esc(fQ(m.u,p.upc)):"Détail · "+m.u+" u"}${m.c?" · "+esc(m.c):""}</div></div><div class="r"><b>${fF(m.m)}</b><br><button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button></div></div>`}).join(""):`<p class="vide">Aucune vente aujourd'hui.</p>`}
-async function enregistrerVente(){
- try{const q=num($("vq").value,true),x=num($("vx").value),j=$("vj").value||jour();
-  vendre(V.pid,V.mode,q,x,$("vc").value,$("vn").value,j);await sauver();
-  afficher();}catch(e){info(e.message)}}
+ <section class="card"><h3>${admin()?"Ventes du jour":"Mes ventes du jour"} <span id="vjt"></span></h3><div id="vl"></div>
+ ${admin()?"":`<p class="note">Vous pouvez annuler une vente pendant ${S.cfg.delai} minutes, avec un motif. L'administrateur voit toutes les annulations.</p>`}</section></div>`}
+function majVente(){const p=V.pid?prod(V.pid):null;$("vinfo").textContent=p?`En stock : ${fQ(stock(p.id),p.upc)} (${p.upc} u/colis)`:"";
+ try{$("vt").textContent=fF(num($("vq").value)*num($("vx").value))}catch(e){$("vt").textContent="—"}
+ const l=S.M.filter(m=>estVente(m)&&m.d.startsWith(jour())&&(admin()||m.par===U)).reverse();
+ $("vjt").textContent=fF(l.filter(m=>!m.an).reduce((a,m)=>a+m.m,0));
+ $("vl").innerHTML=l.length?l.map(m=>ligneMvt(m)).join(""):`<p class="vide">Aucune vente aujourd'hui.</p>`}
+async function vendre(){const p=V.pid?prod(V.pid):null;if(!p||!p.id)return info("Choisissez un produit.");
+ let q,x;try{q=num($("vq").value,true);x=admin()?num($("vx").value):prixDefaut(p)}catch(e){return info(e.message)}
+ if(q<=0)return info("La quantité doit être supérieure à 0.");
+ const u=V.mode==="gros"?q*p.upc:q,d=stock(p.id);
+ if(u>d)return info(`Stock insuffisant pour « ${p.nom} ».\nDisponible : ${fQ(d,p.upc)}\nDemandé : ${fQ(u,p.upc)}`);
+ const m=ajouterMvt({p:p.id,t:V.mode==="gros"?"G":"D",u,m:q*x,c:$("vc").value,n:$("vn").value,j:admin()&&$("vj")?$("vj").value:null});
+ const prixNormal=prixDefaut(p);
+ await journal("VENTE",`${p.nom} : ${qteVente(m)} = ${fF(m.m)}${x!==prixNormal?` (prix modifié : ${fF(x)} au lieu de ${fF(prixNormal)})`:""}${m.c?", client "+m.c:""}`,m.id);
+ await sauver();afficher()}
 
-// ===================================================== onglet ENTRÉE
+// ===================================================== ENTRÉE
 const EN={pid:null};
 function vEntree(){return `<div class="grille"><section class="card"><h2>Réception de marchandise</h2>
  <label>Produit<select id="ep">${opts(EN.pid)}</select></label><div class="info" id="einfo"></div>
  <div class="row2"><label>Nombre de colis reçus<input id="ec" inputmode="numeric" value="0"></label><label>Unités en plus<input id="eu" inputmode="numeric" value="0"></label></div>
  <div class="total"><span>Total reçu</span><b id="et">0 u</b></div>
- <label>Fournisseur<input id="ef"></label>
- <details><summary>Note, date (facultatif)</summary><label>Note / n° bon<input id="en"></label><label>Date<input type="date" id="ej" value="${jour()}"></label></details>
- <button class="p" type="button" data-a="entree">Enregistrer l'entrée</button></section>
+ <label>Fournisseur<input id="ef" maxlength="60"></label>
+ <details><summary>Note${admin()?", date":""} (facultatif)</summary><label>Note / n° bon<input id="en" maxlength="120"></label>${admin()?`<label>Date<input type="date" id="ej" value="${jour()}"></label>`:""}</details>
+ <button class="p" type="button" data-a="entree">Enregistrer l'entrée</button>
+ ${admin()?"":`<p class="note">Une entrée enregistrée ne peut être annulée que par l'administrateur.</p>`}</section>
  <section class="card"><h3>Entrées des 30 derniers jours</h3><div id="el"></div></section></div>`}
-function majEntree(){const p=prod(EN.pid);$("einfo").textContent=p?`En stock : ${fQ(stock(p.id),p.upc)} (${p.upc} u/colis)`:"";
+function majEntree(){const p=EN.pid?prod(EN.pid):null;$("einfo").textContent=p?`En stock : ${fQ(stock(p.id),p.upc)} (${p.upc} u/colis)`:"";
  try{const u=num($("ec").value)*(p?p.upc:1)+num($("eu").value);$("et").textContent=p?fQ(u,p.upc):u+" u"}catch(e){$("et").textContent="—"}
  const lim=new Date();lim.setDate(lim.getDate()-30);const l=S.M.filter(m=>m.t==="E"&&m.d.slice(0,10)>=jour(lim)).reverse();
- $("el").innerHTML=l.length?l.map(m=>{const p=prod(m.p)||{nom:"?",upc:1};return `<div class="ligne"><div><div class="n">${esc(p.nom)}</div><div class="d">${m.d.slice(0,16)}${m.c?" · "+esc(m.c):""}${m.n?" · "+esc(m.n):""}</div></div><div class="r"><b>${esc(fQ(m.u,p.upc))}</b><br><button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button></div></div>`}).join(""):`<p class="vide">Aucune entrée récente.</p>`}
-async function enregistrerEntree(){const p=prod(EN.pid);if(!p)return info("Choisissez un produit.\n(Un nouveau produit se crée dans l'onglet Produits.)");
+ $("el").innerHTML=l.length?l.map(m=>ligneMvt(m,{date:1})).join(""):`<p class="vide">Aucune entrée récente.</p>`}
+async function entree(){const p=EN.pid?prod(EN.pid):null;if(!p||!p.id)return info("Choisissez un produit."+(admin()?"\n(Un nouveau produit se crée dans l'onglet Produits.)":""));
  let c,u;try{c=num($("ec").value,true);u=num($("eu").value,true)}catch(e){return info(e.message)}
  const t=c*p.upc+u;if(t<=0)return info("Indiquez la quantité reçue.");
  if(!await demander(`Confirmer l'entrée de stock ?\n\n${p.nom}\n${c} colis de ${p.upc} + ${u} unités\n= ${t} unités au total`))return;
- ajouterMvt({p:p.id,t:"E",u:t,c:$("ef").value,n:$("en").value,j:$("ej").value||jour()});await sauver();afficher()}
+ const m=ajouterMvt({p:p.id,t:"E",u:t,c:$("ef").value,n:$("en").value,j:admin()&&$("ej")?$("ej").value:null});
+ await journal("ENTREE",`${p.nom} : ${fQ(t,p.upc)} (${t} u)${m.c?", fournisseur "+m.c:""}`,m.id);await sauver();afficher()}
 
-// ===================================================== onglet STOCK
+// ===================================================== STOCK
 const ST={q:"",al:false};
+function etatStock(){const r=stocks();return actifs().map(p=>{const s=r.get(p.id)||0;const e=s<=0?"rupture":(p.seuil&&s<=p.seuil*p.upc)?"alerte":"ok";return{p,s,e,val:s*p.prix}})}
 function vStock(){return `<section class="card"><div class="outils"><input id="sq" placeholder="Rechercher…" value="${esc(ST.q)}">
- <button class="s" type="button" data-a="ajust">Ajustement / casse</button><button class="s" type="button" data-a="xstock">Exporter</button></div>
+ ${admin()?`<button class="s" type="button" data-a="ajust">Ajustement / casse</button><button class="s" type="button" data-a="xstock">Exporter</button>`:""}</div>
  <label class="radio"><input type="checkbox" id="sal"${ST.al?" checked":""}> Seulement stock bas / rupture</label>
  <div id="sl" style="margin-top:8px"></div><div class="pied" id="spied"></div></section>`}
-function etatStock(){const m=stocks();return actifs().map(p=>{const s=m.get(p.id)||0;const e=s<=0?"rupture":(p.seuil&&s<=p.seuil*p.upc)?"alerte":"ok";return{p,s,e,val:s*p.prix}})}
 function majStock(){const all=etatStock(),q=ST.q.toLowerCase();
  const l=all.filter(x=>(!q||x.p.nom.toLowerCase().includes(q)||(x.p.cat||"").toLowerCase().includes(q))&&(!ST.al||x.e!=="ok"));
- $("sl").innerHTML=l.length?l.map(x=>`<div class="ligne ${x.e==="ok"?"":x.e}"><div><div class="n">${esc(x.p.nom)}</div><div class="d">${esc(x.p.cat||"")} · ${x.s} unités · ${fF(x.p.prix)}/u</div></div><div class="r"><b>${esc(fQ(x.s,x.p.upc))}</b><br>${x.e==="rupture"?'<span class="chip r">Rupture</span>':x.e==="alerte"?'<span class="chip j">Stock bas</span>':`<span class="d">${fF(x.val)}</span>`}</div></div>`).join(""):`<p class="vide">${S.P.length?"Aucun produit ne correspond.":"Aucun produit. Commencez par l'onglet Produits."}</p>`;
+ $("sl").innerHTML=l.length?l.map(x=>`<div class="ligne ${x.e==="ok"?"":x.e}"><div><div class="n">${esc(x.p.nom)}</div><div class="d">${esc(x.p.cat||"")} · ${x.s} unités · ${fF(x.p.prix)}/u</div></div><div class="r"><b>${esc(fQ(x.s,x.p.upc))}</b><br>${x.e==="rupture"?'<span class="chip r">Rupture</span>':x.e==="alerte"?'<span class="chip j">Stock bas</span>':`<span class="d">${fF(x.val)}</span>`}</div></div>`).join(""):`<p class="vide">${S.P.length?"Aucun produit ne correspond.":"Aucun produit pour l'instant."}</p>`;
  $("spied").textContent=`Valeur du stock (prix de vente) : ${fF(all.reduce((a,x)=>a+x.val,0))} · Stock bas : ${all.filter(x=>x.e==="alerte").length} · Ruptures : ${all.filter(x=>x.e==="rupture").length}`}
-// ===================================================== onglet PRODUITS
+async function ajustement(){
+ const r=await formulaire(`<h2>Ajustement de stock</h2><label>Produit<select id="ap">${opts(null)}</select></label><div class="info" id="ainfo"></div>
+ <label class="radio"><input type="radio" name="sens" value="=" checked> Corriger : il y a exactement… (après comptage)</label>
+ <label class="radio"><input type="radio" name="sens" value="-"> Retirer (casse, perte)</label>
+ <label class="radio"><input type="radio" name="sens" value="+"> Ajouter</label>
+ <div class="row2"><label>Colis<input id="ac" inputmode="numeric" value="0"></label><label>Unités<input id="au" inputmode="numeric" value="0"></label></div>
+ <label>Motif<input id="am" maxlength="120"></label>`,["Annuler","Valider"],(i,v)=>{const p=prod(Number(v.ap));if(!p.id)return "Choisissez un produit.";
+  const u=num(v.ac,true)*p.upc+num(v.au,true);if(v.sens!=="="&&u<=0)return "Indiquez une quantité.";
+  if(v.sens==="-"&&u>stock(p.id))return `Impossible : le stock n'est que de ${fQ(stock(p.id),p.upc)}.`;return null});
+ if(r.i!==1)return;const v=r.v,p=prod(Number(v.ap)),act=stock(p.id);let u=num(v.ac,true)*p.upc+num(v.au,true),sens=v.sens,motif=v.am.trim();
+ if(sens==="="){const ec=u-act;if(ec===0)return info("Le stock est déjà correct.");
+  if(!await demander(`${p.nom}\n\nStock dans l'application : ${fQ(act,p.upc)}\nStock compté : ${fQ(u,p.upc)}\n\nCorriger de ${ec>0?"+":"−"}${Math.abs(ec)} unités ?`))return;
+  sens=ec>0?"+":"-";u=Math.abs(ec);motif=motif||"Correction après comptage"}
+ else motif=motif||(sens==="-"?"Casse / perte":"Ajout");
+ const m=ajouterMvt({p:p.id,t:"A"+sens,u,n:motif});
+ await journal("AJUSTEMENT",`${p.nom} : ${sens==="+"?"+":"−"}${u} u (${motif}). Stock : ${fQ(act,p.upc)} → ${fQ(stock(p.id),p.upc)}`,m.id);await sauver();afficher()}
+// mise à jour de l'info stock dans la boîte d'ajustement
+document.addEventListener("change",e=>{if(e.target.id==="ap"){const p=prod(Number(e.target.value));$("ainfo").textContent=p.id?`Stock actuel : ${fQ(stock(p.id),p.upc)}`:""}});
+
+// ===================================================== CAISSE
+const derniereCloture=()=>S.C.length?S.C[S.C.length-1]:null;
+function caisseEnCours(){const der=derniereCloture(),depuis=der?der.d:"";
+ const v=S.M.filter(m=>estVente(m)&&!m.an&&m.d>depuis),a=S.M.filter(m=>estVente(m)&&m.an&&m.an.d>depuis);
+ return{depuis,v,a,attendu:v.reduce((s,m)=>s+m.m,0)}}
+function vCaisse(){const c=caisseEnCours(),l=S.C.slice().reverse().slice(0,admin()?50:5);
+ return `<div class="grille"><section class="card"><h2>Caisse en cours</h2><p class="d">Depuis ${c.depuis?"la clôture du "+c.depuis.slice(0,16):"le début"}</p>
+ <div class="total"><span>Argent attendu</span><b>${fF(c.attendu)}</b></div>
+ <p class="d">${c.v.length} vente(s)${c.a.length?` · <b style="color:var(--rouge)">${c.a.length} annulée(s)</b>`:""}</p>
+ <label>Argent compté dans la caisse (F)<input id="cc" inputmode="numeric"></label><label>Note<input id="cn" maxlength="120"></label>
+ <button class="p" type="button" data-a="cloturer">Clôturer la caisse</button>
+ <p class="note">À faire à la fin de la journée ou quand le gérant remet l'argent. Tout écart est signalé à l'administrateur.</p></section>
+ <section class="card"><h3>${admin()?"Clôtures":"Mes dernières clôtures"}</h3>${l.length?l.map(k=>`<div class="ligne${k.ecart<0?" annule":""}" style="${k.ecart<0?"":""}"><div><div class="n">${k.d.slice(0,16)}</div><div class="d">${ROLES[k.par]||esc(k.par)} · ${k.nv} vente(s) · attendu ${fF(k.attendu)} · compté ${fF(k.compte)}${k.note?" · "+esc(k.note):""}</div></div><div class="r"><b style="text-decoration:none;color:${k.ecart<0?"var(--rouge)":k.ecart>0?"var(--vert2)":"inherit"}">${k.ecart===0?"OK":(k.ecart>0?"+":"")+fF(k.ecart)}</b><br><span class="d">${k.ecart<0?"manque":k.ecart>0?"en trop":"juste"}</span></div></div>`).join(""):`<p class="vide">Aucune clôture.</p>`}</section></div>`}
+async function cloturer(){const c=caisseEnCours();let compte;try{if($("cc").value.trim()==="")throw new Error("Indiquez l'argent compté dans la caisse.");compte=num($("cc").value)}catch(e){return info(e.message)}
+ const ec=compte-c.attendu;
+ if(!await demander(`Clôturer la caisse ?\n\nAttendu : ${fF(c.attendu)}\nCompté : ${fF(compte)}\nÉcart : ${ec===0?"aucun":(ec>0?"+":"")+fF(ec)+(ec<0?" (manque)":" (en trop)")}`))return;
+ const k={id:S.seq++,d:maintenant(),par:U,depuis:c.depuis,attendu:c.attendu,compte,ecart:ec,nv:c.v.length,na:c.a.length,note:$("cn").value.trim()};S.C.push(k);
+ await journal("CLOTURE",`Attendu ${fF(c.attendu)}, compté ${fF(compte)}, écart ${ec===0?"0 F":(ec>0?"+":"")+fF(ec)} (${c.v.length} ventes, ${c.a.length} annulées)${k.note?". Note : "+k.note:""}`,k.id);
+ await sauver();afficher()}
+
+// ===================================================== PRODUITS (admin)
 const PR={inact:false};
 function vProduits(){const l=S.P.filter(p=>PR.inact||p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
- return `<section class="card"><div class="outils"><button class="p" type="button" data-a="nouveau" style="margin:0;flex:1 1 200px">+ Nouveau produit</button></div>
+ return `<section class="card"><button class="p" type="button" data-a="fiche" style="margin:0 0 8px">+ Nouveau produit</button>
  <label class="radio"><input type="checkbox" id="pin"${PR.inact?" checked":""}> Afficher les produits désactivés</label>
  <div style="margin-top:8px">${l.length?l.map(p=>`<div class="ligne" data-a="fiche" data-id="${p.id}" style="cursor:pointer"><div><div class="n">${esc(p.nom)}${p.actif?"":' <span class="chip">désactivé</span>'}</div><div class="d">${esc(p.cat||"Sans catégorie")} · ${p.upc} u/colis · alerte ${p.seuil||0} colis</div></div><div class="r"><b>${fF(p.prix)}</b>/u<br><span class="d">${fF(p.prix*p.upc)}/colis</span></div></div>`).join(""):`<p class="vide">Aucun produit. Touchez « Nouveau produit ».</p>`}</div></section>`}
-function ficheHTML(p){const cats=[...new Set(S.P.map(x=>x.cat).filter(Boolean))];
- return `<h2>${p?"Modifier le produit":"Nouveau produit"}</h2>
- <label>Nom du produit *<input id="fn" value="${esc(p?p.nom:"")}"></label>
- <label>Catégorie<input id="fc" list="fcl" value="${esc(p?p.cat:"")}"><datalist id="fcl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+async function fiche(id){const p=id?S.P.find(x=>x.id===id):null,cats=[...new Set(S.P.map(x=>x.cat).filter(Boolean))];
+ const bts=p?["Annuler","Supprimer","Enregistrer"]:["Annuler","Enregistrer"],iE=bts.length-1;
+ const r=await formulaire(`<h2>${p?"Modifier le produit":"Nouveau produit"}</h2>
+ <label>Nom du produit *<input id="fn" maxlength="60" value="${esc(p?p.nom:"")}"></label>
+ <label>Catégorie<input id="fc" list="fcl" maxlength="40" value="${esc(p?p.cat:"")}"><datalist id="fcl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
  <div class="row2"><label>Unités par colis *<input id="fu" inputmode="numeric" value="${p?p.upc:1}"></label><label>Prix d'une unité *<input id="fx" inputmode="numeric" value="${p?p.prix:""}"></label></div>
  <label>Alerte stock bas (en colis)<input id="fs" inputmode="numeric" value="${p?p.seuil:0}"></label>
- ${p?`<label class="radio"><input type="checkbox" id="fa"${p.actif?" checked":""}> Produit actif</label>`:
- `<div class="row2"><label>Stock initial : colis<input id="fi" inputmode="numeric" value="0"></label><label>+ unités<input id="fiu" inputmode="numeric" value="0"></label></div>`}
- <p class="d" style="color:var(--mut);font-size:13px;margin-top:10px">Exemple : casier de 24 bouteilles → 24 unités par colis. Le stock initial = ce qu'il y a dans le dépôt aujourd'hui.</p>`}
-let FICHE=null;
-async function supprimerFiche(){const p=FICHE.p;const a=S.M.some(m=>m.p===p.id);
+ ${p?`<label class="radio"><input type="checkbox" id="fa"${p.actif?" checked":""}> Produit actif</label>`:`<div class="row2"><label>Stock initial : colis<input id="fi" inputmode="numeric" value="0"></label><label>+ unités<input id="fiu" inputmode="numeric" value="0"></label></div>`}
+ <p class="note">Exemple : casier de 24 bouteilles → 24 unités par colis. Le stock initial = ce qu'il y a dans le dépôt aujourd'hui.</p>`,bts,
+ (i,v)=>{if(i!==iE)return null;const nom=v.fn.trim();if(!nom)return "Le nom est obligatoire.";
+  if(S.P.some(x=>x.nom.toLowerCase()===nom.toLowerCase()&&(!p||x.id!==p.id)))return `Un produit nommé « ${nom} » existe déjà.`;
+  if(num(v.fu,true)<1)return "Unités par colis : au moins 1.";num(v.fx);num(v.fs);if(!p){num(v.fi,true);num(v.fiu,true)}return null});
+ if(r.i===0)return;
+ if(p&&r.i===1)return supprimer(p);
+ const v=r.v,d={nom:v.fn.trim(),cat:v.fc.trim(),upc:num(v.fu,true),prix:num(v.fx),seuil:num(v.fs)};
+ if(p){const ch=[];if(p.nom!==d.nom)ch.push(`nom « ${p.nom} » → « ${d.nom} »`);if(p.prix!==d.prix)ch.push(`prix ${fF(p.prix)} → ${fF(d.prix)}`);
+  if(p.upc!==d.upc)ch.push(`u/colis ${p.upc} → ${d.upc}`);if(p.seuil!==d.seuil)ch.push(`alerte ${p.seuil} → ${d.seuil} colis`);if((p.cat||"")!==d.cat)ch.push(`catégorie → ${d.cat||"aucune"}`);
+  if(p.actif!==!!v.fa)ch.push(v.fa?"réactivé":"désactivé");Object.assign(p,d,{actif:!!v.fa});
+  if(ch.length)await journal("PRODUIT_MODIF",`${d.nom} : ${ch.join(", ")}`,p.id)}
+ else{const ini=num(v.fi,true)*d.upc+num(v.fiu,true),np={id:S.seq++,...d,actif:true};S.P.push(np);
+  await journal("PRODUIT",`${d.nom} (${d.upc} u/colis, ${fF(d.prix)}/u)${ini?", stock initial "+fQ(ini,d.upc):""}`,np.id);
+  if(ini>0){const m=ajouterMvt({p:np.id,t:"A+",u:ini,n:"Stock initial"});await journal("AJUSTEMENT",`${d.nom} : +${ini} u (stock initial)`,m.id)}}
+ await sauver();afficher()}
+async function supprimer(p){const a=S.M.some(m=>m.p===p.id);
  if(!await demander(`Supprimer « ${p.nom} » ?${a?"\n\nCe produit a des opérations : il sera seulement désactivé (l'historique est gardé).":""}`,"Supprimer"))return;
- if(a)p.actif=false;else S.P=S.P.filter(x=>x.id!==p.id);await sauver();afficher()}
+ if(a){p.actif=false;await journal("PRODUIT_MODIF",`${p.nom} : désactivé`,p.id)}else{S.P=S.P.filter(x=>x.id!==p.id);await journal("PRODUIT_SUPPR",p.nom,p.id)}
+ await sauver();afficher()}
 
-// ===================================================== onglet HISTORIQUE
-const HI={type:"",pid:""};
+// ===================================================== HISTORIQUE (admin)
+const HI={type:"",pid:"",par:"",etat:""};
 function vHisto(){return `<section class="card">${periodeHTML("h","sem")}
  <div class="outils"><select id="ht"><option value="">Toutes les opérations</option><option value="V"${HI.type==="V"?" selected":""}>Toutes les ventes</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${HI.type===k?" selected":""}>${v}</option>`).join("")}</select>
- <select id="hp">${opts(Number(HI.pid)||null,"Tous les produits")}</select><button class="s" type="button" data-a="xhisto">Exporter</button></div>
+ <select id="hp">${opts(Number(HI.pid)||null,"Tous les produits")}</select></div>
+ <div class="outils"><select id="hu"><option value="">Tout le monde</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${HI.par===k?" selected":""}>${v}</option>`).join("")}</select>
+ <select id="he"><option value="">Annulées et non annulées</option><option value="an"${HI.etat==="an"?" selected":""}>Seulement les annulées</option></select>
+ <button class="s" type="button" data-a="xhisto">Exporter</button></div>
  <div class="pied" id="hpied"></div><div id="hl"></div></section>`}
-function filtreHisto(){const per=lirePeriode("h");HI.type=$("ht").value;HI.pid=$("hp").value;
- return S.M.filter(m=>dansPeriode(m,per)&&(!HI.type||(HI.type==="V"?(m.t==="G"||m.t==="D"):m.t===HI.type))&&(!HI.pid||m.p===Number(HI.pid))).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id)}
-function majHisto(){const l=filtreHisto();const v=l.filter(m=>m.t==="G"||m.t==="D").reduce((a,m)=>a+m.m,0);
- $("hpied").textContent=`${l.length} opération(s) · Total des ventes : ${fF(v)}`;
- $("hl").innerHTML=l.length?l.slice(0,500).map(m=>{const p=prod(m.p)||{nom:"?",upc:1};return `<div class="ligne"><div><div class="n">${esc(p.nom)}</div><div class="d">${m.d.slice(0,16)} · ${TYPES[m.t]}${m.c?" · "+esc(m.c):""}${m.n?" · "+esc(m.n):""}</div></div><div class="r"><b>${esc(fQ(m.u,p.upc))}</b>${m.m?"<br>"+fF(m.m):""}<br><button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button></div></div>`}).join("")+(l.length>500?`<p class="vide">Seules les 500 premières sont affichées. Réduisez la période ou exportez.</p>`:""):`<p class="vide">Aucune opération sur cette période.</p>`}
+function filtreHisto(){const per=lirePer("h");HI.type=$("ht").value;HI.pid=$("hp").value;HI.par=$("hu").value;HI.etat=$("he").value;
+ return S.M.filter(m=>dans(m.d,per)&&(!HI.type||(HI.type==="V"?estVente(m):m.t===HI.type))&&(!HI.pid||m.p===Number(HI.pid))&&(!HI.par||m.par===HI.par)&&(!HI.etat||m.an)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id)}
+function majHisto(){const l=filtreHisto(),v=l.filter(m=>estVente(m)&&!m.an).reduce((a,m)=>a+m.m,0),an=l.filter(m=>m.an);
+ $("hpied").textContent=`${l.length} opération(s) · Ventes : ${fF(v)}${an.length?` · ${an.length} annulée(s)`:""}`;
+ $("hl").innerHTML=l.length?l.slice(0,500).map(m=>ligneMvt(m,{date:1,type:1})).join("")+(l.length>500?`<p class="vide">Seules les 500 premières sont affichées. Réduisez la période ou exportez.</p>`:""):`<p class="vide">Aucune opération sur cette période.</p>`}
 
-// ===================================================== onglet RAPPORTS
-function vRapport(){return `<section class="card" style="margin-bottom:12px">${periodeHTML("r","mois")}<button class="s" type="button" data-a="xrapport">Exporter</button></section>
- <div class="cartes" id="rc"></div><div class="grille"><section class="card"><h3>Ventes par produit</h3><div id="rp"></div></section><section class="card"><h3>Ventes par jour</h3><div id="rj"></div></section></div>`}
-function calcRapport(){const per=lirePeriode("r");const l=S.M.filter(m=>(m.t==="G"||m.t==="D")&&dansPeriode(m,per));
+// ===================================================== RAPPORTS (admin)
+function vRapport(){return `<section class="card">${periodeHTML("r","mois")}<button class="s" type="button" data-a="xrapport">Exporter</button></section>
+ <div class="cartes" id="rc" style="margin-top:12px"></div><div class="grille"><section class="card"><h3>Ventes par produit</h3><div id="rp"></div></section><section class="card"><h3>Ventes par jour</h3><div id="rj"></div></section></div>`}
+function calcRapport(){const per=lirePer("r"),l=S.M.filter(m=>estVente(m)&&!m.an&&dans(m.d,per)),an=S.M.filter(m=>estVente(m)&&m.an&&dans(m.d,per));
  const pp=new Map(),pj=new Map();for(const m of l){const a=pp.get(m.p)||{g:0,d:0,ca:0};if(m.t==="G")a.g+=m.u;else a.d+=m.u;a.ca+=m.m;pp.set(m.p,a);
   const j=m.d.slice(0,10),b=pj.get(j)||{g:0,d:0};b[m.t==="G"?"g":"d"]+=m.m;pj.set(j,b)}
- return{l,pp:[...pp].map(([id,a])=>({p:prod(id)||{nom:"?",upc:1},...a})).sort((x,y)=>y.ca-x.ca),pj:[...pj].sort((a,b)=>b[0].localeCompare(a[0]))}}
-function majRapport(){const R=calcRapport(),g=R.l.filter(m=>m.t==="G").reduce((a,m)=>a+m.m,0),d=R.l.filter(m=>m.t==="D").reduce((a,m)=>a+m.m,0);
- $("rc").innerHTML=[["Total des ventes",fF(g+d)],["dont en gros",fF(g)],["dont au détail",fF(d)],["Nombre de ventes",R.l.length]].map(([t,v])=>`<div><span>${t}</span><b>${v}</b></div>`).join("");
+ const cl=S.C.filter(k=>dans(k.d,per));
+ return{l,an,cl,pp:[...pp].map(([id,a])=>({p:prod(id),...a})).sort((x,y)=>y.ca-x.ca),pj:[...pj].sort((a,b)=>b[0].localeCompare(a[0]))}}
+function majRapport(){const R=calcRapport(),g=R.l.filter(m=>m.t==="G").reduce((a,m)=>a+m.m,0),d=R.l.filter(m=>m.t==="D").reduce((a,m)=>a+m.m,0),
+ man=R.cl.filter(k=>k.ecart<0).reduce((a,k)=>a+k.ecart,0);
+ $("rc").innerHTML=[["Total des ventes",fF(g+d)],["dont en gros",fF(g)],["dont au détail",fF(d)],["Nombre de ventes",R.l.length],
+  [`Ventes annulées (${R.an.length})`,fF(R.an.reduce((a,m)=>a+m.m,0)),R.an.length],["Manques de caisse",fF(man),man<0]].map(([t,v,r])=>`<div class="${r?"rouge":""}"><span>${t}</span><b>${v}</b></div>`).join("");
  $("rp").innerHTML=R.pp.length?`<table><thead><tr><th>Produit</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Montant</th></tr></thead><tbody>${R.pp.map(x=>`<tr><td>${esc(x.p.nom)}</td><td class="n">${esc(fQ(x.g,x.p.upc))}</td><td class="n">${x.d} u</td><td class="n">${fF(x.ca)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`;
  $("rj").innerHTML=R.pj.length?`<table><thead><tr><th>Jour</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Total</th></tr></thead><tbody>${R.pj.map(([j,b])=>`<tr><td>${j}</td><td class="n">${fF(b.g)}</td><td class="n">${fF(b.d)}</td><td class="n">${fF(b.g+b.d)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`}
 
-// ===================================================== navigation et événements
+// ===================================================== JOURNAL (admin)
+const JO={par:"",a:""};let etatJournal="";
+function vJournal(){return `<section class="card"><div id="jint"></div>${periodeHTML("j","sem")}
+ <div class="outils"><select id="ju"><option value="">Tout le monde</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${JO.par===k?" selected":""}>${v}</option>`).join("")}</select>
+ <select id="ja"><option value="">Toutes les actions</option><option value="!"${JO.a==="!"?" selected":""}>À surveiller (annulations, écarts, mots de passe…)</option>${Object.entries(ACTIONS).map(([k,v])=>`<option value="${k}"${JO.a===k?" selected":""}>${v}</option>`).join("")}</select>
+ <button class="s" type="button" data-a="xjournal">Exporter</button></div>
+ <p class="note">Le journal note tout ce qui se fait dans l'application. Personne ne peut le modifier : toute modification est détectée.</p>
+ <div class="pied" id="jpied"></div><div id="jl"></div></section>`}
+const SURV=["ANNULATION","ECHEC_CONNEXION","AJUSTEMENT","MDP","SECOURS","RESTAURATION","PRODUIT_MODIF","PRODUIT_SUPPR"];
+const aSurveiller=e=>SURV.includes(e.a)||(e.a==="CLOTURE"&&/écart [−+]/.test(e.x))||(e.a==="VENTE"&&e.x.includes("prix modifié"));
+function filtreJournal(){const per=lirePer("j");JO.par=$("ju").value;JO.a=$("ja").value;
+ return S.J.filter(e=>dans(e.d,per)&&(!JO.par||e.par===JO.par)&&(!JO.a||(JO.a==="!"?aSurveiller(e):e.a===JO.a))).reverse()}
+function majJournal(){$("jint").innerHTML=etatJournal?`<div class="bandeau r">⚠ ${esc(etatJournal)}</div>`:`<div class="bandeau v">Journal intact : ${S.J.length} lignes vérifiées.</div>`;
+ const l=filtreJournal();$("jpied").textContent=`${l.length} ligne(s)`;
+ $("jl").innerHTML=l.length?l.slice(0,500).map(e=>`<div class="ligne${aSurveiller(e)?" alerte":""}"><div><div class="n">${esc(ACTIONS[e.a]||e.a)} <span class="chip${e.par==="gerant"?" j":" v"}">${esc(ROLES[e.par]||e.par)}</span></div><div class="d">${esc(e.x)}</div></div><div class="r d">${e.d.slice(0,10)}<br>${e.d.slice(11,16)}</div></div>`).join(""):`<p class="vide">Rien sur cette période.</p>`}
+
+// ===================================================== PARAMÈTRES (admin)
+function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt</h2>
+ <label>Nom affiché<input id="pnom" maxlength="50" value="${esc(S.cfg.nom)}"></label>
+ <div class="row2"><label>Délai d'annulation du gérant (minutes)<input id="pdel" inputmode="numeric" value="${S.cfg.delai}"></label><label>Verrouillage auto. (minutes)<input id="pina" inputmode="numeric" value="${S.cfg.inactif}"></label></div>
+ <button class="p" type="button" data-a="pcfg">Enregistrer</button></section>
+ <section class="card"><h2>Mots de passe</h2>
+ <button class="s" type="button" data-a="pmdp" data-v="admin" style="width:100%;margin-bottom:8px">Changer le mot de passe administrateur</button>
+ <button class="s" type="button" data-a="pmdp" data-v="gerant" style="width:100%;margin-bottom:8px">Changer le mot de passe du gérant</button>
+ <button class="s" type="button" data-a="psec" style="width:100%">Nouveau code de secours</button>
+ <p class="note">Le code de secours permet de retrouver l'accès administrateur si vous oubliez votre mot de passe. Gardez-le sur papier, loin du dépôt.</p></section>
+ <section class="card"><h2>Sauvegarde</h2><p class="d">${S.P.length} produits · ${S.M.length} opérations · ${S.J.length} lignes de journal</p>
+ <div class="row2"><button class="s" type="button" data-a="psauv">Sauvegarder</button><button class="s" type="button" data-a="prest">Restaurer</button></div>
+ <p class="note">Faites une sauvegarde chaque semaine et envoyez-la par WhatsApp ou copiez-la sur une clé. Ne videz jamais les données du navigateur ou de l'application.</p></section></div>`}
+async function changerMdp(role){const min=role==="admin"?6:4;
+ const r=await formulaire(`<h2>Mot de passe : ${ROLES[role]}</h2><label>Nouveau mot de passe (${min} caractères minimum)<input id="m1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="m2" type="password" autocomplete="new-password"></label>`,
+  ["Annuler","Enregistrer"],(i,v)=>v.m1.length<min?`Au moins ${min} caractères.`:v.m1!==v.m2?"Les deux mots de passe sont différents.":null);
+ if(r.i!==1)return;S.U[role]=await secret(r.v.m1);await journal("MDP",`Mot de passe ${ROLES[role]} changé`);await sauver();info("Mot de passe changé.")}
+async function nouveauSecours(){if(!await demander("Créer un nouveau code de secours ?\nL'ancien ne marchera plus."))return;
+ const c=codeSecours();S.U.secours=await secret(c);await journal("SECOURS","Nouveau code de secours créé");await sauver();
+ await formulaire(`<h2>Code de secours</h2><p>Notez ce code sur papier et gardez-le en lieu sûr :</p><div class="code">${c}</div>`,["C'est noté"])}
+
+// ===================================================== connexion
+function vPremiere(){return `<div class="ecran card"><img class="logo" src="icon-192.png" alt=""><h2>Première configuration</h2>
+ <p class="d" style="text-align:center">Choisissez les mots de passe. Seul l'administrateur (le patron) doit connaître le sien.</p>
+ ${S.M.length?`<div class="bandeau v">Vos données existantes (${S.P.length} produits, ${S.M.length} opérations) sont conservées.</div>`:""}
+ <label>Nom du dépôt<input id="inom" maxlength="50" value="${esc(S.cfg.nom)}"></label>
+ <label>Mot de passe administrateur (6 caractères min.)<input id="ia1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="ia2" type="password" autocomplete="new-password"></label>
+ <label>Mot de passe du gérant (4 caractères min.)<input id="ig1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="ig2" type="password" autocomplete="new-password"></label>
+ <div class="ferr" id="ierr"></div><button class="p" type="button" data-a="init">Créer</button></div>`}
+async function initialiser(){const g=id=>$(id).value,er=m=>{$("ierr").textContent=m};
+ if(g("ia1").length<6)return er("Mot de passe administrateur : au moins 6 caractères.");if(g("ia1")!==g("ia2"))return er("Les deux mots de passe administrateur sont différents.");
+ if(g("ig1").length<4)return er("Mot de passe gérant : au moins 4 caractères.");if(g("ig1")!==g("ig2"))return er("Les deux mots de passe gérant sont différents.");
+ if(g("ia1")===g("ig1"))return er("Le gérant et l'administrateur doivent avoir des mots de passe différents.");
+ const c=codeSecours();S.cfg.nom=g("inom").trim()||S.cfg.nom;
+ S.U={admin:await secret(g("ia1")),gerant:await secret(g("ig1")),secours:await secret(c)};U="admin";
+ await journal("INIT",`Application configurée${S._ancien||S.M.length?` (données reprises : ${S.P.length} produits, ${S.M.length} opérations)`:""}`);
+ await journal("CONNEXION","Administrateur");delete S._ancien;await sauver();
+ await formulaire(`<h2>Code de secours</h2><p>Si vous oubliez le mot de passe administrateur, ce code permet de le changer.\nNotez-le sur papier et gardez-le loin du dépôt :</p><div class="code">${c}</div>`,["C'est noté"]);
+ onglet=S.P.length?"vente":"produits";afficher()}
+let roleChoisi="gerant";
+function vConnexion(){return `<div class="ecran card"><img class="logo" src="icon-192.png" alt=""><h2>${esc(S.cfg.nom)}</h2>
+ <div class="seg"><button type="button" data-a="role" data-v="gerant" class="${roleChoisi==="gerant"?"on":""}">Gérant</button><button type="button" data-a="role" data-v="admin" class="${roleChoisi==="admin"?"on":""}">Administrateur</button></div>
+ <label>Mot de passe<input id="lm" type="password" autocomplete="current-password"></label>
+ <div class="ferr" id="lerr"></div><button class="p" type="button" data-a="login">Se connecter</button>
+ <button class="lien" type="button" data-a="oubli">Mot de passe administrateur oublié ?</button></div>`}
+async function connexion(){const mdp=$("lm").value;if(!mdp)return;
+ if(Date.now()<bloqueJusqua){$("lerr").textContent=`Trop d'essais. Attendez ${Math.ceil((bloqueJusqua-Date.now())/1000)} secondes.`;return}
+ $("lerr").textContent="Vérification…";
+ if(await verifier(S.U[roleChoisi],mdp)){echecs=0;U=roleChoisi;dernierAct=Date.now();await journal("CONNEXION",ROLES[U]);await sauver();
+  onglet="vente";afficher();if(admin())alertesAdmin();return}
+ echecs++;const u=U;U=roleChoisi;await journal("ECHEC_CONNEXION",`Mauvais mot de passe pour ${ROLES[roleChoisi]}`);U=u;await sauver();
+ if(echecs>=5){bloqueJusqua=Date.now()+30000;echecs=0}
+ $("lerr").textContent="Mot de passe incorrect.";$("lm").value="";$("lm").focus()}
+async function oubli(){const r=await formulaire(`<h2>Mot de passe oublié</h2><label>Code de secours<input id="oc" autocapitalize="characters"></label>
+ <label>Nouveau mot de passe administrateur<input id="o1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="o2" type="password" autocomplete="new-password"></label>`,
+  ["Annuler","Valider"],(i,v)=>v.o1.length<6?"Au moins 6 caractères.":v.o1!==v.o2?"Les deux mots de passe sont différents.":null);
+ if(r.i!==1)return;const code=r.v.oc.trim().toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^(.{4})(.+)$/,"$1-$2");
+ if(!await verifier(S.U.secours,code)){U="?";await journal("ECHEC_CONNEXION","Code de secours faux");U=null;await sauver();return info("Code de secours incorrect.")}
+ S.U.admin=await secret(r.v.o1);U="admin";await journal("MDP","Mot de passe administrateur réinitialisé avec le code de secours");await journal("CONNEXION","Administrateur");await sauver();
+ onglet="vente";afficher();alertesAdmin()}
+async function alertesAdmin(){etatJournal=await controleJournal();
+ const cx=S.J.filter(e=>e.a==="CONNEXION"&&e.par==="admin");const depuis=cx.length>1?cx[cx.length-2].d:"";
+ const an=S.M.filter(m=>m.an&&m.an.par!=="admin"&&m.an.d>depuis),cl=S.C.filter(k=>k.ecart!==0&&k.d>depuis),
+  ec=S.J.filter(e=>e.a==="ECHEC_CONNEXION"&&e.d>depuis),px=S.J.filter(e=>e.a==="VENTE"&&e.x.includes("prix modifié")&&e.d>depuis&&e.par!=="admin");
+ const l=[];if(etatJournal)l.push("⚠ "+etatJournal);
+ if(an.length)l.push(`${an.length} vente(s) annulée(s) par le gérant : ${fF(an.reduce((a,m)=>a+m.m,0))}`);
+ for(const k of cl)l.push(`Clôture du ${k.d.slice(0,16)} : ${k.ecart<0?"manque":"en trop"} ${fF(Math.abs(k.ecart))}`);
+ if(ec.length)l.push(`${ec.length} mot(s) de passe faux`);
+ if(px.length)l.push(`${px.length} vente(s) à un prix modifié`);
+ if(l.length){const r=await formulaire(`<h2>Depuis votre dernière visite${depuis?" ("+depuis.slice(0,16)+")":""}</h2><p>${esc(l.join("\n\n"))}</p>`,["Fermer","Voir le journal"]);
+  if(r.i===1){PER.j=bornes("tout");JO.a="!";JO.par="";onglet="journal";afficher()}}}
+async function deconnecter(raison){if(!U)return;await journal(raison?"VERROUILLAGE":"DECONNEXION",raison||ROLES[U]);U=null;await sauver();$("modal").classList.remove("on");afficher()}
+
+// ===================================================== navigation
+const ONGLETS=[["vente","Vente",vVente,majVente,1],["entree","Entrée",vEntree,majEntree,1],["stock","Stock",vStock,majStock,1],["caisse","Caisse",vCaisse,null,1],
+ ["produits","Produits",vProduits,null,0],["histo","Historique",vHisto,majHisto,0],["rapport","Rapports",vRapport,majRapport,0],["journal","Journal",vJournal,majJournal,0],["param","Paramètres",vParam,null,0]];
 let onglet="vente";
-const VUES={vente:[vVente,()=>{majVente();listeVentesJour()}],entree:[vEntree,majEntree],stock:[vStock,majStock],produits:[vProduits,()=>{}],histo:[vHisto,majHisto],rapport:[vRapport,majRapport]};
-function afficher(){for(const b of document.querySelectorAll("nav button"))b.classList.toggle("on",b.dataset.t===onglet);
- const[v,m]=VUES[onglet];$("vue").innerHTML=v();m()}
+function afficher(){$("titre").textContent=S.cfg.nom;
+ if(!S.U||!U){$("nav").hidden=true;$("qui").hidden=true;$("btnLock").hidden=true;$("vue").innerHTML=S.U?vConnexion():vPremiere();return}
+ const ok=ONGLETS.filter(o=>o[4]||admin());if(!ok.some(o=>o[0]===onglet))onglet="vente";
+ $("nav").hidden=false;$("qui").hidden=false;$("qui").textContent=ROLES[U];$("btnLock").hidden=false;
+ $("nav").innerHTML=ok.map(o=>`<button type="button" data-t="${o[0]}" class="${o[0]===onglet?"on":""}">${o[1]}${o[0]==="journal"&&etatJournal?'<span class="pt">!</span>':""}</button>`).join("");
+ const o=ONGLETS.find(x=>x[0]===onglet);$("vue").innerHTML=o[2]();if(o[3])o[3]()}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;onglet=b.dataset.t;afficher();scrollTo(0,0)});
+$("btnLock").addEventListener("click",()=>deconnecter());
 const vue=$("vue");
 vue.addEventListener("input",e=>{const id=e.target.id;
- if(id==="vq"||id==="vx")majVente();else if(id==="ec"||id==="eu")majEntree();
- else if(id==="sq"){ST.q=e.target.value;majStock()}});
+ if(id==="vq"||id==="vx")majVente();else if(id==="ec"||id==="eu")majEntree();else if(id==="sq"){ST.q=e.target.value;majStock()}});
 vue.addEventListener("change",e=>{const id=e.target.id;
- if(id==="vp"){V.pid=Number(e.target.value)||null;const p=prod(V.pid);$("vx").value=p?prixDefaut(p):"";majVente()}
+ if(id==="vp"){V.pid=Number(e.target.value)||null;const p=V.pid?prod(V.pid):null;$("vx").value=p?prixDefaut(p):"";majVente()}
  else if(id==="ep"){EN.pid=Number(e.target.value)||null;majEntree()}
  else if(id==="sal"){ST.al=e.target.checked;majStock()}
  else if(id==="pin"){PR.inact=e.target.checked;afficher()}
- else if(["hdu","hau","ht","hp"].includes(id))majHisto();
- else if(["rdu","rau"].includes(id))majRapport()});
+ else if(["hdu","hau","ht","hp","hu","he"].includes(id))majHisto();
+ else if(["rdu","rau"].includes(id))majRapport();
+ else if(["jdu","jau","ju","ja"].includes(id))majJournal()});
+vue.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="lm")connexion()});
 vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
- if(a==="mode"){V.mode=b.dataset.v;const p=prod(V.pid);for(const x of b.parentNode.children)x.classList.toggle("on",x===b);
-  $("vlq").textContent=V.mode==="gros"?"Nombre de colis":"Nombre d'unités";$("vlp").textContent=V.mode==="gros"?"Prix d'un colis":"Prix d'une unité";
-  $("vx").value=p?prixDefaut(p):"";majVente()}
+ if(a==="role"){roleChoisi=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);$("lm").focus()}
+ else if(a==="login")connexion();else if(a==="oubli")oubli();else if(a==="init")initialiser();
+ else if(!U)return;
+ else if(a==="mode"){V.mode=b.dataset.v;const p=V.pid?prod(V.pid):null;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);
+  $("vlq").textContent=V.mode==="gros"?"Nombre de colis":"Nombre d'unités";$("vlp").textContent=V.mode==="gros"?"Prix d'un colis":"Prix d'une unité";$("vx").value=p?prixDefaut(p):"";majVente()}
  else if(a==="qte"){let q=parseInt($("vq").value)||0;q=Math.max(1,q+Number(b.dataset.v));$("vq").value=q;majVente()}
- else if(a==="vendre")enregistrerVente();
- else if(a==="entree")enregistrerEntree();
- else if(a==="annuler")annulerAvecConfirmation(Number(b.dataset.id));
- else if(a==="ajust")ouvrirAjustement();
- else if(a==="nouveau")ouvrirFiche(null);
- else if(a==="fiche")ouvrirFiche(Number(b.dataset.id));
- else if(a==="per"){PER[b.dataset.k]=bornes(b.dataset.v);$(b.dataset.k+"du").value=PER[b.dataset.k][0];$(b.dataset.k+"au").value=PER[b.dataset.k][1];b.dataset.k==="h"?majHisto():majRapport()}
+ else if(a==="vendre")vendre();else if(a==="entree")entree();else if(a==="cloturer")cloturer();
+ else if(a==="annuler")annuler(Number(b.dataset.id));
+ else if(!admin())return;
+ else if(a==="ajust")ajustement();
+ else if(a==="fiche")fiche(b.dataset.id?Number(b.dataset.id):null);
+ else if(a==="per"){const k=b.dataset.k;PER[k]=bornes(b.dataset.v);$(k+"du").value=PER[k][0];$(k+"au").value=PER[k][1];({h:majHisto,r:majRapport,j:majJournal})[k]()}
  else if(a==="xstock")csv(`stock_${jour()}.csv`,["Produit","Catégorie","Stock","Unités","Prix unité","Valeur","État"],etatStock().map(x=>[x.p.nom,x.p.cat,fQ(x.s,x.p.upc),x.s,x.p.prix,x.val,{ok:"OK",alerte:"Stock bas",rupture:"Rupture"}[x.e]]));
- else if(a==="xhisto")csv(`historique_${jour()}.csv`,["Date","Opération","Produit","Quantité","Montant","Client/Fournisseur","Note"],filtreHisto().map(m=>{const p=prod(m.p)||{nom:"?",upc:1};return[m.d.slice(0,16),TYPES[m.t],p.nom,fQ(m.u,p.upc),m.m,m.c,m.n]}));
- else if(a==="xrapport")csv(`rapport_${jour()}.csv`,["Produit","Vendu en gros","Vendu au détail","Montant"],calcRapport().pp.map(x=>[x.p.nom,fQ(x.g,x.p.upc),x.d+" u",x.ca]))});
-
-// Boîtes qui doivent rester ouvertes si la saisie est fausse
-function boiteSpeciale(html,boutons,action){$("boite").innerHTML=html+`<div class="btns">${boutons.map((t,i)=>`<button type="button" class="${i===boutons.length-1?"p":"s"}" data-sp="${i}" style="margin-top:0">${esc(t)}</button>`).join("")}</div>`;
- $("modal").classList.add("on");
- $("boite").onclick=async e=>{const b=e.target.closest("[data-sp]");if(!b)return;const i=Number(b.dataset.sp);
-  const fermer=()=>{$("boite").onclick=null;$("modal").classList.remove("on")};
-  const r=await action(i,fermer);if(r)fermer()}}
-function ouvrirAjustement(){const html=`<h2>Ajustement de stock</h2><label>Produit<select id="ap">${opts(null)}</select></label><div class="info" id="ainfo"></div>
- <label class="radio"><input type="radio" name="as" value="=" checked> Corriger : il y a exactement… (après comptage)</label>
- <label class="radio"><input type="radio" name="as" value="-"> Retirer (casse, perte)</label>
- <label class="radio"><input type="radio" name="as" value="+"> Ajouter</label>
- <div class="row2"><label>Colis<input id="ac" inputmode="numeric" value="0"></label><label>Unités<input id="au" inputmode="numeric" value="0"></label></div>
- <label>Motif<input id="am"></label>`;
- boiteSpeciale(html,["Annuler","Valider"],async(i,fermer)=>{if(i===0)return true;return await validerAjustementDepuis(lireBoite())});
- $("ap").onchange=()=>{const p=prod(Number($("ap").value));$("ainfo").textContent=p?`Stock actuel : ${fQ(stock(p.id),p.upc)}`:""}}
-function lireBoite(){const v={};for(const el of $("boite").querySelectorAll("input,select"))v[el.id||el.name+el.value]=el.type==="radio"||el.type==="checkbox"?el.checked:el.value;return v}
-async function validerAjustementDepuis(v){
- const p=prod(Number(v.ap));const sens0=["=","-","+"].find(s=>v["as"+s]);
- const reouvrir=async m=>{await info(m);ouvrirAjustement();$("ap").value=v.ap;$("ap").onchange();$("ac").value=v.ac;$("au").value=v.au;$("am").value=v.am;
-  for(const r of document.querySelectorAll('input[name=as]'))r.checked=r.value===sens0;return false};
- if(!p)return reouvrir("Choisissez un produit.");
- let u;try{u=num(v.ac,true)*p.upc+num(v.au,true)}catch(e){return reouvrir(e.message)}
- let sens=sens0,motif=(v.am||"").trim();const act=stock(p.id);
- if(sens==="="){const ec=u-act;if(ec===0){await info("Le stock est déjà correct.");return true}
-  if(!await demander(`${p.nom}\n\nStock dans l'application : ${fQ(act,p.upc)}\nStock compté : ${fQ(u,p.upc)}\n\nCorriger de ${ec>0?"+":"-"}${Math.abs(ec)} unités ?`))return true;
-  sens=ec>0?"+":"-";u=Math.abs(ec);motif=motif||"Correction inventaire"}
- else{if(u<=0)return reouvrir("Indiquez une quantité.");if(sens==="-"&&u>act)return reouvrir(`Impossible : le stock n'est que de ${fQ(act,p.upc)}.`);motif=motif||(sens==="-"?"Casse / perte":"")}
- ajouterMvt({p:p.id,t:"A"+sens,u,n:motif});await sauver();afficher();return true}
-function ouvrirFiche(id){const p=id?prod(id):null;FICHE={p};
- const bts=p?["Supprimer","Annuler","Enregistrer"]:["Annuler","Enregistrer"];
- boiteSpeciale(ficheHTML(p),bts,async(i,fermer)=>{const nom=bts[i];
-  if(nom==="Annuler")return true;
-  if(nom==="Supprimer"){fermer();await supprimerFiche();return false}
-  const v=lireBoite();
-  const ok=await enregistrerFicheDepuis(v);
-  if(!ok){ouvrirFiche(id);for(const[k,x]of Object.entries(v)){const el=$(k);if(el)el.type==="checkbox"?el.checked=x:el.value=x}return false}
-  afficher();return true})}
-async function enregistrerFicheDepuis(v){const p=FICHE.p;
- try{const nom=(v.fn||"").trim();if(!nom)throw new Error("Le nom est obligatoire.");
-  if(S.P.some(x=>x.nom.toLowerCase()===nom.toLowerCase()&&(!p||x.id!==p.id)))throw new Error(`Un produit nommé « ${nom} » existe déjà.`);
-  const upc=num(v.fu,true);if(upc<1)throw new Error("Unités par colis : au moins 1.");
-  const d={nom,cat:(v.fc||"").trim(),upc,prix:num(v.fx),seuil:num(v.fs)};
-  if(p)Object.assign(p,d,{actif:!!v.fa});
-  else{const ini=num(v.fi,true)*upc+num(v.fiu,true);const np={id:S.seq++,...d,actif:true};S.P.push(np);if(ini>0)ajouterMvt({p:np.id,t:"A+",u:ini,n:"Stock initial"})}
-  await sauver();return true}catch(e){await info(e.message);return false}}
-
-// ===================================================== sauvegarde / restauration
-$("btnMenu").addEventListener("click",async()=>{
- const r=await dialogue(`<h2>Sauvegarde des données</h2><p>Les données sont gardées dans ce téléphone, dans le navigateur.\nFaites une sauvegarde chaque semaine et envoyez le fichier par WhatsApp ou copiez-le sur une clé.\n\nNe videz jamais les données du navigateur.</p>
- <p style="color:var(--mut);font-size:14px">${S.P.length} produits · ${S.M.length} opérations</p>`,[{t:"Fermer"},{t:"Restaurer"},{t:"Sauvegarder",p:1}]);
- if(r===2)telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json");
- else if(r===1)$("fichier").click()});
-$("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ else if(a==="xhisto")csv(`historique_${jour()}.csv`,["Date","Opération","Produit","Quantité","Montant","Par","Client/Fournisseur","Note","Annulée le","Annulée par","Motif"],filtreHisto().map(m=>{const p=prod(m.p);return[m.d.slice(0,16),TYPES[m.t],p.nom,estVente(m)?qteVente(m):fQ(m.u,p.upc),m.m,ROLES[m.par]||m.par,m.c,m.n,m.an?m.an.d.slice(0,16):"",m.an?ROLES[m.an.par]||m.an.par:"",m.an?m.an.motif:""]}));
+ else if(a==="xrapport")csv(`rapport_${jour()}.csv`,["Produit","Vendu en gros","Vendu au détail","Montant"],calcRapport().pp.map(x=>[x.p.nom,fQ(x.g,x.p.upc),x.d+" u",x.ca]));
+ else if(a==="xjournal")csv(`journal_${jour()}.csv`,["N°","Date","Utilisateur","Action","Détail"],filtreJournal().map(e=>[e.i,e.d,ROLES[e.par]||e.par,ACTIONS[e.a]||e.a,e.x]));
+ else if(a==="pcfg"){try{const d=num($("pdel").value,true),i=num($("pina").value,true);if(i<1)throw new Error("Verrouillage : au moins 1 minute.");
+   const ch=[];if(S.cfg.nom!==$("pnom").value.trim())ch.push("nom");if(S.cfg.delai!==d)ch.push(`délai d'annulation ${S.cfg.delai} → ${d} min`);if(S.cfg.inactif!==i)ch.push(`verrouillage ${S.cfg.inactif} → ${i} min`);
+   S.cfg.nom=$("pnom").value.trim()||S.cfg.nom;S.cfg.delai=d;S.cfg.inactif=i;if(ch.length)await journal("PARAM",ch.join(", "));await sauver();afficher();info("Paramètres enregistrés.")}catch(x){info(x.message)}}
+ else if(a==="pmdp")changerMdp(b.dataset.v);else if(a==="psec")nouveauSecours();
+ else if(a==="psauv"){await journal("SAUVEGARDE",`${S.P.length} produits, ${S.M.length} opérations`);await sauver();telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json")}
+ else if(a==="prest")$("fichier").click()});
+$("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!admin())return;
  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.P)||!Array.isArray(d.M)||!d.seq)throw new Error("Ce fichier n'est pas une sauvegarde de l'application.");
-  if(!await demander(`Remplacer TOUTES les données de ce téléphone par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)`,"Remplacer"))return;
-  S=d;await sauver();afficher();info("Données restaurées.")}catch(err){info(err.message)}});
+  if(!await demander(`Remplacer TOUTES les données par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)\n\nLes mots de passe deviennent ceux de la sauvegarde.`,"Remplacer"))return;
+  const avant=`${S.M.length} opérations`;S=migrer(d);delete S._ancien;
+  if(S.U){await journal("RESTAURATION",`Sauvegarde « ${f.name} » restaurée (avant : ${avant})`);U=null}else{U=null}
+  await sauver();afficher();info("Données restaurées."+(S.U?" Reconnectez-vous.":" Choisissez les mots de passe."))}catch(err){info(err.message)}});
+
+// ===================================================== inactivité
+for(const ev of["pointerdown","keydown"])addEventListener(ev,()=>{dernierAct=Date.now()},{passive:true});
+setInterval(()=>{if(U&&Date.now()-dernierAct>S.cfg.inactif*60000)deconnecter(`Inactivité de ${S.cfg.inactif} minutes (${ROLES[U]})`)},15000);
 
 // ===================================================== démarrage
-charger().then(()=>{if(!S.P.length)onglet="produits";afficher();
- if(!S.P.length)info("Bienvenue !\n\nCommencez par créer vos produits : touchez « Nouveau produit ».\nEnsuite : « Entrée » pour les livraisons, « Vente » pour les ventes.")});
-if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if(!window.crypto||!crypto.subtle){$("vue").innerHTML=`<div class="ecran card"><h2>Ouverture impossible</h2><p>Ouvrez l'application depuis son adresse https (GitHub Pages) ou depuis l'application installée.</p></div>`}
+else charger().then(()=>afficher());
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
