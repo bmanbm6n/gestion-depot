@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c3a">
+<title>Gestion Dépôt</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: outil de caisse, net et rapide, lisible en plein soleil
+   IDEA: le carnet de dépôt / la caisse du comptoir
+   PICTURE: l'outil lui-même (formulaire de vente + total en grand)
+   COLOUR: vert bouteille dominant, blanc, ambre pour les actions
+   TYPE: police système (hors ligne), chiffres tabulaires
+   LAYOUT: barre du haut, contenu en une colonne, onglets en bas sur téléphone */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f5f2,#0d1512);--card:light-dark(#fff,#16211d);--ink:light-dark(#14201b,#e8efe9);
+ --mut:light-dark(#5d6b64,#9aaba2);--line:light-dark(#dfe5e0,#26342e);--vert:#0f4c3a;--vert2:light-dark(#0f4c3a,#2f9c78);
+ --ambre:#f2a900;--rouge:light-dark(#b3261e,#ff8a80);--jaune:light-dark(#fff4cc,#3a3313);--rose:light-dark(#fde2e0,#3d1b19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;
+ padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--vert);color:#fff;display:flex;align-items:center;gap:10px;
+ padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+header h1{font-size:18px;margin:0;flex:1;font-weight:700}
+header button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:8px 12px;font-size:15px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);
+ border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;color:var(--mut);padding:10px 0;font-size:12px;font-weight:600;min-height:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav button.on{color:var(--vert2);box-shadow:inset 0 3px 0 var(--ambre)}
+@media(min-width:900px){body{padding-bottom:20px}nav{position:sticky;top:52px;bottom:auto;max-width:1100px;margin:0 auto;border:0;background:var(--bg)}
+ nav button{font-size:15px;border-radius:10px}nav button.on{background:var(--card);box-shadow:inset 0 -3px 0 var(--ambre)}}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.grille{display:grid;gap:12px}
+@media(min-width:900px){.grille{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 0}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:4px;min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ambre);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px}
+.seg button{border:0;background:none;padding:10px;border-radius:9px;font:inherit;font-weight:600;color:var(--mut);min-height:44px}
+.seg button.on{background:var(--vert);color:#fff}
+.qty{display:flex;gap:6px;margin-top:4px}.qty input{margin:0;text-align:center}
+.qty button{flex:none;width:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px;padding:12px;border-radius:12px;background:light-dark(#e9f3ee,#13261f)}
+.total b{font-size:clamp(26px,8vw,34px);color:var(--vert2);font-variant-numeric:tabular-nums}
+.info{font-size:14px;color:var(--vert2);margin-top:6px;min-height:20px;font-weight:600}
+button.p{width:100%;margin-top:14px;background:var(--ambre);color:#1d1600;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:17px;min-height:52px}
+button.s{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;min-height:42px}
+button.x{background:none;border:0;color:var(--rouge);font-size:14px;padding:8px;min-height:40px}
+details{margin-top:10px}summary{color:var(--mut);font-size:14px;cursor:pointer;padding:6px 0}
+.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ligne:last-child{border-bottom:0}.ligne .n{font-weight:650}.ligne .d{font-size:13px;color:var(--mut)}
+.ligne .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ligne.alerte{background:var(--jaune);margin:0 -14px;padding:10px 14px}.ligne.rupture{background:var(--rose);margin:0 -14px;padding:10px 14px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--mut)}
+.chip.r{background:var(--rouge);color:#fff}.chip.j{background:var(--ambre);color:#1d1600}
+.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.outils input,.outils select{width:auto;flex:1 1 140px;margin:0}
+.pied{font-weight:700;color:var(--vert2);margin-top:10px}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.cartes div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cartes span{display:block;font-size:13px;color:var(--mut)}.cartes b{font-size:clamp(18px,5vw,24px);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vide{color:var(--mut);text-align:center;padding:20px 0;font-size:14px}
+.alerteMsg{background:var(--rose);color:var(--rouge);padding:10px 14px;font-size:14px;display:none}
+#modal{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#modal .boite{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:600px){#modal{align-items:center}#modal .boite{border-radius:18px}}
+.boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1}
+.radio{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin-top:8px}.radio input{width:22px;min-height:22px;margin:0}
+@media(prefers-reduced-motion:no-preference){#modal .boite{animation:monte .18s ease-out}@keyframes monte{from{transform:translateY(30px);opacity:0}}}
+</style>
+</head>
+<body>
+<header><h1>Gestion Dépôt de Boissons</h1><button id="btnMenu" type="button">Sauvegarde</button></header>
+<div class="alerteMsg" id="msgStockage">Attention : ce navigateur n'enregistre pas les données. Elles seront perdues à la fermeture.</div>
+<nav id="nav">
+ <button data-t="vente" type="button">Vente</button><button data-t="entree" type="button">Entrée</button>
+ <button data-t="stock" type="button">Stock</button><button data-t="produits" type="button">Produits</button>
+ <button data-t="histo" type="button">Historique</button><button data-t="rapport" type="button">Rapports</button>
+</nav>
+<main id="vue"><p class="vide">Chargement…</p></main>
+<div id="modal"><div class="boite" id="boite"></div></div>
+<input type="file" id="fichier" accept=".json,application/json" hidden>
+<script>
+{
+// ===================================================== données
+const TYPES={E:"Entrée",G:"Vente en gros",D:"Vente au détail","A+":"Ajustement +","A-":"Ajustement − (casse/perte)"};
+let S={v:1,seq:1,P:[],M:[]};
+let stockage="idb";
+const DB={db:null,
+ ouvrir(){return new Promise((ok,ko)=>{const r=indexedDB.open("gestion-depot",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+  r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
+ lire(){return new Promise((ok,ko)=>{const q=this.db.transaction("kv").objectStore("kv").get("etat");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
+ ecrire(v){return new Promise((ok,ko)=>{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").put(v,"etat");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}};
+async function charger(){
+ try{await DB.ouvrir();const v=await DB.lire();if(v)S=v;}
+ catch(e){try{stockage="ls";const v=localStorage.getItem("gestion-depot");if(v)S=JSON.parse(v);localStorage.setItem("gestion-depot-test","1")}
+  catch(e2){stockage="aucun";document.getElementById("msgStockage").style.display="block"}}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+async function sauver(){
+ try{if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem("gestion-depot",JSON.stringify(S));}
+ catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.")}
+}
+
+// ===================================================== utilitaires
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fF=x=>Math.round(x||0).toLocaleString("fr-FR").replace(/ | /g," ")+" F";
+function fQ(u,upc){u=Math.round(u||0);upc=upc||1;if(upc<=1)return u+" u";const s=u<0?"-":"";u=Math.abs(u);
+ const c=Math.floor(u/upc),r=u%upc;return s+(c&&r?`${c} colis + ${r} u`:c?`${c} colis`:`${r} u`)}
+const p2=n=>String(n).padStart(2,"0");
+const jour=(d=new Date())=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const maintenant=()=>{const d=new Date();return `${jour(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const horo=j=>(!j||j===jour())?maintenant():j+" 12:00:00";
+function num(v,entier){const t=String(v??"").replace(/\s/g,"").replace(",",".");if(t==="")return 0;const n=Number(t);
+ if(!isFinite(n)||n<0||(entier&&!Number.isInteger(n)))throw new Error("Nombre invalide : "+v);return n}
+const prod=id=>S.P.find(p=>p.id===id);
+const actifs=()=>S.P.filter(p=>p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+function stocks(){const m=new Map();for(const x of S.M){const s=(x.t==="E"||x.t==="A+")?x.u:-x.u;m.set(x.p,(m.get(x.p)||0)+s)}return m}
+const stock=id=>stocks().get(id)||0;
+function opts(sel,vide="Choisir un produit…"){return `<option value="">${vide}</option>`+actifs().map(p=>`<option value="${p.id}"${p.id===sel?" selected":""}>${esc(p.nom)}</option>`).join("")}
+function ajouterMvt(o){S.M.push({id:S.seq++,d:horo(o.j),p:o.p,t:o.t,u:o.u,m:o.m||0,c:(o.c||"").trim(),n:(o.n||"").trim()})}
+
+// ===================================================== boîtes de dialogue
+let resoudre=null;
+function dialogue(html,boutons){$("boite").innerHTML=html+`<div class="btns">${boutons.map((b,i)=>`<button type="button" class="${b.p?"p":"s"}" data-r="${i}" style="margin-top:0">${esc(b.t)}</button>`).join("")}</div>`;
+ $("modal").classList.add("on");return new Promise(ok=>{resoudre=v=>{$("modal").classList.remove("on");resoudre=null;ok(v)};})}
+$("boite").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b&&resoudre)resoudre(boutons_valeur(b))});
+function boutons_valeur(b){return Number(b.dataset.r)}
+const info=m=>dialogue(`<p>${esc(m)}</p>`,[{t:"OK",p:1}]);
+const demander=async(m,oui="Confirmer")=>(await dialogue(`<p>${esc(m)}</p>`,[{t:"Annuler"},{t:oui,p:1}]))===1;
+
+// ===================================================== opérations
+function vendre(pid,mode,q,prix,c,n,j){const p=prod(pid);if(!p)throw new Error("Choisissez un produit.");
+ if(!Number.isInteger(q)||q<=0)throw new Error("La quantité doit être un nombre entier supérieur à 0.");
+ const u=mode==="gros"?q*p.upc:q,d=stock(pid);
+ if(u>d)throw new Error(`Stock insuffisant pour « ${p.nom} ».\nDisponible : ${fQ(d,p.upc)}\nDemandé : ${fQ(u,p.upc)}`);
+ ajouterMvt({p:pid,t:mode==="gros"?"G":"D",u,m:q*prix,c,n,j})}
+function annulerMvt(id){const m=S.M.find(x=>x.id===id);if(!m)return;
+ if((m.t==="E"||m.t==="A+")&&stock(m.p)-m.u<0){const p=prod(m.p);
+  throw new Error(`Impossible d'annuler : une partie a déjà été vendue (stock actuel : ${fQ(stock(m.p),p.upc)}).`)}
+ S.M=S.M.filter(x=>x.id!==id)}
+async function annulerAvecConfirmation(id){const m=S.M.find(x=>x.id===id),p=m&&prod(m.p);if(!m)return;
+ if(!await demander(`Annuler cette opération ?\n${TYPES[m.t]} : ${p?p.nom:""}, ${fQ(m.u,p?p.upc:1)}\nLe stock sera recalculé.`,"Annuler l'opération"))return;
+ try{annulerMvt(id);await sauver();afficher()}catch(e){info(e.message)}}
+
+// ===================================================== période
+const PER={};
+function periodeHTML(cle,def){if(!PER[cle])PER[cle]=bornes(def);const v=PER[cle];
+ return `<div class="outils"><input type="date" id="${cle}du" value="${v[0]}" aria-label="Du"><input type="date" id="${cle}au" value="${v[1]}" aria-label="Au"></div>
+ <div class="outils">${[["jour","Aujourd'hui"],["sem","7 jours"],["mois","Ce mois"],["tout","Tout"]].map(([k,t])=>`<button class="s" type="button" data-a="per" data-k="${cle}" data-v="${k}">${t}</button>`).join("")}</div>`}
+function bornes(k){const d=new Date();if(k==="jour")return[jour(),jour()];if(k==="sem"){const a=new Date(d);a.setDate(d.getDate()-6);return[jour(a),jour()]}
+ if(k==="mois")return[jour(new Date(d.getFullYear(),d.getMonth(),1)),jour()];return["",""]}
+function lirePeriode(cle){PER[cle]=[$(cle+"du").value,$(cle+"au").value];return PER[cle]}
+const dansPeriode=(m,[du,au])=>{const j=m.d.slice(0,10);return(!du||j>=du)&&(!au||j<=au)};
+
+// ===================================================== export
+function telecharger(nom,contenu,type){
+ const blob=new Blob([contenu],{type});
+ const f=new File([blob],nom,{type});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nom}).catch(()=>{});return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function csv(nom,entetes,lignes){const c=v=>typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):`"${String(v??"").replace(/"/g,'""')}"`;
+ telecharger(nom,"﻿"+[entetes,...lignes].map(l=>l.map(c).join(";")).join("\r\n"),"text/csv;charset=utf-8")}
+
+// ===================================================== onglet VENTE
+const V={pid:null,mode:"detail"};
+function vVente(){const p=prod(V.pid);
+ return `<div class="grille"><section class="card"><h2>Nouvelle vente</h2>
+ <label>Produit<select id="vp">${opts(V.pid)}</select></label><div class="info" id="vinfo"></div>
+ <div class="seg"><button type="button" data-a="mode" data-v="detail" class="${V.mode==="detail"?"on":""}">Au détail</button><button type="button" data-a="mode" data-v="gros" class="${V.mode==="gros"?"on":""}">En gros (colis)</button></div>
+ <div class="row2"><label><span id="vlq">${V.mode==="gros"?"Nombre de colis":"Nombre d'unités"}</span><div class="qty"><button type="button" data-a="qte" data-v="-1">−</button><input id="vq" inputmode="numeric" value="1"><button type="button" data-a="qte" data-v="1">+</button></div></label>
+ <label><span id="vlp">${V.mode==="gros"?"Prix d'un colis":"Prix d'une unité"}</span><input id="vx" inputmode="numeric" value="${p?prixDefaut(p):""}"></label></div>
+ <div class="total"><span>Total</span><b id="vt">0 F</b></div>
+ <details><summary>Client, note, date (facultatif)</summary><label>Client<input id="vc"></label><label>Note<input id="vn"></label><label>Date<input type="date" id="vj" value="${jour()}"></label></details>
+ <button class="p" type="button" data-a="vendre">Enregistrer la vente</button></section>
+ <section class="card"><h3>Ventes du jour <span id="vjt"></span></h3><div id="vl"></div></section></div>`}
+const prixDefaut=p=>V.mode==="gros"?p.prix*p.upc:p.prix;
+function majVente(){const p=prod(V.pid);$("vinfo").textContent=p?`En stock : ${fQ(stock(p.id),p.upc)} (${p.upc} u/colis)`:"";
+ try{$("vt").textContent=fF(num($("vq").value)*num($("vx").value))}catch(e){$("vt").textContent="—"}}
+function listeVentesJour(){const j=jour();const l=S.M.filter(m=>(m.t==="G"||m.t==="D")&&m.d.startsWith(j)).reverse();
+ $("vjt").textContent=fF(l.reduce((a,m)=>a+m.m,0));
+ $("vl").innerHTML=l.length?l.map(m=>{const p=prod(m.p)||{nom:"?",upc:1};return `<div class="ligne"><div><div class="n">${esc(p.nom)}</div><div class="d">${m.d.slice(11,16)} · ${m.t==="G"?"Gros · "+esc(fQ(m.u,p.upc)):"Détail · "+m.u+" u"}${m.c?" · "+esc(m.c):""}</div></div><div class="r"><b>${fF(m.m)}</b><br><button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button></div></div>`}).join(""):`<p class="vide">Aucune vente aujourd'hui.</p>`}
+async function enregistrerVente(){
+ try{const q=num($("vq").value,true),x=num($("vx").value),j=$("vj").value||jour();
+  vendre(V.pid,V.mode,q,x,$("vc").value,$("vn").value,j);await sauver();
+  afficher();}catch(e){info(e.message)}}
+
+// ===================================================== onglet ENTRÉE
+const EN={pid:null};
+function vEntree(){return `<div class="grille"><section class="card"><h2>Réception de marchandise</h2>
+ <label>Produit<select id="ep">${opts(EN.pid)}</select></label><div class="info" id="einfo"></div>
+ <div class="row2"><label>Nombre de colis reçus<input id="ec" inputmode="numeric" value="0"></label><label>Unités en plus<input id="eu" inputmode="numeric" value="0"></label></div>
+ <div class="total"><span>Total reçu</span><b id="et">0 u</b></div>
+ <label>Fournisseur<input id="ef"></label>
+ <details><summary>Note, date (facultatif)</summary><label>Note / n° bon<input id="en"></label><label>Date<input type="date" id="ej" value="${jour()}"></label></details>
+ <button class="p" type="button" data-a="entree">Enregistrer l'entrée</button></section>
+ <section class="card"><h3>Entrées des 30 derniers jours</h3><div id="el"></div></section></div>`}
+function majEntree(){const p=prod(EN.pid);$("einfo").textContent=p?`En stock : ${fQ(stock(p.id),p.upc)} (${p.upc} u/colis)`:"";
+ try{const u=num($("ec").value)*(p?p.upc:1)+num($("eu").value);$("et").textContent=p?fQ(u,p.upc):u+" u"}catch(e){$("et").textContent="—"}
+ const lim=new Date();lim.setDate(lim.getDate()-30);const l=S.M.filter(m=>m.t==="E"&&m.d.slice(0,10)>=jour(lim)).reverse();
+ $("el").innerHTML=l.length?l.map(m=>{const p=prod(m.p)||{nom:"?",upc:1};return `<div class="ligne"><div><div class="n">${esc(p.nom)}</div><div class="d">${m.d.slice(0,16)}${m.c?" · "+esc(m.c):""}${m.n?" · "+esc(m.n):""}</div></div><div class="r"><b>${esc(fQ(m.u,p.upc))}</b><br><button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button></div></div>`}).join(""):`<p class="vide">Aucune entrée récente.</p>`}
+async function enregistrerEntree(){const p=prod(EN.pid);if(!p)return info("Choisissez un produit.\n(Un nouveau produit se crée dans l'onglet Produits.)");
+ let c,u;try{c=num($("ec").value,true);u=num($("eu").value,true)}catch(e){return info(e.message)}
+ const t=c*p.upc+u;if(t<=0)return info("Indiquez la quantité reçue.");
+ if(!await demander(`Confirmer l'entrée de stock ?\n\n${p.nom}\n${c} colis de ${p.upc} + ${u} unités\n= ${t} unités au total`))return;
+ ajouterMvt({p:p.id,t:"E",u:t,c:$("ef").value,n:$("en").value,j:$("ej").value||jour()});await sauver();afficher()}
+
+// ===================================================== onglet STOCK
+const ST={q:"",al:false};
+function vStock(){return `<section class="card"><div class="outils"><input id="sq" placeholder="Rechercher…" value="${esc(ST.q)}">
+ <button class="s" type="button" data-a="ajust">Ajustement / casse</button><button class="s" type="button" data-a="xstock">Exporter</button></div>
+ <label class="radio"><input type="checkbox" id="sal"${ST.al?" checked":""}> Seulement stock bas / rupture</label>
+ <div id="sl" style="margin-top:8px"></div><div class="pied" id="spied"></div></section>`}
+function etatStock(){const m=stocks();return actifs().map(p=>{const s=m.get(p.id)||0;const e=s<=0?"rupture":(p.seuil&&s<=p.seuil*p.upc)?"alerte":"ok";return{p,s,e,val:s*p.prix}})}
+function majStock(){const all=etatStock(),q=ST.q.toLowerCase();
+ const l=all.filter(x=>(!q||x.p.nom.toLowerCase().includes(q)||(x.p.cat||"").toLowerCase().includes(q))&&(!ST.al||x.e!=="ok"));
+ $("sl").innerHTML=l.length?l.map(x=>`<div class="ligne ${x.e==="ok"?"":x.e}"><div><div class="n">${esc(x.p.nom)}</div><div class="d">${esc(x.p.cat||"")} · ${x.s} unités · ${fF(x.p.prix)}/u</div></div><div class="r"><b>${esc(fQ(x.s,x.p.upc))}</b><br>${x.e==="rupture"?'<span class="chip r">Rupture</span>':x.e==="alerte"?'<span class="chip j">Stock bas</span>':`<span class="d">${fF(x.val)}</span>`}</div></div>`).join(""):`<p class="vide">${S.P.length?"Aucun produit ne correspond.":"Aucun produit. Commencez par l'onglet Produits."}</p>`;
+ $("spied").textContent=`Valeur du stock (prix de vente) : ${fF(all.reduce((a,x)=>a+x.val,0))} · Stock bas : ${all.filter(x=>x.e==="alerte").length} · Ruptures : ${all.filter(x=>x.e==="rupture").length}`}
+// ===================================================== onglet PRODUITS
+const PR={inact:false};
+function vProduits(){const l=S.P.filter(p=>PR.inact||p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+ return `<section class="card"><div class="outils"><button class="p" type="button" data-a="nouveau" style="margin:0;flex:1 1 200px">+ Nouveau produit</button></div>
+ <label class="radio"><input type="checkbox" id="pin"${PR.inact?" checked":""}> Afficher les produits désactivés</label>
+ <div style="margin-top:8px">${l.length?l.map(p=>`<div class="ligne" data-a="fiche" data-id="${p.id}" style="cursor:pointer"><div><div class="n">${esc(p.nom)}${p.actif?"":' <span class="chip">désactivé</span>'}</div><div class="d">${esc(p.cat||"Sans catégorie")} · ${p.upc} u/colis · alerte ${p.seuil||0} colis</div></div><div class="r"><b>${fF(p.prix)}</b>/u<br><span class="d">${fF(p.prix*p.upc)}/colis</span></div></div>`).join(""):`<p class="vide">Aucun produit. Touchez « Nouveau produit ».</p>`}</div></section>`}
+function ficheHTML(p){const cats=[...new Set(S.P.map(x=>x.cat).filter(Boolean))];
+ return `<h2>${p?"Modifier le produit":"Nouveau produit"}</h2>
+ <label>Nom du produit *<input id="fn" value="${esc(p?p.nom:"")}"></label>
+ <label>Catégorie<input id="fc" list="fcl" value="${esc(p?p.cat:"")}"><datalist id="fcl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+ <div class="row2"><label>Unités par colis *<input id="fu" inputmode="numeric" value="${p?p.upc:1}"></label><label>Prix d'une unité *<input id="fx" inputmode="numeric" value="${p?p.prix:""}"></label></div>
+ <label>Alerte stock bas (en colis)<input id="fs" inputmode="numeric" value="${p?p.seuil:0}"></label>
+ ${p?`<label class="radio"><input type="checkbox" id="fa"${p.actif?" checked":""}> Produit actif</label>`:
+ `<div class="row2"><label>Stock initial : colis<input id="fi" inputmode="numeric" value="0"></label><label>+ unités<input id="fiu" inputmode="numeric" value="0"></label></div>`}
+ <p class="d" style="color:var(--mut);font-size:13px;margin-top:10px">Exemple : casier de 24 bouteilles → 24 unités par colis. Le stock initial = ce qu'il y a dans le dépôt aujourd'hui.</p>`}
+let FICHE=null;
+async function supprimerFiche(){const p=FICHE.p;const a=S.M.some(m=>m.p===p.id);
+ if(!await demander(`Supprimer « ${p.nom} » ?${a?"\n\nCe produit a des opérations : il sera seulement désactivé (l'historique est gardé).":""}`,"Supprimer"))return;
+ if(a)p.actif=false;else S.P=S.P.filter(x=>x.id!==p.id);await sauver();afficher()}
+
+// ===================================================== onglet HISTORIQUE
+const HI={type:"",pid:""};
+function vHisto(){return `<section class="card">${periodeHTML("h","sem")}
+ <div class="outils"><select id="ht"><option value="">Toutes les opérations</option><option value="V"${HI.type==="V"?" selected":""}>Toutes les ventes</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${HI.type===k?" selected":""}>${v}</option>`).join("")}</select>
+ <select id="hp">${opts(Number(HI.pid)||null,"Tous les produits")}</select><button class="s" type="button" data-a="xhisto">Exporter</button></div>
+ <div class="pied" id="hpied"></div><div id="hl"></div></section>`}
+function filtreHisto(){const per=lirePeriode("h");HI.type=$("ht").value;HI.pid=$("hp").value;
+ return S.M.filter(m=>dansPeriode(m,per)&&(!HI.type||(HI.type==="V"?(m.t==="G"||m.t==="D"):m.t===HI.type))&&(!HI.pid||m.p===Number(HI.pid))).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id)}
+function majHisto(){const l=filtreHisto();const v=l.filter(m=>m.t==="G"||m.t==="D").reduce((a,m)=>a+m.m,0);
+ $("hpied").textContent=`${l.length} opération(s) · Total des ventes : ${fF(v)}`;
+ $("hl").innerHTML=l.length?l.slice(0,500).map(m=>{const p=prod(m.p)||{nom:"?",upc:1};return `<div class="ligne"><div><div class="n">${esc(p.nom)}</div><div class="d">${m.d.slice(0,16)} · ${TYPES[m.t]}${m.c?" · "+esc(m.c):""}${m.n?" · "+esc(m.n):""}</div></div><div class="r"><b>${esc(fQ(m.u,p.upc))}</b>${m.m?"<br>"+fF(m.m):""}<br><button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button></div></div>`}).join("")+(l.length>500?`<p class="vide">Seules les 500 premières sont affichées. Réduisez la période ou exportez.</p>`:""):`<p class="vide">Aucune opération sur cette période.</p>`}
+
+// ===================================================== onglet RAPPORTS
+function vRapport(){return `<section class="card" style="margin-bottom:12px">${periodeHTML("r","mois")}<button class="s" type="button" data-a="xrapport">Exporter</button></section>
+ <div class="cartes" id="rc"></div><div class="grille"><section class="card"><h3>Ventes par produit</h3><div id="rp"></div></section><section class="card"><h3>Ventes par jour</h3><div id="rj"></div></section></div>`}
+function calcRapport(){const per=lirePeriode("r");const l=S.M.filter(m=>(m.t==="G"||m.t==="D")&&dansPeriode(m,per));
+ const pp=new Map(),pj=new Map();for(const m of l){const a=pp.get(m.p)||{g:0,d:0,ca:0};if(m.t==="G")a.g+=m.u;else a.d+=m.u;a.ca+=m.m;pp.set(m.p,a);
+  const j=m.d.slice(0,10),b=pj.get(j)||{g:0,d:0};b[m.t==="G"?"g":"d"]+=m.m;pj.set(j,b)}
+ return{l,pp:[...pp].map(([id,a])=>({p:prod(id)||{nom:"?",upc:1},...a})).sort((x,y)=>y.ca-x.ca),pj:[...pj].sort((a,b)=>b[0].localeCompare(a[0]))}}
+function majRapport(){const R=calcRapport(),g=R.l.filter(m=>m.t==="G").reduce((a,m)=>a+m.m,0),d=R.l.filter(m=>m.t==="D").reduce((a,m)=>a+m.m,0);
+ $("rc").innerHTML=[["Total des ventes",fF(g+d)],["dont en gros",fF(g)],["dont au détail",fF(d)],["Nombre de ventes",R.l.length]].map(([t,v])=>`<div><span>${t}</span><b>${v}</b></div>`).join("");
+ $("rp").innerHTML=R.pp.length?`<table><thead><tr><th>Produit</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Montant</th></tr></thead><tbody>${R.pp.map(x=>`<tr><td>${esc(x.p.nom)}</td><td class="n">${esc(fQ(x.g,x.p.upc))}</td><td class="n">${x.d} u</td><td class="n">${fF(x.ca)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`;
+ $("rj").innerHTML=R.pj.length?`<table><thead><tr><th>Jour</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Total</th></tr></thead><tbody>${R.pj.map(([j,b])=>`<tr><td>${j}</td><td class="n">${fF(b.g)}</td><td class="n">${fF(b.d)}</td><td class="n">${fF(b.g+b.d)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`}
+
+// ===================================================== navigation et événements
+let onglet="vente";
+const VUES={vente:[vVente,()=>{majVente();listeVentesJour()}],entree:[vEntree,majEntree],stock:[vStock,majStock],produits:[vProduits,()=>{}],histo:[vHisto,majHisto],rapport:[vRapport,majRapport]};
+function afficher(){for(const b of document.querySelectorAll("nav button"))b.classList.toggle("on",b.dataset.t===onglet);
+ const[v,m]=VUES[onglet];$("vue").innerHTML=v();m()}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;onglet=b.dataset.t;afficher();scrollTo(0,0)});
+const vue=$("vue");
+vue.addEventListener("input",e=>{const id=e.target.id;
+ if(id==="vq"||id==="vx")majVente();else if(id==="ec"||id==="eu")majEntree();
+ else if(id==="sq"){ST.q=e.target.value;majStock()}});
+vue.addEventListener("change",e=>{const id=e.target.id;
+ if(id==="vp"){V.pid=Number(e.target.value)||null;const p=prod(V.pid);$("vx").value=p?prixDefaut(p):"";majVente()}
+ else if(id==="ep"){EN.pid=Number(e.target.value)||null;majEntree()}
+ else if(id==="sal"){ST.al=e.target.checked;majStock()}
+ else if(id==="pin"){PR.inact=e.target.checked;afficher()}
+ else if(["hdu","hau","ht","hp"].includes(id))majHisto();
+ else if(["rdu","rau"].includes(id))majRapport()});
+vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="mode"){V.mode=b.dataset.v;const p=prod(V.pid);for(const x of b.parentNode.children)x.classList.toggle("on",x===b);
+  $("vlq").textContent=V.mode==="gros"?"Nombre de colis":"Nombre d'unités";$("vlp").textContent=V.mode==="gros"?"Prix d'un colis":"Prix d'une unité";
+  $("vx").value=p?prixDefaut(p):"";majVente()}
+ else if(a==="qte"){let q=parseInt($("vq").value)||0;q=Math.max(1,q+Number(b.dataset.v));$("vq").value=q;majVente()}
+ else if(a==="vendre")enregistrerVente();
+ else if(a==="entree")enregistrerEntree();
+ else if(a==="annuler")annulerAvecConfirmation(Number(b.dataset.id));
+ else if(a==="ajust")ouvrirAjustement();
+ else if(a==="nouveau")ouvrirFiche(null);
+ else if(a==="fiche")ouvrirFiche(Number(b.dataset.id));
+ else if(a==="per"){PER[b.dataset.k]=bornes(b.dataset.v);$(b.dataset.k+"du").value=PER[b.dataset.k][0];$(b.dataset.k+"au").value=PER[b.dataset.k][1];b.dataset.k==="h"?majHisto():majRapport()}
+ else if(a==="xstock")csv(`stock_${jour()}.csv`,["Produit","Catégorie","Stock","Unités","Prix unité","Valeur","État"],etatStock().map(x=>[x.p.nom,x.p.cat,fQ(x.s,x.p.upc),x.s,x.p.prix,x.val,{ok:"OK",alerte:"Stock bas",rupture:"Rupture"}[x.e]]));
+ else if(a==="xhisto")csv(`historique_${jour()}.csv`,["Date","Opération","Produit","Quantité","Montant","Client/Fournisseur","Note"],filtreHisto().map(m=>{const p=prod(m.p)||{nom:"?",upc:1};return[m.d.slice(0,16),TYPES[m.t],p.nom,fQ(m.u,p.upc),m.m,m.c,m.n]}));
+ else if(a==="xrapport")csv(`rapport_${jour()}.csv`,["Produit","Vendu en gros","Vendu au détail","Montant"],calcRapport().pp.map(x=>[x.p.nom,fQ(x.g,x.p.upc),x.d+" u",x.ca]))});
+
+// Boîtes qui doivent rester ouvertes si la saisie est fausse
+function boiteSpeciale(html,boutons,action){$("boite").innerHTML=html+`<div class="btns">${boutons.map((t,i)=>`<button type="button" class="${i===boutons.length-1?"p":"s"}" data-sp="${i}" style="margin-top:0">${esc(t)}</button>`).join("")}</div>`;
+ $("modal").classList.add("on");
+ $("boite").onclick=async e=>{const b=e.target.closest("[data-sp]");if(!b)return;const i=Number(b.dataset.sp);
+  const fermer=()=>{$("boite").onclick=null;$("modal").classList.remove("on")};
+  const r=await action(i,fermer);if(r)fermer()}}
+function ouvrirAjustement(){const html=`<h2>Ajustement de stock</h2><label>Produit<select id="ap">${opts(null)}</select></label><div class="info" id="ainfo"></div>
+ <label class="radio"><input type="radio" name="as" value="=" checked> Corriger : il y a exactement… (après comptage)</label>
+ <label class="radio"><input type="radio" name="as" value="-"> Retirer (casse, perte)</label>
+ <label class="radio"><input type="radio" name="as" value="+"> Ajouter</label>
+ <div class="row2"><label>Colis<input id="ac" inputmode="numeric" value="0"></label><label>Unités<input id="au" inputmode="numeric" value="0"></label></div>
+ <label>Motif<input id="am"></label>`;
+ boiteSpeciale(html,["Annuler","Valider"],async(i,fermer)=>{if(i===0)return true;return await validerAjustementDepuis(lireBoite())});
+ $("ap").onchange=()=>{const p=prod(Number($("ap").value));$("ainfo").textContent=p?`Stock actuel : ${fQ(stock(p.id),p.upc)}`:""}}
+function lireBoite(){const v={};for(const el of $("boite").querySelectorAll("input,select"))v[el.id||el.name+el.value]=el.type==="radio"||el.type==="checkbox"?el.checked:el.value;return v}
+async function validerAjustementDepuis(v){
+ const p=prod(Number(v.ap));const sens0=["=","-","+"].find(s=>v["as"+s]);
+ const reouvrir=async m=>{await info(m);ouvrirAjustement();$("ap").value=v.ap;$("ap").onchange();$("ac").value=v.ac;$("au").value=v.au;$("am").value=v.am;
+  for(const r of document.querySelectorAll('input[name=as]'))r.checked=r.value===sens0;return false};
+ if(!p)return reouvrir("Choisissez un produit.");
+ let u;try{u=num(v.ac,true)*p.upc+num(v.au,true)}catch(e){return reouvrir(e.message)}
+ let sens=sens0,motif=(v.am||"").trim();const act=stock(p.id);
+ if(sens==="="){const ec=u-act;if(ec===0){await info("Le stock est déjà correct.");return true}
+  if(!await demander(`${p.nom}\n\nStock dans l'application : ${fQ(act,p.upc)}\nStock compté : ${fQ(u,p.upc)}\n\nCorriger de ${ec>0?"+":"-"}${Math.abs(ec)} unités ?`))return true;
+  sens=ec>0?"+":"-";u=Math.abs(ec);motif=motif||"Correction inventaire"}
+ else{if(u<=0)return reouvrir("Indiquez une quantité.");if(sens==="-"&&u>act)return reouvrir(`Impossible : le stock n'est que de ${fQ(act,p.upc)}.`);motif=motif||(sens==="-"?"Casse / perte":"")}
+ ajouterMvt({p:p.id,t:"A"+sens,u,n:motif});await sauver();afficher();return true}
+function ouvrirFiche(id){const p=id?prod(id):null;FICHE={p};
+ const bts=p?["Supprimer","Annuler","Enregistrer"]:["Annuler","Enregistrer"];
+ boiteSpeciale(ficheHTML(p),bts,async(i,fermer)=>{const nom=bts[i];
+  if(nom==="Annuler")return true;
+  if(nom==="Supprimer"){fermer();await supprimerFiche();return false}
+  const v=lireBoite();
+  const ok=await enregistrerFicheDepuis(v);
+  if(!ok){ouvrirFiche(id);for(const[k,x]of Object.entries(v)){const el=$(k);if(el)el.type==="checkbox"?el.checked=x:el.value=x}return false}
+  afficher();return true})}
+async function enregistrerFicheDepuis(v){const p=FICHE.p;
+ try{const nom=(v.fn||"").trim();if(!nom)throw new Error("Le nom est obligatoire.");
+  if(S.P.some(x=>x.nom.toLowerCase()===nom.toLowerCase()&&(!p||x.id!==p.id)))throw new Error(`Un produit nommé « ${nom} » existe déjà.`);
+  const upc=num(v.fu,true);if(upc<1)throw new Error("Unités par colis : au moins 1.");
+  const d={nom,cat:(v.fc||"").trim(),upc,prix:num(v.fx),seuil:num(v.fs)};
+  if(p)Object.assign(p,d,{actif:!!v.fa});
+  else{const ini=num(v.fi,true)*upc+num(v.fiu,true);const np={id:S.seq++,...d,actif:true};S.P.push(np);if(ini>0)ajouterMvt({p:np.id,t:"A+",u:ini,n:"Stock initial"})}
+  await sauver();return true}catch(e){await info(e.message);return false}}
+
+// ===================================================== sauvegarde / restauration
+$("btnMenu").addEventListener("click",async()=>{
+ const r=await dialogue(`<h2>Sauvegarde des données</h2><p>Les données sont gardées dans ce téléphone, dans le navigateur.\nFaites une sauvegarde chaque semaine et envoyez le fichier par WhatsApp ou copiez-le sur une clé.\n\nNe videz jamais les données du navigateur.</p>
+ <p style="color:var(--mut);font-size:14px">${S.P.length} produits · ${S.M.length} opérations</p>`,[{t:"Fermer"},{t:"Restaurer"},{t:"Sauvegarder",p:1}]);
+ if(r===2)telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json");
+ else if(r===1)$("fichier").click()});
+$("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.P)||!Array.isArray(d.M)||!d.seq)throw new Error("Ce fichier n'est pas une sauvegarde de l'application.");
+  if(!await demander(`Remplacer TOUTES les données de ce téléphone par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)`,"Remplacer"))return;
+  S=d;await sauver();afficher();info("Données restaurées.")}catch(err){info(err.message)}});
+
+// ===================================================== démarrage
+charger().then(()=>{if(!S.P.length)onglet="produits";afficher();
+ if(!S.P.length)info("Bienvenue !\n\nCommencez par créer vos produits : touchez « Nouveau produit ».\nEnsuite : « Entrée » pour les livraisons, « Vente » pour les ventes.")});
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>

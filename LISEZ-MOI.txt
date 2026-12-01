@@ -1,0 +1,51 @@
+GESTION DÉPÔT DE BOISSONS - VERSION ANDROID (application web)
+==============================================================
+
+Mêmes fonctions que la version PC : produits, entrées de stock (avec
+confirmation), ventes en gros et au détail, stock restant avec alertes,
+correction du stock après comptage, historique, rapports, export Excel,
+sauvegarde / restauration. Fonctionne SANS internet une fois installée.
+
+ATTENTION : les données du téléphone et celles du PC sont SÉPARÉES.
+Une vente faite sur le téléphone n'apparaît pas sur le PC.
+
+
+1) METTRE L'APPLICATION EN LIGNE (une seule fois, gratuit, ~10 min)
+------------------------------------------------------------------
+Il faut une adresse https pour que le téléphone puisse l'installer.
+Méthode GitHub Pages :
+ a. Créer un compte gratuit sur https://github.com
+ b. « New repository » -> nom : gestion-depot -> Public -> Create
+ c. « uploading an existing file » -> glisser les 6 fichiers de ce dossier
+    (index.html, manifest.json, sw.js, icon-192.png, icon-512.png,
+    LISEZ-MOI.txt) -> Commit changes
+ d. Settings -> Pages -> Branch : main, dossier / (root) -> Save
+ e. Après 1 à 2 minutes, l'adresse est :
+    https://VOTRE-NOM.github.io/gestion-depot/
+
+
+2) INSTALLER SUR LE TÉLÉPHONE ANDROID
+-------------------------------------
+ a. Ouvrir l'adresse ci-dessus dans Chrome (avec internet, une fois).
+ b. Menu ⋮ -> « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
+ c. L'icône « Dépôt » apparaît. Ensuite, plus besoin d'internet.
+
+
+3) EN FAIRE UN FICHIER .APK (facultatif)
+----------------------------------------
+Une fois l'étape 1 faite :
+ a. Aller sur https://www.pwabuilder.com
+ b. Coller l'adresse https://VOTRE-NOM.github.io/gestion-depot/ -> Start
+ c. « Package for stores » -> Android -> « Download Package »
+ d. Dans le .zip téléchargé, le fichier .apk s'installe sur les téléphones
+    (autoriser « Sources inconnues » à l'installation).
+
+
+4) LES DONNÉES
+--------------
+- Elles sont gardées dans le téléphone (dans Chrome / l'application).
+- NE JAMAIS « Effacer les données » de Chrome ou de l'application :
+  tout serait perdu.
+- Chaque semaine : bouton « Sauvegarde » en haut -> Sauvegarder,
+  puis envoyer le fichier par WhatsApp ou le copier ailleurs.
+- Pour récupérer : bouton « Sauvegarde » -> Restaurer -> choisir le fichier.
