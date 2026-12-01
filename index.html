@@ -408,11 +408,18 @@ async function cloturer(){const c=caisseEnCours();let compte;try{if($("cc").valu
 
 // ===================================================== PRODUITS (admin)
 const PR={inact:false};
-function vProduits(){const l=S.P.filter(p=>PR.inact||p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+function vProduits(){const l=S.P.filter(p=>(admin()&&PR.inact)||p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
  return `<section class="card"><div class="row2" style="margin-bottom:8px"><button class="p" type="button" data-a="fiche" style="margin:0">+ Nouveau produit</button><button class="s" type="button" data-a="pscan">Scanner un code</button></div>
- <label class="radio"><input type="checkbox" id="pin"${PR.inact?" checked":""}> Afficher les produits désactivés</label>
+ ${admin()?`<label class="radio"><input type="checkbox" id="pin"${PR.inact?" checked":""}> Afficher les produits désactivés</label>`:`<p class="note">Vous pouvez créer un nouveau produit, ou ajouter le code-barres d'un produit qui n'en a pas. Les prix et les autres changements sont réservés à l'administrateur.</p>`}
  <div style="margin-top:8px">${l.length?l.map(p=>`<div class="ligne" data-a="fiche" data-id="${p.id}" style="cursor:pointer"><div><div class="n">${esc(p.nom)}${p.actif?"":' <span class="chip">désactivé</span>'}</div><div class="d">${esc(p.cat||"Sans catégorie")} · ${p.upc} u/colis · alerte ${p.seuil||0} colis${p.code?" · code "+esc(p.code):""}</div></div><div class="r"><b>${fF(p.prix)}</b>/u<br><span class="d">${fF(p.prix*p.upc)}/colis</span></div></div>`).join(""):`<p class="vide">Aucun produit. Touchez « Nouveau produit ».</p>`}</div></section>`}
 async function fiche(id,codeNouveau){const p=id?S.P.find(x=>x.id===id):null,cats=[...new Set(S.P.map(x=>x.cat).filter(Boolean))];
+ if(p&&!admin()){// gérant : un produit existant ne peut recevoir qu'un code-barres (s'il n'en a pas)
+  const r=await formulaire(`<h2>${esc(p.nom)}</h2><div class="fiche"><div class="d">${esc(p.cat||"Sans catégorie")}</div><div class="fg"><div><span>Prix unité</span><b>${fF(p.prix)}</b></div><div><span>Colis de ${p.upc}</span><b>${fF(p.prix*p.upc)}</b></div><div><span>Alerte</span><b>${p.seuil||0} colis</b></div></div></div>
+  ${p.code?`<p class="d" style="margin-top:12px">Code-barres : <b>${esc(p.code)}</b></p><p class="note">Seul l'administrateur peut modifier ce produit.</p>`
+   :`<label>Code-barres<input id="fb" maxlength="40" autocomplete="off" value="${esc(codeNouveau||"")}" placeholder="Scannez ou tapez le code"></label><p class="note">Vous pouvez ajouter le code-barres. Le prix, le nom et le reste ne peuvent être modifiés que par l'administrateur.</p>`}`,
+   p.code?["Fermer"]:["Annuler","Enregistrer le code"],(i,v)=>{const cb=(v.fb||"").trim();if(!cb)return "Scannez ou tapez le code-barres.";const aut=S.P.find(x=>x.code===cb&&x.id!==p.id);return aut?`Ce code-barres est déjà utilisé par « ${aut.nom} ».`:null});
+  if(p.code||r.i!==1)return;
+  p.code=r.v.fb.trim();await journal("PRODUIT_MODIF",`${p.nom} : code-barres ajouté (${p.code})`,p.id);await sauver();afficher();return}
  const bts=p?["Annuler","Supprimer","Enregistrer"]:["Annuler","Enregistrer"],iE=bts.length-1;
  const r=await formulaire(`<h2>${p?"Modifier le produit":"Nouveau produit"}</h2>
  <label>Nom du produit *<input id="fn" maxlength="60" value="${esc(p?p.nom:"")}"></label>
@@ -481,7 +488,7 @@ function vJournal(){return `<section class="card"><div id="jint"></div>${periode
  <p class="note">Le journal note tout ce qui se fait dans l'application. Personne ne peut le modifier : toute modification est détectée.</p>
  <div class="pied" id="jpied"></div><div id="jl"></div></section>`}
 const SURV=["RESET","ANNULATION","ECHEC_CONNEXION","AJUSTEMENT","MDP","SECOURS","RESTAURATION","PRODUIT_MODIF","PRODUIT_SUPPR"];
-const aSurveiller=e=>SURV.includes(e.a)||(e.a==="CLOTURE"&&/écart [−+]/.test(e.x))||(e.a==="VENTE"&&e.x.includes("prix modifié"));
+const aSurveiller=e=>SURV.includes(e.a)||(e.a==="PRODUIT"&&e.par==="gerant")||(e.a==="CLOTURE"&&/écart [−+]/.test(e.x))||(e.a==="VENTE"&&e.x.includes("prix modifié"));
 function filtreJournal(){const per=lirePer("j");JO.par=$("ju").value;JO.a=$("ja").value;
  return S.J.filter(e=>dans(e.d,per)&&(!JO.par||e.par===JO.par)&&(!JO.a||(JO.a==="!"?aSurveiller(e):e.a===JO.a))).reverse()}
 function majJournal(){$("jint").innerHTML=etatJournal?`<div class="bandeau r">⚠ ${esc(etatJournal)}</div>`:`<div class="bandeau v">Journal intact : ${S.J.length} lignes vérifiées.</div>`;
@@ -584,13 +591,15 @@ async function alertesAdmin(){etatJournal=await controleJournal();
  for(const k of cl)l.push(`Clôture du ${k.d.slice(0,16)} : ${k.ecart<0?"manque":"en trop"} ${fF(Math.abs(k.ecart))}`);
  if(ec.length)l.push(`${ec.length} mot(s) de passe faux`);
  if(px.length)l.push(`${px.length} vente(s) à un prix modifié`);
+ const pg=S.J.filter(e=>e.a==="PRODUIT"&&e.par==="gerant"&&e.d>depuis);
+ if(pg.length)l.push(`${pg.length} produit(s) créé(s) par le gérant (vérifiez les prix) :\n${pg.map(e=>"• "+e.x).join("\n")}`);
  if(l.length){const r=await formulaire(`<h2>Depuis votre dernière visite${depuis?" ("+depuis.slice(0,16)+")":""}</h2><p>${esc(l.join("\n\n"))}</p>`,["Fermer","Voir le journal"]);
   if(r.i===1){PER.j=bornes("tout");JO.a="!";JO.par="";onglet="journal";afficher()}}}
 async function deconnecter(raison){if(!U)return;await journal(raison?"VERROUILLAGE":"DECONNEXION",raison||ROLES[U]);U=null;await sauver();$("modal").classList.remove("on");afficher()}
 
 // ===================================================== navigation
 const ONGLETS=[["vente","Vente",vVente,majVente,1],["entree","Entrée",vEntree,majEntree,1],["stock","Stock",vStock,majStock,1],["caisse","Caisse",vCaisse,null,1],
- ["produits","Produits",vProduits,null,0],["histo","Historique",vHisto,majHisto,0],["rapport","Rapports",vRapport,majRapport,0],["journal","Journal",vJournal,majJournal,0],["param","Paramètres",vParam,null,0]];
+ ["produits","Produits",vProduits,null,1],["histo","Historique",vHisto,majHisto,0],["rapport","Rapports",vRapport,majRapport,0],["journal","Journal",vJournal,majJournal,0],["param","Paramètres",vParam,null,0]];
 let onglet="vente";
 function afficher(){$("titre").textContent=S.cfg.nom;
  if(!S.U||!U){$("nav").hidden=true;$("qui").hidden=true;$("btnLock").hidden=true;$("vue").innerHTML=S.U?vConnexion():vPremiere();return}
@@ -624,10 +633,14 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="annuler")annuler(Number(b.dataset.id));
  else if(a==="ticket")imprimerTicket(Number(b.dataset.id));
  else if(a==="cam"){const c=await scanCamera();if(c)choisirParCode(c)}
+ else if(a==="fiche")fiche(b.dataset.id?Number(b.dataset.id):null);
+ else if(a==="pscan"){let code=null;
+  if(CAMERA){code=await scanCamera()}
+  else{const r=await formulaire(`<h2>Scanner un code</h2><label>Code-barres<input id="sc" autocomplete="off" placeholder="Scannez avec le lecteur ou tapez"></label>`,["Annuler","Valider"],(i,v)=>v.sc.trim()?null:"Scannez ou tapez un code.");if(r.i===1)code=r.v.sc.trim()}
+  if(code){const p=parCode(code);if(p)fiche(p.id);else fiche(null,code)}}
  else if(!admin())return;
  else if(a==="ajust")ajustement(b.dataset.v);
- else if(a==="fiche")fiche(b.dataset.id?Number(b.dataset.id):null);
- else if(a==="per"){const k=b.dataset.k;PER[k]=bornes(b.dataset.v);$(k+"du").value=PER[k][0];$(k+"au").value=PER[k][1];({h:majHisto,r:majRapport,j:majJournal})[k]()}
+  else if(a==="per"){const k=b.dataset.k;PER[k]=bornes(b.dataset.v);$(k+"du").value=PER[k][0];$(k+"au").value=PER[k][1];({h:majHisto,r:majRapport,j:majJournal})[k]()}
  else if(a==="xstock")csv(`stock_${jour()}.csv`,["Produit","Catégorie","Stock","Unités","Prix unité","Valeur","État"],etatStock().map(x=>[x.p.nom,x.p.cat,fQ(x.s,x.p.upc),x.s,x.p.prix,x.val,{ok:"OK",alerte:"Stock bas",rupture:"Rupture"}[x.e]]));
  else if(a==="xhisto")csv(`historique_${jour()}.csv`,["Date","Opération","Produit","Quantité","Montant","Par","Client/Fournisseur","Note","Annulée le","Annulée par","Motif"],filtreHisto().map(m=>{const p=prod(m.p);return[m.d.slice(0,16),TYPES[m.t],p.nom,estVente(m)?qteVente(m):fQ(m.u,p.upc),m.m,ROLES[m.par]||m.par,m.c,m.n,m.an?m.an.d.slice(0,16):"",m.an?ROLES[m.an.par]||m.an.par:"",m.an?m.an.motif:""]}));
  else if(a==="xrapport")csv(`rapport_${jour()}.csv`,["Produit","Vendu en gros","Vendu au détail","Montant"],calcRapport().pp.map(x=>[x.p.nom,fQ(x.g,x.p.upc),x.d+" u",x.ca]));
@@ -642,10 +655,7 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="pdos"&&stockage==="pc")api().ouvrir_dossier();
  else if(a==="reset")reinitialiser(b.dataset.v);
  else if(a==="tessai")imprimer(ticketHTML({id:0,p:(actifs()[0]||{}).id,t:"D",u:2,m:2*((actifs()[0]||{}).prix||500),d:maintenant(),par:U,c:""},true));
- else if(a==="pscan"){let code=null;
-  if(CAMERA){code=await scanCamera()}
-  else{const r=await formulaire(`<h2>Scanner un code</h2><label>Code-barres<input id="sc" autocomplete="off" placeholder="Scannez avec le lecteur ou tapez"></label>`,["Annuler","Valider"],(i,v)=>v.sc.trim()?null:"Scannez ou tapez un code.");if(r.i===1)code=r.v.sc.trim()}
-  if(code){const p=parCode(code);if(p)fiche(p.id);else fiche(null,code)}}});
+});
 $("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!admin())return;
  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.P)||!Array.isArray(d.M)||!d.seq)throw new Error("Ce fichier n'est pas une sauvegarde de l'application.");
   if(!await demander(`Remplacer TOUTES les données par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)\n\nLes mots de passe deviennent ceux de la sauvegarde.`,"Remplacer"))return;

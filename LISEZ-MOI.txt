@@ -11,6 +11,15 @@ Nouveautés de cette version :
    (lecteur Bluetooth, ou caméra du téléphone sur Android).
 
 
+LE GÉRANT ET LES PRODUITS (nouveau)
+-----------------------------------
+ - Le gérant peut CRÉER de nouveaux produits (nom, prix, colis, stock de
+   départ, code-barres).
+ - Pour un produit existant, il peut seulement AJOUTER un code-barres s'il
+   n'en a pas. Prix, nom, colis : réservés à l'admin.
+ - À sa connexion, l'admin voit la liste des produits créés par le gérant,
+   avec leurs prix, pour les vérifier.
+
 SCAN À LA VENTE ET EFFACEMENT DES DONNÉES (nouveau)
 ---------------------------------------------------
  - Vente : zone « Scannez l'article » en haut. Après le scan, la fiche de
