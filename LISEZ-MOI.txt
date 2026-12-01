@@ -4,8 +4,8 @@ YO BEIDY - VERSION TÉLÉPHONE (Android / iPhone)
 Nouveautés de cette version :
  - Nouveau nom : Yo Beidy.
  - Entrée de stock simplifiée (plus de fournisseur ni de n° de bon).
- - Stock : trois boutons séparés : Corriger (après comptage), Retirer
-   (casse, perte), Ajouter.
+ - Stock : deux boutons : Corriger (après comptage, en plus ou en moins)
+   et Retirer (casse, perte). Les livraisons passent par « Entrée ».
  - Ticket de caisse au format petite imprimante (58 ou 80 mm).
  - Codes-barres préparés : champ dans la fiche produit, scan à la vente
    (lecteur Bluetooth, ou caméra du téléphone sur Android).

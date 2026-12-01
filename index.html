@@ -100,10 +100,10 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fg span{display:block;font-size:12px;color:var(--mut)}.fg b{font-size:16px;font-variant-numeric:tabular-nums}
 .fe{margin-top:8px;font-weight:700;color:var(--rouge)}.fe.j{color:var(--ink)}
 .danger{border-color:var(--rouge)}.danger h2{color:var(--rouge)}.danger button{width:100%;margin-bottom:8px;text-align:left}
-.aj3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.aj3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 10px}
 .aj3 button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;min-height:60px}
 .aj3 b{display:block;font-size:15px}.aj3 span{font-size:12px;color:var(--mut)}
-.aj3 button:nth-child(2) b{color:var(--rouge)}.aj3 button:nth-child(3) b{color:var(--vert2)}
+.aj3 button:nth-child(2) b{color:var(--rouge)}
 #ticket{display:none}
 @media print{body{padding:0!important;background:#fff!important}body>*:not(#ticket){display:none!important}
  #ticket{display:block!important;color:#000;font:12px/1.35 ui-monospace,Consolas,"Courier New",monospace;padding:2mm 1mm}
@@ -361,7 +361,7 @@ const ST={q:"",al:false};
 function etatStock(){const r=stocks();return actifs().map(p=>{const s=r.get(p.id)||0;const e=s<=0?"rupture":(p.seuil&&s<=p.seuil*p.upc)?"alerte":"ok";return{p,s,e,val:s*p.prix}})}
 function vStock(){return `<section class="card"><div class="outils"><input id="sq" placeholder="Rechercher…" value="${esc(ST.q)}">
  ${admin()?`<button class="s" type="button" data-a="xstock">Exporter</button>`:""}</div>
- ${admin()?`<div class="aj3"><button type="button" data-a="ajust" data-v="="><b>Corriger</b><span>après comptage</span></button><button type="button" data-a="ajust" data-v="-"><b>Retirer</b><span>casse, perte</span></button><button type="button" data-a="ajust" data-v="+"><b>Ajouter</b><span>trouvé, retour</span></button></div>`:""}
+ ${admin()?`<div class="aj3"><button type="button" data-a="ajust" data-v="="><b>Corriger</b><span>après comptage</span></button><button type="button" data-a="ajust" data-v="-"><b>Retirer</b><span>casse, perte</span></button></div>`:""}
  <label class="radio"><input type="checkbox" id="sal"${ST.al?" checked":""}> Seulement stock bas / rupture</label>
  <div id="sl" style="margin-top:8px"></div><div class="pied" id="spied"></div></section>`}
 function majStock(){const all=etatStock(),q=ST.q.toLowerCase();
