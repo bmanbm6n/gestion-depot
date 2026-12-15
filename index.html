@@ -323,9 +323,11 @@ async function sauvegardeManuelle(){
 function notifSysteme(titre,corps){if(MODE_PC){pc("notifier",{titre,texte:corps}).catch(()=>{});return}try{if(!("Notification" in window)||Notification.permission!=="granted")return;
  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(titre,{body:corps,icon:"icon-192.png"}));
  else new Notification(titre,{body:corps,icon:"icon-192.png"})}catch(e){}}
+const RAPPEL_H=6; // rappel des crédits dans l'application : à la connexion, puis toutes les 6 heures
 async function rappel10h(force){if(!U||!S.K)return;const o=creditsOuverts();if(!o.length)return;
- if(!force&&(new Date().getHours()<10||S.cfg.dernierRappel===jour()))return;
- S.cfg.dernierRappel=jour();await sauver();const tot=o.reduce((s,k)=>s+resteK(k),0);
+ const cR="rappel_"+U,dr=S.cfg[cR]||"",t0=dr?new Date(dr.length===10?dr+"T00:00":dr).getTime():0;
+ if(!force&&Date.now()-t0<RAPPEL_H*3600000)return;
+ S.cfg[cR]=new Date().toISOString();await sauver();const tot=o.reduce((s,k)=>s+resteK(k),0);
  notifSysteme(`${S.cfg.nom} : ${o.length} crédit(s) à encaisser`,`Reste total : ${fF(tot)}`);
  const l=o.slice().sort((a,b)=>a.ech.localeCompare(b.ech));
  const r=await formulaire(`<h2>Rappel des crédits</h2><p>${o.length} client(s) doivent encore <b>${fF(tot)}</b>.</p>${l.slice(0,8).map(k=>`<div class="ligne"><div><div class="n">${esc(k.client)}</div><div class="d">échéance ${fDate(k.ech)} ${echeanceChip(k)}</div></div><div class="r"><b>${fF(resteK(k))}</b></div></div>`).join("")}${l.length>8?`<p class="note">… et ${l.length-8} autre(s).</p>`:""}`,["Fermer","Voir les crédits"]);
@@ -662,7 +664,7 @@ function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt<
  <button class="s" type="button" data-a="psec" style="width:100%">Nouveau code de secours</button>
  <p class="note">Le code de secours permet de retrouver l'accès administrateur si vous oubliez votre mot de passe. Gardez-le sur papier, loin du dépôt.</p></section>
  <section class="card"><h2>Google Drive et rappels</h2>
- <p class="d">Sauvegardes automatiques sur votre Google Drive et rappels des crédits chaque jour vers 10 h (Gmail, SMS). Mise en place : voir INSTALLATION-GOOGLE.txt.</p>
+ <p class="d">Sauvegardes automatiques sur votre Google Drive et rappels des crédits chaque jour vers 10 h (Gmail, SMS). Dans l'application : rappel à la connexion, puis toutes les 6 heures. Mise en place : voir INSTALLATION-GOOGLE.txt.</p>
  <label>Adresse du script Google<input id="gurl" value="${esc(S.cfg.drive.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
  <div class="row2"><label>Clé<input id="gcle" value="${esc(S.cfg.drive.cle)}" autocomplete="off" autocapitalize="characters"></label><label>Nom de cet appareil<input id="gapp" value="${esc(S.cfg.drive.appareil)}" placeholder="${MODE_PC?"PC du dépôt":"Téléphone"}" maxlength="30"></label></div>
  <label class="radio"><input type="checkbox" id="gauto"${S.cfg.autoDrive?" checked":""}> Sauvegarde automatique toutes les 2 heures (quand il y a internet)</label>
@@ -733,7 +735,7 @@ async function connexion(){const mdp=$("lm").value;if(!mdp)return;
  if(Date.now()<bloqueJusqua){$("lerr").textContent=`Trop d'essais. Attendez ${Math.ceil((bloqueJusqua-Date.now())/1000)} secondes.`;return}
  $("lerr").textContent="Vérification…";
  if(await verifier(S.U[roleChoisi],mdp)){echecs=0;U=roleChoisi;dernierAct=Date.now();await journal("CONNEXION",ROLES[U]);await sauver();
-  onglet="vente";afficher();if(admin())alertesAdmin();return}
+  onglet="vente";afficher();if(admin())alertesAdmin();setTimeout(()=>{if(U&&!$("modal").classList.contains("on"))rappel10h(false)},1500);return}
  echecs++;const u=U;U=roleChoisi;await journal("ECHEC_CONNEXION",`Mauvais mot de passe pour ${ROLES[roleChoisi]}`);U=u;await sauver();
  if(echecs>=5){bloqueJusqua=Date.now()+30000;echecs=0}
  $("lerr").textContent="Mot de passe incorrect.";$("lm").value="";$("lm").focus()}
@@ -828,8 +830,8 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
   S.cfg.drive={url,cle,appareil:$("gapp").value.trim()};S.cfg.autoDrive=$("gauto").checked;
   await journal("DRIVE",url?`Google Drive configuré (appareil : ${nomAppareil()}, sauvegarde auto : ${S.cfg.autoDrive?"oui":"non"})`:"Google Drive désactivé");await sauver();afficher();
   info(url?"Réglages Google Drive enregistrés.":"Google Drive désactivé.");if(url)autoDrive(true)}
- else if(a==="notif"&&MODE_PC){try{await pc("notifier",{titre:S.cfg.nom+" : test",texte:"Les rappels des crédits s'afficheront ici vers 10 h, quand Yo Beidy est ouvert."});info("Une notification doit apparaître en bas à droite de l'écran.\n\nSi rien n'apparaît : Paramètres Windows > Système > Notifications, activez les notifications (et celles de « Windows PowerShell »), et désactivez « Ne pas déranger » / « Assistant de concentration ».")}catch(e){info("Notification Windows impossible sur ce PC.\n"+e.message)}}
- else if(a==="notif"){try{const r=await Notification.requestPermission();info(r==="granted"?"Notifications activées. Le rappel des crédits s'affichera aussi vers 10 h quand l'application est ouverte.":"Notifications refusées par l'appareil.")}catch(e){info("Notifications impossibles sur cet appareil.")}}
+ else if(a==="notif"&&MODE_PC){try{await pc("notifier",{titre:S.cfg.nom+" : test",texte:"Le rappel des crédits s'affichera ici à chaque connexion, puis toutes les 6 heures."});info("Une notification doit apparaître en bas à droite de l'écran.\n\nSi rien n'apparaît : Paramètres Windows > Système > Notifications, activez les notifications (et celles de « Windows PowerShell »), et désactivez « Ne pas déranger » / « Assistant de concentration ».")}catch(e){info("Notification Windows impossible sur ce PC.\n"+e.message)}}
+ else if(a==="notif"){try{const r=await Notification.requestPermission();info(r==="granted"?"Notifications activées. Le rappel des crédits s'affichera à chaque connexion, puis toutes les 6 heures.":"Notifications refusées par l'appareil.")}catch(e){info("Notifications impossibles sur cet appareil.")}}
  else if(a==="xcred")csv(`credits_${jour()}.csv`,["Client","Téléphone","Article","Date","Total","Payé","Reste","À payer avant le","État","Vendeur"],S.K.map(k=>[k.client,k.tel,k.produit,k.d.slice(0,16),k.total,payeK(k),resteK(k),fDate(k.ech),k.an?"Annulé":ouvert(k)?(joursAvant(k.ech)<0?"En retard":"En cours"):"Soldé",ROLES[k.par]||k.par]));
  else if(a==="prest")choisirRestauration();
  else if(a==="pdos"&&stockage==="pc")pc("ouvrir_dossier").catch(()=>{});
@@ -852,8 +854,9 @@ async function choisirRestauration(){
  const r2=await formulaire(`<h2>Coller la sauvegarde</h2><label>Texte de la sauvegarde<textarea id="rtx" rows="6" style="width:100%;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)"></textarea></label>`,["Annuler","Restaurer"],(i,v)=>null);
  if(r2.i===1)restaurerTexte(r2.v.rtx||"","texte collé")}
 
-// ===================================================== minuteries : Google Drive (2 h) et rappel de 10 h
-setInterval(()=>{autoDrive(false);if(U&&!$("modal").classList.contains("on"))rappel10h(false)},60000);
+// ===================================================== minuteries : Google Drive (2 h) et rappel des crédits (6 h)
+setInterval(()=>{autoDrive(false)},60000);
+setInterval(()=>{if(U&&!$("modal").classList.contains("on"))rappel10h(false)},15000);
 addEventListener("online",()=>autoDrive(false));
 setTimeout(()=>autoDrive(false),15000);
 
