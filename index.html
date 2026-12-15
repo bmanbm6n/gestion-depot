@@ -429,6 +429,8 @@ async function vendre(){const p=V.pid?prod(V.pid):null;if(!p||!p.id)return info(
   const ech=$("ke").value;if(!ech||ech<jour())return info("Choisissez la date à laquelle le client doit payer le reste (aujourd'hui ou plus tard).");
   if(!await demander(`Vente à crédit à ${client}\n\nTotal : ${fF(tot)}\nPayé maintenant : ${fF(paye)}\nReste à payer : ${fF(tot-paye)}\nAvant le : ${fDate(ech)}`))return;
   cr={client,tel:$("kt").value.trim(),paye,ech}}
+ else{const cl=$("vc")?$("vc").value.trim():"";
+  if(!await demander(`Enregistrer cette vente ?\n\n${p.nom}\nQuantité : ${V.mode==="gros"?q+" colis ("+u+" unités)":q+" unité"+(q>1?"s":"")}\nPrix : ${fF(x)} ${V.mode==="gros"?"le colis":"l'unité"}\nTotal à encaisser : ${fF(q*x)}\nPayé comptant${cl?"\nClient : "+cl:""}`,"Enregistrer"))return}
  const m=ajouterMvt({p:p.id,t:V.mode==="gros"?"G":"D",u,m:q*x,c:cr?cr.client:$("vc").value,n:$("vn").value,j:admin()&&$("vj")?$("vj").value:null});
  const prixNormal=prixDefaut(p);
  await journal("VENTE",`${p.nom} : ${qteVente(m)} = ${fF(m.m)}${x!==prixNormal?` (prix modifié : ${fF(x)} au lieu de ${fF(prixNormal)})`:""}${m.c?", client "+m.c:""}`,m.id);
