@@ -320,7 +320,7 @@ async function sauvegardeManuelle(){
   info(`Sauvegarde envoyée sur Google Drive.\n\nFichier : ${nom}\nDossier : « Yo Beidy Sauvegardes »`)}
  catch(e){finAttente();DRIVE_ERR=e.message;
   if(await demander(`Envoi vers Google Drive impossible :\n${e.message}\n\nVérifiez la connexion internet.\nFaire plutôt une copie sur cet appareil ?`,"Copie sur l'appareil"))copieLocale()}}
-function notifSysteme(titre,corps){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+function notifSysteme(titre,corps){if(MODE_PC){pc("notifier",{titre,texte:corps}).catch(()=>{});return}try{if(!("Notification" in window)||Notification.permission!=="granted")return;
  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(titre,{body:corps,icon:"icon-192.png"}));
  else new Notification(titre,{body:corps,icon:"icon-192.png"})}catch(e){}}
 async function rappel10h(force){if(!U||!S.K)return;const o=creditsOuverts();if(!o.length)return;
@@ -668,7 +668,7 @@ function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt<
  <label class="radio"><input type="checkbox" id="gauto"${S.cfg.autoDrive?" checked":""}> Sauvegarde automatique toutes les 2 heures (quand il y a internet)</label>
  <div class="row2"><button class="s" type="button" data-a="gtest" style="margin-top:14px">Tester la connexion</button><button class="p" type="button" data-a="gsave">Enregistrer</button></div>
  <p class="note" id="gstat">${esc(statutDrive())}</p>
- ${"Notification" in window?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Activer les notifications de cet appareil</button>`:""}</section>
+ ${MODE_PC?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Tester la notification Windows</button>`:"Notification" in window?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Activer les notifications de cet appareil</button>`:""}</section>
  <section class="card"><h2>Sauvegarde</h2><p class="d">${S.P.length} produits · ${S.M.length} opérations · ${S.J.length} lignes de journal</p>
  <div class="row2"><button class="s" type="button" data-a="psauv">Sauvegarder${driveOk()?" (Drive)":""}</button><button class="s" type="button" data-a="prest">Restaurer</button></div>
  ${driveOk()?`<button class="s" type="button" data-a="ploc" style="width:100%;margin-top:8px">Copie sur cet appareil</button>`:""}
@@ -828,6 +828,7 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
   S.cfg.drive={url,cle,appareil:$("gapp").value.trim()};S.cfg.autoDrive=$("gauto").checked;
   await journal("DRIVE",url?`Google Drive configuré (appareil : ${nomAppareil()}, sauvegarde auto : ${S.cfg.autoDrive?"oui":"non"})`:"Google Drive désactivé");await sauver();afficher();
   info(url?"Réglages Google Drive enregistrés.":"Google Drive désactivé.");if(url)autoDrive(true)}
+ else if(a==="notif"&&MODE_PC){try{await pc("notifier",{titre:S.cfg.nom+" : test",texte:"Les rappels des crédits s'afficheront ici vers 10 h, quand Yo Beidy est ouvert."});info("Une notification doit apparaître en bas à droite de l'écran.\n\nSi rien n'apparaît : Paramètres Windows > Système > Notifications, activez les notifications (et celles de « Windows PowerShell »), et désactivez « Ne pas déranger » / « Assistant de concentration ».")}catch(e){info("Notification Windows impossible sur ce PC.\n"+e.message)}}
  else if(a==="notif"){try{const r=await Notification.requestPermission();info(r==="granted"?"Notifications activées. Le rappel des crédits s'affichera aussi vers 10 h quand l'application est ouverte.":"Notifications refusées par l'appareil.")}catch(e){info("Notifications impossibles sur cet appareil.")}}
  else if(a==="xcred")csv(`credits_${jour()}.csv`,["Client","Téléphone","Article","Date","Total","Payé","Reste","À payer avant le","État","Vendeur"],S.K.map(k=>[k.client,k.tel,k.produit,k.d.slice(0,16),k.total,payeK(k),resteK(k),fDate(k.ech),k.an?"Annulé":ouvert(k)?(joursAvant(k.ech)<0?"En retard":"En cours"):"Soldé",ROLES[k.par]||k.par]));
  else if(a==="prest")choisirRestauration();
