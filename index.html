@@ -3,27 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f4c3a">
+<meta name="theme-color" content="#1d1410">
 <title>Yo Beidy</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-/* VOICE: outil de caisse, net et rapide, lisible en plein soleil
-   IDEA: le carnet de dépôt / la caisse du comptoir, avec son cahier de contrôle
-   PICTURE: l'outil lui-même (formulaire de vente + total en grand)
-   COLOUR: vert bouteille dominant, blanc, ambre pour les actions, rouge pour les alertes
+/* VOICE: outil de caisse, net et rapide, lisible en plein soleil comme le soir
+   IDEA: l'enseigne graffiti de Yo Beidy et ses murs de bambou tressé
+   PICTURE: la photo de l'enseigne à l'accueil ; ensuite l'outil lui-même (vente + total en grand)
+   COLOUR: nuit brun-noir (contours du graffiti), orange-jaune-rouge de la bombe, crème bambou
    TYPE: police système (hors ligne), chiffres tabulaires
    LAYOUT: barre du haut, une colonne sur téléphone, deux sur PC, onglets en bas sur téléphone */
 :root{color-scheme:light dark;
- --bg:light-dark(#f3f5f2,#0d1512);--card:light-dark(#fff,#16211d);--ink:light-dark(#14201b,#e8efe9);
- --mut:light-dark(#5d6b64,#9aaba2);--line:light-dark(#dfe5e0,#26342e);--vert:#0f4c3a;--vert2:light-dark(#0f4c3a,#2f9c78);
- --ambre:#f2a900;--rouge:light-dark(#b3261e,#ff8a80);--jaune:light-dark(#fff4cc,#3a3313);--rose:light-dark(#fde2e0,#3d1b19);--vertc:light-dark(#e9f3ee,#13261f)}
+ --bg:light-dark(#f6efe3,#15100c);--card:light-dark(#fffdf8,#1f1813);--ink:light-dark(#1d1410,#f3e9dc);
+ --mut:light-dark(#7a6656,#b9a691);--line:light-dark(#eadcc7,#3a2d23);--vert:#1d1410;--vert2:light-dark(#c2410c,#ffa35c);
+ --ambre:#f5a90c;--rouge:light-dark(#b3261e,#ff8a80);--jaune:light-dark(#fff1c7,#3a2e12);--rose:light-dark(#fde2dc,#3d1b17);--vertc:light-dark(#fff1df,#2a1d12);
+ --bombe:linear-gradient(90deg,#f5b700,#e8541e 55%,#c62828)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;
+body{background:var(--bg);color:var(--ink);
+ background-image:repeating-linear-gradient(90deg,transparent 0 22px,light-dark(rgba(150,110,50,.07),rgba(255,220,170,.03)) 22px 24px),repeating-linear-gradient(0deg,transparent 0 38px,light-dark(rgba(150,110,50,.05),rgba(255,220,170,.02)) 38px 40px);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;
  padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--bombe)}
+header h1{letter-spacing:.3px}
 header{position:sticky;top:0;z-index:5;background:var(--vert);color:#fff;display:flex;align-items:center;gap:8px;
  padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 header h1{font-size:18px;margin:0;flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -49,7 +53,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--ambre);out
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px}
 .seg button{border:0;background:none;padding:10px;border-radius:9px;font:inherit;font-weight:600;color:var(--mut);min-height:44px}
-.seg button.on{background:var(--vert);color:#fff}
+.seg button.on{background:light-dark(#1d1410,#f5a90c);color:light-dark(#fff,#1d1410)}
 .qty{display:flex;gap:6px;margin-top:4px}.qty input{margin:0;text-align:center}
 .qty button{flex:none;width:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px}
 .total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--vertc)}
@@ -81,17 +85,24 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bandeau{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-weight:600;font-size:14px}
 .bandeau.r{background:var(--rose);color:var(--rouge)}.bandeau.v{background:var(--vertc);color:var(--vert2)}
 .alerteMsg{background:var(--rose);color:var(--rouge);padding:10px 14px;font-size:14px;display:none}
-.ecran{max-width:440px;margin:6vh auto 0}
-.ecran .logo{width:72px;height:72px;border-radius:18px;display:block;margin:0 auto 12px}
+.ecran{max-width:480px;margin:4vh auto 0;overflow:hidden}
 .ecran h2{text-align:center;font-size:22px}
+.hero{position:relative;margin:-14px -14px 16px;overflow:hidden;aspect-ratio:1200/744;background:#1d1410}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,8,0) 40%,rgba(20,12,8,.88))}
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--bombe);z-index:2}
+.hero-t{position:absolute;left:16px;right:16px;bottom:16px;z-index:1;color:#fff}
+.hero-t b{display:block;font-size:clamp(24px,7vw,30px);line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.hero-t span{font-size:14px;opacity:.92}
 .lien{background:none;border:0;color:var(--vert2);text-decoration:underline;font:inherit;font-size:14px;margin-top:14px;padding:8px;width:100%}
 .code{font:700 28px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;text-align:center;background:var(--jaune);border-radius:12px;padding:16px;margin:10px 0}
 #modal{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
 #modal.on{display:flex}
 #modal .boite{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:600px){#modal{align-items:center}#modal .boite{border-radius:18px}}
-.boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;gap:8px;margin-top:16px}.btns button{flex:1;margin-top:0}
+.boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.btns button{flex:1 1 110px;margin-top:0}
 .ferr{color:var(--rouge);font-size:14px;font-weight:600;margin-top:10px;white-space:pre-line}
+[hidden]{display:none!important}
 .scan{display:flex;gap:8px;padding:10px;border:2px dashed var(--vert2);border-radius:12px;background:var(--vertc)}
 .scan input{margin:0;background:var(--card);font-size:17px}
 .fiche{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
@@ -118,9 +129,11 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <div class="alerteMsg" id="msgStockage">Attention : ce navigateur n'enregistre pas les données. Elles seront perdues à la fermeture.</div>
 <nav id="nav" hidden></nav>
 <main id="vue"><p class="vide">Chargement…</p></main>
+<script>/* secours : si l'application ne démarre pas (moteur d'affichage trop ancien), on l'explique */
+setTimeout(function(){var v=document.getElementById("vue");if(v&&v.innerHTML.indexOf("Chargement")>-1){v.innerHTML='<div style="max-width:480px;margin:40px auto;padding:20px;background:#fff;border-radius:14px;color:#14201b;font:16px/1.5 sans-serif"><b>Yo Beidy ne peut pas démarrer sur cet appareil.</b><br><br>Sur PC : installez « WebView2 Runtime » de Microsoft (gratuit), puis relancez.<br>Sur téléphone : ouvrez l\'application avec Chrome (Android) ou Safari (iPhone), à jour.</div>'}},45000);</script>
 <div id="modal"><div class="boite" id="boite"></div></div>
 <div id="ticket"></div><style id="pagestyle"></style>
-<input type="file" id="fichier" accept=".json,application/json" hidden>
+<input type="file" id="fichier" accept=".json,.txt,application/json,text/plain" hidden>
 <script>
 {
 // ===================================================== constantes et état
@@ -129,7 +142,7 @@ const ROLES={admin:"Administrateur",gerant:"Gérant"};
 const ACTIONS={INIT:"Création de l'application",CONNEXION:"Connexion",ECHEC_CONNEXION:"Mot de passe faux",DECONNEXION:"Déconnexion",
  VERROUILLAGE:"Verrouillage automatique",VENTE:"Vente",ENTREE:"Entrée de stock",ANNULATION:"Annulation",AJUSTEMENT:"Ajustement de stock",
  PRODUIT:"Produit créé",PRODUIT_MODIF:"Produit modifié",PRODUIT_SUPPR:"Produit supprimé",CLOTURE:"Clôture de caisse",
- TICKET:"Ticket imprimé",RESET:"Données effacées",MDP:"Mot de passe changé",SECOURS:"Code de secours",PARAM:"Paramètres",SAUVEGARDE:"Sauvegarde",RESTAURATION:"Restauration",MIGRATION:"Mise à jour"};
+ TICKET:"Ticket imprimé",CREDIT:"Vente à crédit",CREDIT_PAIEMENT:"Paiement de crédit",CREDIT_ANNUL:"Paiement annulé",DRIVE:"Google Drive",RESET:"Données effacées",MDP:"Mot de passe changé",SECOURS:"Code de secours",PARAM:"Paramètres",SAUVEGARDE:"Sauvegarde",RESTAURATION:"Restauration",MIGRATION:"Mise à jour"};
 let S=null,U=null,stockage="idb",dernierAct=Date.now(),echecs=0,bloqueJusqua=0;
 
 // ===================================================== utilitaires
@@ -160,15 +173,17 @@ const DB={db:null,
   r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
  lire(){return new Promise((ok,ko)=>{const q=this.db.transaction("kv").objectStore("kv").get("etat");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
  ecrire(v){return new Promise((ok,ko)=>{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").put(v,"etat");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}};
-const MODE_PC=new URLSearchParams(location.search).has("pc");let INFO_PC=null;
-const api=()=>window.pywebview&&window.pywebview.api;
-function attendrePy(){return new Promise(ok=>{if(api()&&api().lire)return ok(true);
- addEventListener("pywebviewready",()=>ok(true),{once:true});setTimeout(()=>ok(!!(api()&&api().lire)),10000)})}
+const JETON=new URLSearchParams(location.search).get("pc");const MODE_PC=!!JETON;let INFO_PC=null;
+// Version PC : le programme YoBeidy.exe fait tourner un petit serveur local qui lit et écrit le fichier de données
+async function pc(nom,donnees){const r=await fetch("/api/"+nom,{method:donnees?"POST":"GET",cache:"no-store",
+ headers:{"X-Jeton":JETON,"Content-Type":"application/json"},body:donnees?JSON.stringify(donnees):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erreur||("Erreur "+r.status));return j}
 async function charger(){let d=null;
- if(MODE_PC){if(!await attendrePy())throw new Error("Le programme n'a pas pu accéder au fichier de données. Fermez et relancez GestionDepot.exe.");
-  stockage="pc";const t=await api().lire();
+ if(MODE_PC){let t;try{t=(await pc("lire")).donnees}catch(e){throw new Error("Yo Beidy n'a pas pu lire le fichier de données ("+e.message+").\n\nFermez et relancez YoBeidy.exe.")}
+  stockage="pc";
   if(t){try{d=JSON.parse(t)}catch(e){throw new Error("Le fichier de données est abîmé.\nNe faites rien d'autre : copiez la dernière copie du dossier « sauvegardes » à la place de depot_donnees.json.")}}
-  try{INFO_PC=await api().infos()}catch(e){}
+  try{INFO_PC=await pc("infos")}catch(e){}
+  setInterval(()=>{pc("ping").catch(()=>{})},20000);
   S=migrer(d);return}
  try{await DB.ouvrir();d=await DB.lire()}
  catch(e){try{stockage="ls";d=JSON.parse(localStorage.getItem("gestion-depot")||"null")}catch(e2){stockage="aucun";$("msgStockage").style.display="block"}}
@@ -176,13 +191,14 @@ async function charger(){let d=null;
  S=migrer(d)}
 function migrer(d){d=d||{};const ancien=d.v&&d.v<2;
  d.seq=d.seq||1;d.P=d.P||[];d.M=d.M||[];d.J=d.J||[];d.C=d.C||[];d.U=d.U||null;
- d.cfg=Object.assign({nom:"Yo Beidy",delai:10,inactif:15,papier:"80",ticketAuto:false,merci:"Merci de votre visite !",tel:""},d.cfg||{});
+ d.cfg=Object.assign({nom:"Yo Beidy",sousTitre:"Bar-buvette · sur place et à emporter",delai:10,inactif:15,papier:"80",ticketAuto:false,merci:"Merci de votre visite !",tel:"",autoDrive:true,derniereDrive:"",derniereDriveNom:"",dernierRappel:""},d.cfg||{});
+ d.cfg.drive=Object.assign({url:"",cle:"",appareil:""},d.cfg.drive||{});d.K=d.K||[];
  if(d.cfg.nom==="Gestion Dépôt de Boissons")d.cfg.nom="Yo Beidy";
  for(const p of d.P)p.code=p.code||"";
  for(const m of d.M)m.par=m.par||"admin";
  d.v=2;d._ancien=ancien;return d}
 async function sauver(){
- try{if(stockage==="pc"){const r=await api().ecrire(JSON.stringify(S));if(r!==true)throw new Error(String(r))}
+ try{if(stockage==="pc"){const r=await pc("ecrire",{texte:JSON.stringify(S)});if(!r.ok)throw new Error(String(r.erreur))}
   else if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem("gestion-depot",JSON.stringify(S));}
  catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.")}}
 
@@ -205,7 +221,7 @@ async function controleJournal(){let prev="";
  return ""}
 
 // ===================================================== boîtes de dialogue
-function valeursBoite(){const v={};for(const el of $("boite").querySelectorAll("input,select")){if(el.type==="radio"){if(el.checked)v[el.name]=el.value}else v[el.id]=el.type==="checkbox"?el.checked:el.value}return v}
+function valeursBoite(){const v={};for(const el of $("boite").querySelectorAll("input,select,textarea")){if(el.type==="radio"){if(el.checked)v[el.name]=el.value}else v[el.id]=el.type==="checkbox"?el.checked:el.value}return v}
 function formulaire(html,boutons,verif){return new Promise(ok=>{
  $("boite").innerHTML=html+`<div class="ferr" id="ferr"></div><div class="btns">${boutons.map((t,i)=>`<button type="button" class="${i===boutons.length-1?"p":"s"}" data-f="${i}">${esc(t)}</button>`).join("")}</div>`;
  $("modal").classList.add("on");const prem=$("boite").querySelector("input:not([type=radio]):not([type=checkbox]),select");if(prem)setTimeout(()=>prem.focus(),50);
@@ -217,11 +233,19 @@ const info=m=>formulaire(`<p>${esc(m)}</p>`,["OK"]);
 const demander=async(m,oui="Confirmer")=>(await formulaire(`<p>${esc(m)}</p>`,["Annuler",oui])).i===1;
 
 // ===================================================== export
-function telecharger(nom,contenu,type){
- if(stockage==="pc"){api().enregistrer_sous(nom,contenu).then(r=>{if(r)info("Fichier enregistré :\n"+r)}).catch(e=>info(e.message));return}
- const blob=new Blob([contenu],{type});
- try{const f=new File([blob],nom,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nom}).catch(()=>{});return}}catch(e){}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function telechargerFichier(blob,nom){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function telecharger(nom,contenu,type){
+ if(stockage==="pc"){pc("enregistrer_sous",{nom,contenu}).then(r=>{if(r.chemin)info("Fichier enregistré :\n"+r.chemin)}).catch(e=>info(e.message));return}
+ const blob=new Blob([contenu],{type});let f=null;
+ // Chrome (Android) refuse de partager les .json : on partage la sauvegarde en .txt (même contenu)
+ const nomP=/\.json$/i.test(nom)?nom.replace(/\.json$/i,".txt"):nom,typeP=/\.json$/i.test(nom)?"text/plain":type;
+ try{f=new File([contenu],nomP,{type:typeP});if(!(navigator.canShare&&navigator.canShare({files:[f]})))f=null}catch(e){f=null}
+ const r=await formulaire(`<h2>Où enregistrer ?</h2><p class="d">${esc(nom)}</p>
+ <p class="note">${f?"« Partager » : vous choisissez Google Drive, e-mail, WhatsApp…<br>":""}« Téléchargements » : le fichier reste dans cet appareil (application Fichiers).<br>« Copier » : le contenu est copié ; collez-le dans un e-mail ou une note pour vous-même.</p>`,
+  f?["Annuler","Copier","Téléchargements","Partager…"]:["Annuler","Copier","Téléchargements"]);
+ if(r.i===3&&f){try{await navigator.share({files:[f],title:nom})}catch(e){if(e&&e.name!=="AbortError")info("Le partage n'a pas marché sur cet appareil ("+(e.message||e.name)+").\nEssayez « Téléchargements » ou « Copier ».")}}
+ else if(r.i===2){telechargerFichier(blob,nom);info(`Téléchargement lancé :\n${nom}\n\nVérifiez dans l'application Fichiers > Téléchargements.\nSi le fichier n'y est pas (cela arrive dans l'APK), utilisez « Partager » ou « Copier », ou mieux : Google Drive (Paramètres).`)}
+ else if(r.i===1){try{await navigator.clipboard.writeText(contenu);info("Contenu copié.\nCollez-le dans un e-mail ou une note pour vous-même et envoyez-le.\n\nPour le restaurer plus tard, il faudra l'enregistrer dans un fichier .json.")}catch(e){info("La copie n'est pas possible sur cet appareil.")}}}
 function csv(nom,ent,lignes){const c=v=>typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):`"${String(v??"").replace(/"/g,'""')}"`;
  telecharger(nom,"﻿"+[ent,...lignes].map(l=>l.map(c).join(";")).join("\r\n"),"text/csv;charset=utf-8")}
 
@@ -248,12 +272,64 @@ async function annuler(id){const m=S.M.find(x=>x.id===id);if(!m||!peutAnnuler(m)
    if((m.t==="E"||m.t==="A+")&&stock(m.p)-m.u<0)return `Impossible : une partie a déjà été vendue (stock actuel : ${fQ(stock(m.p),p.upc)}).`;return null});
  if(r.i!==1)return;
  m.an={d:maintenant(),par:U,motif:r.v.mo.trim()};
+ if(m.k){const k=S.K.find(x=>x.id===m.k);if(k){k.an=m.an;driveBientot()}}
  await journal("ANNULATION",`${TYPES[m.t]} n°${m.id} : ${p.nom}, ${estVente(m)?qteVente(m):fQ(m.u,p.upc)}${m.m?", "+fF(m.m):""} (enregistrée le ${m.d.slice(0,16)} par ${ROLES[m.par]||m.par}). Motif : ${m.an.motif}`,m.id);
  await sauver();afficher()}
 function ligneMvt(m,opt={}){const p=prod(m.p);const q=estVente(m)?qteVente(m):fQ(m.u,p.upc);
  return `<div class="ligne${m.an?" annule":""}"><div><div class="n">${esc(p.nom)}</div><div class="d">${opt.date?m.d.slice(0,16):m.d.slice(11,16)} · ${opt.type?esc(TYPES[m.t]):(m.t==="G"?"Gros":m.t==="D"?"Détail":esc(TYPES[m.t]))} · ${esc(q)}${m.c?" · "+esc(m.c):""}${m.n?" · "+esc(m.n):""}${admin()?` · <span class="chip">${ROLES[m.par]||esc(m.par)}</span>`:""}</div></div>
  <div class="r">${m.m?`<b>${fF(m.m)}</b>`:`<b>${esc(q)}</b>`}<br>${estVente(m)&&!m.an?`<button class="x" type="button" data-a="ticket" data-id="${m.id}" style="color:var(--vert2)">Ticket</button>`:""}${peutAnnuler(m)?`<button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button>`:""}</div>
  ${m.an?`<div class="anl">Annulée le ${m.an.d.slice(0,16)} par ${ROLES[m.an.par]||esc(m.an.par)} : ${esc(m.an.motif)}</div>`:""}</div>`}
+
+// ===================================================== CRÉDITS (outils)
+const fDate=j=>j?`${j.slice(8,10)}/${j.slice(5,7)}/${j.slice(0,4)}`:"?";
+const payeK=k=>k.pay.filter(x=>!x.an).reduce((s,x)=>s+x.m,0);
+const resteK=k=>Math.max(0,k.total-payeK(k));
+const ouvert=k=>!k.an&&resteK(k)>0.5;
+const creditsOuverts=()=>S.K.filter(ouvert);
+const joursAvant=ech=>Math.round((new Date(ech+"T00:00:00")-new Date(jour()+"T00:00:00"))/864e5);
+const echeanceChip=k=>{const j=joursAvant(k.ech);return j<0?`<span class="chip r">En retard de ${-j} j</span>`:j===0?`<span class="chip j">Aujourd'hui</span>`:`<span class="chip">Dans ${j} j</span>`};
+const creditsUrgents=()=>creditsOuverts().filter(k=>joursAvant(k.ech)<=0);
+const demain=()=>{const d=new Date();d.setDate(d.getDate()+1);return jour(d)};
+
+// ===================================================== GOOGLE DRIVE
+let DRIVE_ERR="",driveEnCours=false,driveMinuteur=null;
+const driveOk=()=>!!(S.cfg.drive.url&&S.cfg.drive.cle);
+const nomAppareil=()=>S.cfg.drive.appareil||(MODE_PC?"PC du dépôt":"Téléphone");
+async function appelGoogle(corps,url,cle){
+ const r=await fetch(url||S.cfg.drive.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({cle:cle||S.cfg.drive.cle},corps))});
+ let j;try{j=await r.json()}catch(e){throw new Error("réponse inattendue de Google (vérifiez l'adresse du script et l'accès « Tout le monde »)")}
+ if(!j.ok)throw new Error(j.erreur||"refusé");return j}
+async function envoyerDrive(type){const nom=`${type}_${nomAppareil().replace(/[^A-Za-z0-9À-ÿ-]+/g,"_")}_${jour()}_${maintenant().slice(11).replace(/:/g,"")}.json`;
+ const j=await appelGoogle({action:"sauvegarde",nom,appareil:nomAppareil(),contenu:JSON.stringify(S)});
+ S.cfg.derniereDrive=maintenant();S.cfg.derniereDriveNom=j.fichier||nom;DRIVE_ERR="";await sauver();return S.cfg.derniereDriveNom}
+async function autoDrive(force){if(!S||!S.U||!driveOk()||!S.cfg.autoDrive||driveEnCours||navigator.onLine===false)return;
+ const der=S.cfg.derniereDrive?new Date(S.cfg.derniereDrive.replace(" ","T")).getTime():0;
+ if(!force&&Date.now()-der<2*3600e3)return;
+ driveEnCours=true;try{await envoyerDrive("auto")}catch(e){DRIVE_ERR=e.message}finally{driveEnCours=false;const g=$("gstat");if(g)g.textContent=statutDrive()}}
+function driveBientot(){clearTimeout(driveMinuteur);driveMinuteur=setTimeout(()=>autoDrive(true),30000)}
+function statutDrive(){if(!driveOk())return "Google Drive n'est pas encore configuré.";
+ return (S.cfg.derniereDrive?`Dernière sauvegarde Google Drive : ${fDate(S.cfg.derniereDrive.slice(0,10))} à ${S.cfg.derniereDrive.slice(11,16)} (${S.cfg.derniereDriveNom}).`:"Aucune sauvegarde Google Drive pour l'instant.")+(DRIVE_ERR?` Dernière erreur : ${DRIVE_ERR}`:"")}
+function attente(m){$("boite").onclick=null;$("boite").onkeydown=null;$("boite").innerHTML=`<p>${esc(m)}</p>`;$("modal").classList.add("on")}
+const finAttente=()=>$("modal").classList.remove("on");
+async function copieLocale(){await journal("SAUVEGARDE",`Copie de sauvegarde demandée (appareil) : ${S.P.length} produits, ${S.M.length} opérations`);await sauver();telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json")}
+async function sauvegardeManuelle(){
+ if((await formulaire(`<h2>Sauvegarde</h2><p>Voulez-vous faire une sauvegarde maintenant ?</p><p class="note">${driveOk()?"Elle sera envoyée sur votre Google Drive (dossier « Yo Beidy Sauvegardes »).":"Google Drive n'est pas configuré : la copie sera faite sur cet appareil."}</p>`,["Non","Oui"])).i!==1)return;
+ if(!driveOk())return copieLocale();
+ attente("Envoi de la sauvegarde vers Google Drive…");
+ try{const nom=await envoyerDrive("manuel");await journal("SAUVEGARDE",`Google Drive : ${nom}`);await sauver();finAttente();afficher();
+  info(`Sauvegarde envoyée sur Google Drive.\n\nFichier : ${nom}\nDossier : « Yo Beidy Sauvegardes »`)}
+ catch(e){finAttente();DRIVE_ERR=e.message;
+  if(await demander(`Envoi vers Google Drive impossible :\n${e.message}\n\nVérifiez la connexion internet.\nFaire plutôt une copie sur cet appareil ?`,"Copie sur l'appareil"))copieLocale()}}
+function notifSysteme(titre,corps){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+ if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(titre,{body:corps,icon:"icon-192.png"}));
+ else new Notification(titre,{body:corps,icon:"icon-192.png"})}catch(e){}}
+async function rappel10h(force){if(!U||!S.K)return;const o=creditsOuverts();if(!o.length)return;
+ if(!force&&(new Date().getHours()<10||S.cfg.dernierRappel===jour()))return;
+ S.cfg.dernierRappel=jour();await sauver();const tot=o.reduce((s,k)=>s+resteK(k),0);
+ notifSysteme(`${S.cfg.nom} : ${o.length} crédit(s) à encaisser`,`Reste total : ${fF(tot)}`);
+ const l=o.slice().sort((a,b)=>a.ech.localeCompare(b.ech));
+ const r=await formulaire(`<h2>Rappel des crédits</h2><p>${o.length} client(s) doivent encore <b>${fF(tot)}</b>.</p>${l.slice(0,8).map(k=>`<div class="ligne"><div><div class="n">${esc(k.client)}</div><div class="d">échéance ${fDate(k.ech)} ${echeanceChip(k)}</div></div><div class="r"><b>${fF(resteK(k))}</b></div></div>`).join("")}${l.length>8?`<p class="note">… et ${l.length-8} autre(s).</p>`:""}`,["Fermer","Voir les crédits"]);
+ if(r.i===1){onglet="credits";KR.f="ouv";afficher()}}
 
 // ===================================================== TICKET
 function ticketHTML(m,essai){const p=prod(m.p),c=S.cfg,nb=m.t==="G"?m.u/p.upc:m.u,pu=nb?m.m/nb:0,d=m.d;
@@ -262,6 +338,8 @@ function ticketHTML(m,essai){const p=prod(m.p),c=S.cfg,nb=m.t==="G"?m.u/p.upc:m.
  <div class="tk-l"></div><div class="tk-g">${esc(p.nom)}</div>
  <div class="tk-r"><span>${nb} ${m.t==="G"?"colis":"u"} x ${fF(pu)}</span><span>${fF(m.m)}</span></div>${m.t==="G"?`<div>(colis de ${p.upc})</div>`:""}${m.c?`<div>Client : ${esc(m.c)}</div>`:""}
  <div class="tk-l"></div><div class="tk-r tk-t"><span>TOTAL</span><span>${fF(m.m)}</span></div>
+ ${(()=>{const k=m.k&&S.K.find(x=>x.id===m.k);if(!k)return "";const p0=k.pay.length&&k.pay[0].d===m.d?k.pay[0].m:0;
+  return `<div class="tk-r"><span>Payé</span><span>${fF(p0)}</span></div><div class="tk-r tk-g"><span>RESTE À PAYER</span><span>${fF(k.total-p0)}</span></div><div>À payer avant le ${fDate(k.ech)}</div>`})()}
  ${m.an?`<div class="tk-c tk-g">*** VENTE ANNULÉE ***</div>`:""}${(m.tk||0)>1?`<div class="tk-c">DUPLICATA</div>`:""}
  <div class="tk-l"></div><div class="tk-c">${esc(c.merci||"")}</div><div style="height:6mm"></div>`}
 function imprimer(html){const t=$("ticket"),l=S.cfg.papier==="58"?58:80;t.style.width=(l-6)+"mm";t.innerHTML=html;
@@ -269,6 +347,13 @@ function imprimer(html){const t=$("ticket"),l=S.cfg.papier==="58"?58:80;t.style.
  setTimeout(()=>{try{window.print()}catch(e){info("Impression impossible sur cet appareil.")}},80)}
 async function imprimerTicket(id){const m=S.M.find(x=>x.id===id);if(!m||!estVente(m))return;m.tk=(m.tk||0)+1;
  await journal("TICKET",`Ticket n°${m.id}${m.tk>1?" (DUPLICATA n°"+(m.tk-1)+")":""} : ${prod(m.p).nom}, ${fF(m.m)}`,m.id);await sauver();imprimer(ticketHTML(m))}
+
+function recuHTML(k,x){const c=S.cfg,d=x.d,r=resteK(k);
+ return `<div class="tk-c tk-g">${esc(c.nom)}</div>${c.tel?`<div class="tk-c">Tél : ${esc(c.tel)}</div>`:""}<div class="tk-l"></div>
+ <div class="tk-c tk-g">REÇU DE PAIEMENT</div><div>${fDate(d.slice(0,10))} à ${d.slice(11,16)}</div><div>Client : ${esc(k.client)}</div><div>${esc(k.produit||"")}</div>
+ <div class="tk-l"></div><div class="tk-r"><span>Total dû</span><span>${fF(k.total)}</span></div><div class="tk-r tk-t"><span>PAYÉ</span><span>${fF(x.m)}</span></div>
+ <div class="tk-r"><span>Reste</span><span>${fF(r)}</span></div>${r>0.5?`<div>À payer avant le ${fDate(k.ech)}</div>`:`<div class="tk-c tk-g">CRÉDIT SOLDÉ</div>`}
+ <div class="tk-l"></div><div class="tk-c">${esc(c.merci||"")}</div><div style="height:6mm"></div>`}
 
 // ===================================================== CODES-BARRES
 const CAMERA=("BarcodeDetector" in window)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
@@ -312,6 +397,12 @@ function vVente(){const p=V.pid?prod(V.pid):null,ro=admin()?"":" readonly";
  ${admin()?"":`<p class="note">Prix fixé par l'administrateur.</p>`}
  <div class="total"><span>Total</span><b id="vt">0 F</b></div>
  <details><summary>Client, note${admin()?", date":""} (facultatif)</summary><label>Client<input id="vc" maxlength="60"></label><label>Note<input id="vn" maxlength="120"></label>${admin()?`<label>Date<input type="date" id="vj" value="${jour()}"></label>`:""}</details>
+ <div class="seg"><button type="button" data-a="pay" data-v="cash" class="${V.pay!=="credit"?"on":""}">Payé comptant</button><button type="button" data-a="pay" data-v="credit" class="${V.pay==="credit"?"on":""}">Paiement partiel</button></div>
+ <div id="vcred"${V.pay==="credit"?"":" hidden"}>
+ <label>Nom du client *<input id="kc" maxlength="60" autocomplete="off"></label>
+ <div class="row2"><label>Téléphone du client<input id="kt" inputmode="tel" maxlength="20"></label><label>À payer avant le *<input type="date" id="ke" value="${demain()}"></label></div>
+ <label>Montant payé maintenant (F)<input id="kp" inputmode="numeric" value="0"></label>
+ <div class="total" style="background:var(--rose)"><span>Reste à payer</span><b id="kr" style="color:var(--rouge)">0 F</b></div></div>
  <label class="radio"><input type="checkbox" id="vtk"${V.tk??S.cfg.ticketAuto?" checked":""}> Imprimer le ticket</label>
  <button class="p" type="button" data-a="vendre">Enregistrer la vente</button></section>
  <section class="card"><h3>${admin()?"Ventes du jour":"Mes ventes du jour"} <span id="vjt"></span></h3><div id="vl"></div>
@@ -321,6 +412,7 @@ function ficheArticle(p){const s=stock(p.id),e=s<=0?"rupture":(p.seuil&&s<=p.seu
  <div class="fg"><div><span>Prix unité</span><b>${fF(p.prix)}</b></div><div><span>Colis de ${p.upc}</span><b>${fF(p.prix*p.upc)}</b></div><div><span>En stock</span><b>${esc(fQ(s,p.upc))}</b></div></div>
  ${e==="rupture"?`<div class="fe">Rupture de stock : vente impossible</div>`:e==="alerte"?`<div class="fe j">Stock bas : pensez à recommander</div>`:""}</div>`}
 function majVente(){const p=V.pid?prod(V.pid):null;$("vfiche").innerHTML=p&&p.id?ficheArticle(p):"";
+ if(V.pay==="credit")try{$("kr").textContent=fF(Math.max(0,num($("vq").value)*num($("vx").value)-num($("kp").value)))}catch(e){$("kr").textContent="—"}
  try{$("vt").textContent=fF(num($("vq").value)*num($("vx").value))}catch(e){$("vt").textContent="—"}
  const l=S.M.filter(m=>estVente(m)&&m.d.startsWith(jour())&&(admin()||m.par===U)).reverse();
  $("vjt").textContent=fF(l.filter(m=>!m.an).reduce((a,m)=>a+m.m,0));
@@ -330,9 +422,19 @@ async function vendre(){const p=V.pid?prod(V.pid):null;if(!p||!p.id)return info(
  if(q<=0)return info("La quantité doit être supérieure à 0.");
  const u=V.mode==="gros"?q*p.upc:q,d=stock(p.id);
  if(u>d)return info(`Stock insuffisant pour « ${p.nom} ».\nDisponible : ${fQ(d,p.upc)}\nDemandé : ${fQ(u,p.upc)}`);
- const m=ajouterMvt({p:p.id,t:V.mode==="gros"?"G":"D",u,m:q*x,c:$("vc").value,n:$("vn").value,j:admin()&&$("vj")?$("vj").value:null});
+ let cr=null;
+ if(V.pay==="credit"){const tot=q*x,client=$("kc").value.trim();if(!client)return info("Vente à crédit : indiquez le nom du client.");
+  let paye;try{paye=num($("kp").value)}catch(e){return info(e.message)}
+  if(paye>=tot)return info("Le client paie tout : choisissez « Payé comptant ».");
+  const ech=$("ke").value;if(!ech||ech<jour())return info("Choisissez la date à laquelle le client doit payer le reste (aujourd'hui ou plus tard).");
+  if(!await demander(`Vente à crédit à ${client}\n\nTotal : ${fF(tot)}\nPayé maintenant : ${fF(paye)}\nReste à payer : ${fF(tot-paye)}\nAvant le : ${fDate(ech)}`))return;
+  cr={client,tel:$("kt").value.trim(),paye,ech}}
+ const m=ajouterMvt({p:p.id,t:V.mode==="gros"?"G":"D",u,m:q*x,c:cr?cr.client:$("vc").value,n:$("vn").value,j:admin()&&$("vj")?$("vj").value:null});
  const prixNormal=prixDefaut(p);
  await journal("VENTE",`${p.nom} : ${qteVente(m)} = ${fF(m.m)}${x!==prixNormal?` (prix modifié : ${fF(x)} au lieu de ${fF(prixNormal)})`:""}${m.c?", client "+m.c:""}`,m.id);
+ if(cr){const k={id:S.seq++,v:m.id,d:m.d,client:cr.client,tel:cr.tel,produit:`${p.nom} (${qteVente(m)})`,total:m.m,pay:cr.paye>0?[{d:m.d,m:cr.paye,par:U}]:[],ech:cr.ech,par:U};
+  S.K.push(k);m.k=k.id;V.pay="cash";
+  await journal("CREDIT",`${cr.client}${cr.tel?" ("+cr.tel+")":""} : ${p.nom} ${qteVente(m)} = ${fF(m.m)}, payé ${fF(cr.paye)}, reste ${fF(resteK(k))}, à payer avant le ${fDate(cr.ech)}`,k.id);driveBientot()}
  V.tk=$("vtk").checked;await sauver();afficher();if(V.tk)imprimerTicket(m.id)}
 
 // ===================================================== ENTRÉE
@@ -390,11 +492,13 @@ document.addEventListener("change",e=>{if(e.target.id==="ap"){const p=prod(Numbe
 const derniereCloture=()=>S.C.length?S.C[S.C.length-1]:null;
 function caisseEnCours(){const der=derniereCloture(),depuis=der?der.d:"";
  const v=S.M.filter(m=>estVente(m)&&!m.an&&m.d>depuis),a=S.M.filter(m=>estVente(m)&&m.an&&m.an.d>depuis);
- return{depuis,v,a,attendu:v.reduce((s,m)=>s+m.m,0)}}
+ const comptant=v.filter(m=>!m.k).reduce((s,m)=>s+m.m,0);let credits=0;
+ for(const k of S.K){if(k.an)continue;for(const x of k.pay)if(!x.an&&x.d>depuis)credits+=x.m}
+ return{depuis,v,a,comptant,credits,nk:v.filter(m=>m.k).length,attendu:comptant+credits}}
 function vCaisse(){const c=caisseEnCours(),l=S.C.slice().reverse().slice(0,admin()?50:5);
  return `<div class="grille"><section class="card"><h2>Caisse en cours</h2><p class="d">Depuis ${c.depuis?"la clôture du "+c.depuis.slice(0,16):"le début"}</p>
  <div class="total"><span>Argent attendu</span><b>${fF(c.attendu)}</b></div>
- <p class="d">${c.v.length} vente(s)${c.a.length?` · <b style="color:var(--rouge)">${c.a.length} annulée(s)</b>`:""}</p>
+ <p class="d">${c.v.length} vente(s)${c.nk?` dont ${c.nk} à crédit`:""}${c.a.length?` · <b style="color:var(--rouge)">${c.a.length} annulée(s)</b>`:""}<br>Ventes payées comptant : ${fF(c.comptant)} · Argent reçu sur les crédits : ${fF(c.credits)}</p>
  <label>Argent compté dans la caisse (F)<input id="cc" inputmode="numeric"></label><label>Note<input id="cn" maxlength="120"></label>
  <button class="p" type="button" data-a="cloturer">Clôturer la caisse</button>
  <p class="note">À faire à la fin de la journée ou quand le gérant remet l'argent. Tout écart est signalé à l'administrateur.</p></section>
@@ -405,6 +509,50 @@ async function cloturer(){const c=caisseEnCours();let compte;try{if($("cc").valu
  const k={id:S.seq++,d:maintenant(),par:U,depuis:c.depuis,attendu:c.attendu,compte,ecart:ec,nv:c.v.length,na:c.a.length,note:$("cn").value.trim()};S.C.push(k);
  await journal("CLOTURE",`Attendu ${fF(c.attendu)}, compté ${fF(compte)}, écart ${ec===0?"0 F":(ec>0?"+":"")+fF(ec)} (${c.v.length} ventes, ${c.a.length} annulées)${k.note?". Note : "+k.note:""}`,k.id);
  await sauver();afficher()}
+
+// ===================================================== CRÉDITS
+const KR={f:"ouv",q:""};
+function vCredits(){const o=creditsOuverts(),tot=o.reduce((s,k)=>s+resteK(k),0),ret=o.filter(k=>joursAvant(k.ech)<0);
+ return `<div class="cartes"><div class="${tot?"rouge":""}"><span>Reste à encaisser</span><b>${fF(tot)}</b></div><div><span>Clients à crédit</span><b>${o.length}</b></div>
+ <div class="${ret.length?"rouge":""}"><span>En retard</span><b>${ret.length} · ${fF(ret.reduce((s,k)=>s+resteK(k),0))}</b></div></div>
+ <section class="card"><div class="outils"><input id="kq" placeholder="Rechercher un client…" value="${esc(KR.q)}">${admin()?`<button class="s" type="button" data-a="xcred">Exporter</button>`:""}</div>
+ <div class="seg" style="margin:0 0 8px;grid-template-columns:repeat(3,1fr)">${[["ouv","En cours"],["sol","Soldés"],["tous","Tous"]].map(([v,t])=>`<button type="button" data-a="kf" data-v="${v}" class="${KR.f===v?"on":""}">${t}</button>`).join("")}</div>
+ <div id="kl"></div><p class="note">Une vente à crédit se fait dans l'onglet Vente, avec « Paiement partiel ». Ici, on encaisse les paiements suivants.</p></section>`}
+function majCredits(){const q=KR.q.toLowerCase();
+ let l=S.K.filter(k=>KR.f==="tous"||(KR.f==="ouv"?ouvert(k):!ouvert(k)));
+ if(q)l=l.filter(k=>(k.client+" "+(k.tel||"")).toLowerCase().includes(q));
+ l.sort((a,b)=>KR.f==="ouv"?a.ech.localeCompare(b.ech):b.d.localeCompare(a.d));
+ $("kl").innerHTML=l.length?l.map(k=>{const r=resteK(k),j=joursAvant(k.ech),ov=ouvert(k);
+  return `<div class="ligne${k.an?" annule":ov&&j<0?" rupture":ov&&j===0?" alerte":""}"><div><div class="n">${esc(k.client)}${k.tel?` <span class="d">· ${esc(k.tel)}</span>`:""}</div>
+  <div class="d">${esc(k.produit||"")} · le ${fDate(k.d.slice(0,10))} · total ${fF(k.total)} · payé ${fF(payeK(k))}${admin()?` · <span class="chip">${ROLES[k.par]||esc(k.par)}</span>`:""}</div>
+  <div style="margin-top:4px">${k.an?'<span class="chip r">Vente annulée</span>':!ov?'<span class="chip v">Soldé</span>':echeanceChip(k)} <span class="d">à payer avant le ${fDate(k.ech)}</span></div></div>
+  <div class="r">${ov?`<b style="color:var(--rouge)">${fF(r)}</b><br><button class="x" type="button" data-a="kpay" data-id="${k.id}" style="color:var(--vert2)">Encaisser</button>`:`<b>${fF(k.total)}</b>`}<br><button class="x" type="button" data-a="kdet" data-id="${k.id}" style="color:var(--mut)">Détails</button></div></div>`}).join("")
+  :`<p class="vide">${KR.f==="ouv"?"Aucun crédit en cours.":"Rien à afficher."}</p>`}
+async function encaisser(id){const k=S.K.find(x=>x.id===id);if(!k||!ouvert(k))return;const r0=resteK(k);
+ const r=await formulaire(`<h2>Encaisser : ${esc(k.client)}</h2><div class="fiche"><div class="fg"><div><span>Total</span><b>${fF(k.total)}</b></div><div><span>Déjà payé</span><b>${fF(payeK(k))}</b></div><div><span>Reste</span><b style="color:var(--rouge)">${fF(r0)}</b></div></div>
+ <div class="d" style="margin-top:6px">${esc(k.produit||"")} · à payer avant le ${fDate(k.ech)}</div></div>
+ <label>Montant payé maintenant (F)<input id="km" inputmode="numeric" value="${Math.round(r0)}"></label>
+ <label>Nouvelle date limite (s'il reste quelque chose)<input type="date" id="kn" value="${k.ech}"></label>
+ <label class="radio"><input type="checkbox" id="kti"> Imprimer un reçu</label>`,["Annuler","Encaisser"],
+  (i,v)=>{const x=num(v.km);if(x<=0)return "Indiquez le montant payé.";if(x>r0+0.5)return `Le client ne doit que ${fF(r0)}.`;
+   if(x<r0-0.5&&(!v.kn||v.kn<jour()))return "Choisissez une date limite pour le reste (aujourd'hui ou plus tard).";return null});
+ if(r.i!==1)return;const x=num(r.v.km),pm={d:maintenant(),m:x,par:U},avant=k.ech;k.pay.push(pm);
+ const reste=resteK(k);if(reste>0.5&&r.v.kn)k.ech=r.v.kn;
+ await journal("CREDIT_PAIEMENT",`${k.client} a payé ${fF(x)}. ${reste>0.5?`Reste ${fF(reste)}, à payer avant le ${fDate(k.ech)}${k.ech!==avant?" (avant : "+fDate(avant)+")":""}`:"Crédit soldé."}`,k.id);
+ await sauver();driveBientot();afficher();if(r.v.kti)imprimer(recuHTML(k,pm));
+ info(reste>0.5?`Paiement enregistré.\nReste à payer : ${fF(reste)}`:`Paiement enregistré.\n${k.client} a tout payé : crédit soldé.`)}
+async function detailsCredit(id){const k=S.K.find(x=>x.id===id);if(!k)return;
+ const lp=k.pay.map((x,i)=>`<div class="ligne${x.an?" annule":""}"><div><div class="n">${fF(x.m)}</div><div class="d">${x.d.slice(0,16)} · ${ROLES[x.par]||esc(x.par)}</div>${x.an?`<div class="anl">Annulé le ${x.an.d.slice(0,16)} : ${esc(x.an.motif)}</div>`:""}</div>
+  <div class="r">${admin()&&!x.an&&!k.an?`<button class="x" type="button" data-f="${100+i}">Annuler</button>`:""}${!x.an?`<button class="x" type="button" data-f="${200+i}" style="color:var(--vert2)">Reçu</button>`:""}</div></div>`).join("")||`<p class="vide">Aucun paiement.</p>`;
+ const r=await formulaire(`<h2>${esc(k.client)}</h2><p class="d">${esc(k.produit||"")}<br>Vendu le ${k.d.slice(0,16)} par ${ROLES[k.par]||esc(k.par)} · à payer avant le ${fDate(k.ech)}${k.tel?"<br>Tél : "+esc(k.tel):""}</p>
+  <div class="fiche"><div class="fg"><div><span>Total</span><b>${fF(k.total)}</b></div><div><span>Payé</span><b>${fF(payeK(k))}</b></div><div><span>Reste</span><b>${fF(resteK(k))}</b></div></div></div>
+  <h3 style="margin-top:12px">Paiements</h3>${lp}`,["Fermer"]);
+ if(r.i>=200)return imprimer(recuHTML(k,k.pay[r.i-200]));
+ if(r.i>=100&&admin()){const x=k.pay[r.i-100];
+  const r2=await formulaire(`<h2>Annuler un paiement</h2><p>${esc(k.client)} : ${fF(x.m)} du ${x.d.slice(0,16)}</p><label>Motif (obligatoire)<input id="pmo" maxlength="120"></label>`,["Retour","Annuler le paiement"],(i,v)=>v.pmo.trim().length<3?"Écrivez le motif.":null);
+  if(r2.i!==1)return;x.an={d:maintenant(),par:U,motif:r2.v.pmo.trim()};
+  await journal("CREDIT_ANNUL",`${k.client} : paiement de ${fF(x.m)} du ${x.d.slice(0,16)} annulé. Motif : ${x.an.motif}. Reste : ${fF(resteK(k))}`,k.id);
+  await sauver();driveBientot();afficher()}}
 
 // ===================================================== PRODUITS (admin)
 const PR={inact:false};
@@ -475,7 +623,8 @@ function calcRapport(){const per=lirePer("r"),l=S.M.filter(m=>estVente(m)&&!m.an
 function majRapport(){const R=calcRapport(),g=R.l.filter(m=>m.t==="G").reduce((a,m)=>a+m.m,0),d=R.l.filter(m=>m.t==="D").reduce((a,m)=>a+m.m,0),
  man=R.cl.filter(k=>k.ecart<0).reduce((a,k)=>a+k.ecart,0);
  $("rc").innerHTML=[["Total des ventes",fF(g+d)],["dont en gros",fF(g)],["dont au détail",fF(d)],["Nombre de ventes",R.l.length],
-  [`Ventes annulées (${R.an.length})`,fF(R.an.reduce((a,m)=>a+m.m,0)),R.an.length],["Manques de caisse",fF(man),man<0]].map(([t,v,r])=>`<div class="${r?"rouge":""}"><span>${t}</span><b>${v}</b></div>`).join("");
+  [`Ventes annulées (${R.an.length})`,fF(R.an.reduce((a,m)=>a+m.m,0)),R.an.length],["Manques de caisse",fF(man),man<0],
+  ["Ventes à crédit",fF(R.l.filter(m=>m.k).reduce((a,m)=>a+m.m,0))],["Reste à encaisser (crédits)",fF(creditsOuverts().reduce((a,k)=>a+resteK(k),0)),creditsOuverts().length]].map(([t,v,r])=>`<div class="${r?"rouge":""}"><span>${t}</span><b>${v}</b></div>`).join("");
  $("rp").innerHTML=R.pp.length?`<table><thead><tr><th>Produit</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Montant</th></tr></thead><tbody>${R.pp.map(x=>`<tr><td>${esc(x.p.nom)}</td><td class="n">${esc(fQ(x.g,x.p.upc))}</td><td class="n">${x.d} u</td><td class="n">${fF(x.ca)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`;
  $("rj").innerHTML=R.pj.length?`<table><thead><tr><th>Jour</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Total</th></tr></thead><tbody>${R.pj.map(([j,b])=>`<tr><td>${j}</td><td class="n">${fF(b.g)}</td><td class="n">${fF(b.d)}</td><td class="n">${fF(b.g+b.d)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`}
 
@@ -487,8 +636,8 @@ function vJournal(){return `<section class="card"><div id="jint"></div>${periode
  <button class="s" type="button" data-a="xjournal">Exporter</button></div>
  <p class="note">Le journal note tout ce qui se fait dans l'application. Personne ne peut le modifier : toute modification est détectée.</p>
  <div class="pied" id="jpied"></div><div id="jl"></div></section>`}
-const SURV=["RESET","ANNULATION","ECHEC_CONNEXION","AJUSTEMENT","MDP","SECOURS","RESTAURATION","PRODUIT_MODIF","PRODUIT_SUPPR"];
-const aSurveiller=e=>SURV.includes(e.a)||(e.a==="PRODUIT"&&e.par==="gerant")||(e.a==="CLOTURE"&&/écart [−+]/.test(e.x))||(e.a==="VENTE"&&e.x.includes("prix modifié"));
+const SURV=["CREDIT_ANNUL","RESET","ANNULATION","ECHEC_CONNEXION","AJUSTEMENT","MDP","SECOURS","RESTAURATION","PRODUIT_MODIF","PRODUIT_SUPPR"];
+const aSurveiller=e=>SURV.includes(e.a)||(e.a==="CREDIT"&&e.par==="gerant")||(e.a==="PRODUIT"&&e.par==="gerant")||(e.a==="CLOTURE"&&/écart [−+]/.test(e.x))||(e.a==="VENTE"&&e.x.includes("prix modifié"));
 function filtreJournal(){const per=lirePer("j");JO.par=$("ju").value;JO.a=$("ja").value;
  return S.J.filter(e=>dans(e.d,per)&&(!JO.par||e.par===JO.par)&&(!JO.a||(JO.a==="!"?aSurveiller(e):e.a===JO.a))).reverse()}
 function majJournal(){$("jint").innerHTML=etatJournal?`<div class="bandeau r">⚠ ${esc(etatJournal)}</div>`:`<div class="bandeau v">Journal intact : ${S.J.length} lignes vérifiées.</div>`;
@@ -498,6 +647,7 @@ function majJournal(){$("jint").innerHTML=etatJournal?`<div class="bandeau r">�
 // ===================================================== PARAMÈTRES (admin)
 function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt</h2>
  <label>Nom affiché<input id="pnom" maxlength="50" value="${esc(S.cfg.nom)}"></label>
+ <label>Sous-titre (écran d'accueil)<input id="psous" maxlength="60" value="${esc(S.cfg.sousTitre||"")}"></label>
  <div class="row2"><label>Délai d'annulation du gérant (minutes)<input id="pdel" inputmode="numeric" value="${S.cfg.delai}"></label><label>Verrouillage auto. (minutes)<input id="pina" inputmode="numeric" value="${S.cfg.inactif}"></label></div>
  <h2 style="margin-top:18px">Ticket de caisse</h2>
  <div class="row2"><label>Largeur du papier<select id="ppap"><option value="58"${S.cfg.papier==="58"?" selected":""}>58 mm (petite)</option><option value="80"${S.cfg.papier!=="58"?" selected":""}>80 mm</option></select></label><label>Téléphone (sur le ticket)<input id="ptel" maxlength="30" value="${esc(S.cfg.tel)}"></label></div>
@@ -509,10 +659,19 @@ function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt<
  <button class="s" type="button" data-a="pmdp" data-v="gerant" style="width:100%;margin-bottom:8px">Changer le mot de passe du gérant</button>
  <button class="s" type="button" data-a="psec" style="width:100%">Nouveau code de secours</button>
  <p class="note">Le code de secours permet de retrouver l'accès administrateur si vous oubliez votre mot de passe. Gardez-le sur papier, loin du dépôt.</p></section>
+ <section class="card"><h2>Google Drive et rappels</h2>
+ <p class="d">Sauvegardes automatiques sur votre Google Drive et rappels des crédits chaque jour vers 10 h (Gmail, SMS). Mise en place : voir INSTALLATION-GOOGLE.txt.</p>
+ <label>Adresse du script Google<input id="gurl" value="${esc(S.cfg.drive.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+ <div class="row2"><label>Clé<input id="gcle" value="${esc(S.cfg.drive.cle)}" autocomplete="off" autocapitalize="characters"></label><label>Nom de cet appareil<input id="gapp" value="${esc(S.cfg.drive.appareil)}" placeholder="${MODE_PC?"PC du dépôt":"Téléphone"}" maxlength="30"></label></div>
+ <label class="radio"><input type="checkbox" id="gauto"${S.cfg.autoDrive?" checked":""}> Sauvegarde automatique toutes les 2 heures (quand il y a internet)</label>
+ <div class="row2"><button class="s" type="button" data-a="gtest" style="margin-top:14px">Tester la connexion</button><button class="p" type="button" data-a="gsave">Enregistrer</button></div>
+ <p class="note" id="gstat">${esc(statutDrive())}</p>
+ ${"Notification" in window?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Activer les notifications de cet appareil</button>`:""}</section>
  <section class="card"><h2>Sauvegarde</h2><p class="d">${S.P.length} produits · ${S.M.length} opérations · ${S.J.length} lignes de journal</p>
- <div class="row2"><button class="s" type="button" data-a="psauv">Sauvegarder</button><button class="s" type="button" data-a="prest">Restaurer</button></div>
+ <div class="row2"><button class="s" type="button" data-a="psauv">Sauvegarder${driveOk()?" (Drive)":""}</button><button class="s" type="button" data-a="prest">Restaurer</button></div>
+ ${driveOk()?`<button class="s" type="button" data-a="ploc" style="width:100%;margin-top:8px">Copie sur cet appareil</button>`:""}
  ${stockage==="pc"&&INFO_PC?`<div class="bandeau v" style="margin-top:12px">Données dans le fichier :<br>${esc(INFO_PC.fichier)}<br>Copie automatique chaque jour dans :<br>${esc(INFO_PC.sauvegardes)}</div><button class="s" type="button" data-a="pdos" style="width:100%">Ouvrir le dossier des données</button>`:""}
- <p class="note">${stockage==="pc"?"Copiez aussi de temps en temps le dossier des données sur une clé USB.":"Faites une sauvegarde chaque semaine et envoyez-la par WhatsApp ou copiez-la sur une clé. Ne videz jamais les données du navigateur ou de l'application."}</p></section>
+ <p class="note">${stockage==="pc"?"Copiez aussi de temps en temps le dossier des données sur une clé USB.":(driveOk()?"Vos sauvegardes vont sur Google Drive. Pour récupérer une sauvegarde : téléchargez-la depuis Drive, puis « Restaurer ».":"Configurez Google Drive ci-dessus, ou faites une copie chaque semaine. Ne videz jamais les données du navigateur ou de l'application.")}</p></section>
  <section class="card danger"><h2>Effacer les données</h2>
  <button class="s" type="button" data-a="reset" data-v="ops">Effacer les opérations<br><span class="d">garder les produits, les prix et les mots de passe</span></button>
  <button class="s" type="button" data-a="reset" data-v="tout">Tout effacer<br><span class="d">comme une nouvelle installation</span></button>
@@ -529,10 +688,10 @@ async function reinitialiser(mode){const tout=mode==="tout";
  const nom=`avant_effacement_${jour()}_${maintenant().slice(11).replace(/:/g,"")}.json`,nb=S.M.length;
  await journal("RESET",`${tout?"Tout effacer":"Effacer les opérations"} demandé. Sauvegarde : ${nom}`);await sauver();
  const copie=JSON.stringify(S);let ou="";
- if(stockage==="pc"){try{ou=await api().sauvegarde_securite(nom,copie)}catch(e){return info("La sauvegarde a échoué : rien n'a été effacé.\n"+e.message)}}
+ if(stockage==="pc"){try{ou=(await pc("sauvegarde_securite",{nom,contenu:copie})).chemin}catch(e){return info("La sauvegarde a échoué : rien n'a été effacé.\n"+e.message)}}
  else{telecharger(nom,copie,"application/json");ou="dans les téléchargements (ou là où vous l'avez partagée)"}
  if(tout){S=migrer(null);delete S._ancien;U=null}
- else{const seq=S.seq;S.M=[];S.C=[];S.J=[];S.seq=seq;await journal("RESET",`${nb} opérations effacées par l'administrateur. Sauvegarde avant effacement : ${nom}`)}
+ else{const seq=S.seq;S.M=[];S.C=[];S.J=[];S.K=[];S.seq=seq;await journal("RESET",`${nb} opérations effacées par l'administrateur. Sauvegarde avant effacement : ${nom}`)}
  await sauver();onglet=tout?"vente":"stock";afficher();
  info(`Données effacées.\n\nSauvegarde faite juste avant :\n${nom}\n${ou}`)}
 async function changerMdp(role){const min=role==="admin"?6:4;
@@ -544,7 +703,8 @@ async function nouveauSecours(){if(!await demander("Créer un nouveau code de se
  await formulaire(`<h2>Code de secours</h2><p>Notez ce code sur papier et gardez-le en lieu sûr :</p><div class="code">${c}</div>`,["C'est noté"])}
 
 // ===================================================== connexion
-function vPremiere(){return `<div class="ecran card"><img class="logo" src="icon-192.png" alt=""><h2>Première configuration</h2>
+const heroHTML=()=>`<div class="hero"><img src="accueil.jpg" alt="Enseigne graffiti Yo Beidy"><div class="hero-t"><b>${esc(S.cfg.nom)}</b><span>${esc(S.cfg.sousTitre||"")}</span></div></div>`;
+function vPremiere(){return `<div class="ecran card">${heroHTML()}<h2>Première configuration</h2>
  <p class="d" style="text-align:center">Choisissez les mots de passe. Seul l'administrateur (le patron) doit connaître le sien.</p>
  ${S.M.length?`<div class="bandeau v">Vos données existantes (${S.P.length} produits, ${S.M.length} opérations) sont conservées.</div>`:""}
  <label>Nom du dépôt<input id="inom" maxlength="50" value="${esc(S.cfg.nom)}"></label>
@@ -562,7 +722,7 @@ async function initialiser(){const g=id=>$(id).value,er=m=>{$("ierr").textConten
  await formulaire(`<h2>Code de secours</h2><p>Si vous oubliez le mot de passe administrateur, ce code permet de le changer.\nNotez-le sur papier et gardez-le loin du dépôt :</p><div class="code">${c}</div>`,["C'est noté"]);
  onglet=S.P.length?"vente":"produits";afficher()}
 let roleChoisi="gerant";
-function vConnexion(){return `<div class="ecran card"><img class="logo" src="icon-192.png" alt=""><h2>${esc(S.cfg.nom)}</h2>
+function vConnexion(){return `<div class="ecran card">${heroHTML()}
  <div class="seg"><button type="button" data-a="role" data-v="gerant" class="${roleChoisi==="gerant"?"on":""}">Gérant</button><button type="button" data-a="role" data-v="admin" class="${roleChoisi==="admin"?"on":""}">Administrateur</button></div>
  <label>Mot de passe<input id="lm" type="password" autocomplete="current-password"></label>
  <div class="ferr" id="lerr"></div><button class="p" type="button" data-a="login">Se connecter</button>
@@ -592,26 +752,29 @@ async function alertesAdmin(){etatJournal=await controleJournal();
  if(ec.length)l.push(`${ec.length} mot(s) de passe faux`);
  if(px.length)l.push(`${px.length} vente(s) à un prix modifié`);
  const pg=S.J.filter(e=>e.a==="PRODUIT"&&e.par==="gerant"&&e.d>depuis);
+ {const u=creditsUrgents();if(u.length)l.push(`${u.length} crédit(s) à encaisser aujourd'hui ou en retard : ${fF(u.reduce((s,k)=>s+resteK(k),0))}`)}
+ {const kg=S.J.filter(e=>e.a==="CREDIT"&&e.par==="gerant"&&e.d>depuis);if(kg.length)l.push(`${kg.length} vente(s) à crédit faite(s) par le gérant`)}
  if(pg.length)l.push(`${pg.length} produit(s) créé(s) par le gérant (vérifiez les prix) :\n${pg.map(e=>"• "+e.x).join("\n")}`);
  if(l.length){const r=await formulaire(`<h2>Depuis votre dernière visite${depuis?" ("+depuis.slice(0,16)+")":""}</h2><p>${esc(l.join("\n\n"))}</p>`,["Fermer","Voir le journal"]);
   if(r.i===1){PER.j=bornes("tout");JO.a="!";JO.par="";onglet="journal";afficher()}}}
 async function deconnecter(raison){if(!U)return;await journal(raison?"VERROUILLAGE":"DECONNEXION",raison||ROLES[U]);U=null;await sauver();$("modal").classList.remove("on");afficher()}
 
 // ===================================================== navigation
-const ONGLETS=[["vente","Vente",vVente,majVente,1],["entree","Entrée",vEntree,majEntree,1],["stock","Stock",vStock,majStock,1],["caisse","Caisse",vCaisse,null,1],
+const ONGLETS=[["vente","Vente",vVente,majVente,1],["entree","Entrée",vEntree,majEntree,1],["stock","Stock",vStock,majStock,1],["caisse","Caisse",vCaisse,null,1],["credits","Crédits",vCredits,majCredits,1],
  ["produits","Produits",vProduits,null,1],["histo","Historique",vHisto,majHisto,0],["rapport","Rapports",vRapport,majRapport,0],["journal","Journal",vJournal,majJournal,0],["param","Paramètres",vParam,null,0]];
 let onglet="vente";
 function afficher(){$("titre").textContent=S.cfg.nom;
  if(!S.U||!U){$("nav").hidden=true;$("qui").hidden=true;$("btnLock").hidden=true;$("vue").innerHTML=S.U?vConnexion():vPremiere();return}
  const ok=ONGLETS.filter(o=>o[4]||admin());if(!ok.some(o=>o[0]===onglet))onglet="vente";
  $("nav").hidden=false;$("qui").hidden=false;$("qui").textContent=ROLES[U];$("btnLock").hidden=false;
- $("nav").innerHTML=ok.map(o=>`<button type="button" data-t="${o[0]}" class="${o[0]===onglet?"on":""}">${o[1]}${o[0]==="journal"&&etatJournal?'<span class="pt">!</span>':""}</button>`).join("");
+ $("nav").innerHTML=ok.map(o=>`<button type="button" data-t="${o[0]}" class="${o[0]===onglet?"on":""}">${o[1]}${o[0]==="credits"&&creditsUrgents().length?`<span class="pt">${creditsUrgents().length}</span>`:""}${o[0]==="journal"&&etatJournal?'<span class="pt">!</span>':""}</button>`).join("");
  const o=ONGLETS.find(x=>x[0]===onglet);$("vue").innerHTML=o[2]();if(o[3])o[3]();if(onglet==="vente")focusScan()}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;onglet=b.dataset.t;afficher();scrollTo(0,0)});
 $("btnLock").addEventListener("click",()=>deconnecter());
 const vue=$("vue");
 vue.addEventListener("input",e=>{const id=e.target.id;
- if(id==="vq"||id==="vx")majVente();else if(id==="ec"||id==="eu")majEntree();else if(id==="sq"){ST.q=e.target.value;majStock()}});
+ if(id==="vq"||id==="vx"||id==="kp")majVente();else if(id==="kq"){KR.q=e.target.value;majCredits()}
+ else if(id==="ec"||id==="eu")majEntree();else if(id==="sq"){ST.q=e.target.value;majStock()}});
 vue.addEventListener("change",e=>{const id=e.target.id;
  if(id==="vp"){V.pid=Number(e.target.value)||null;const p=V.pid?prod(V.pid):null;$("vx").value=p?prixDefaut(p):"";majVente()}
  else if(id==="ep"){EN.pid=Number(e.target.value)||null;majEntree()}
@@ -631,6 +794,10 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="qte"){let q=parseInt($("vq").value)||0;q=Math.max(1,q+Number(b.dataset.v));$("vq").value=q;majVente()}
  else if(a==="vendre")vendre();else if(a==="entree")entree();else if(a==="cloturer")cloturer();
  else if(a==="annuler")annuler(Number(b.dataset.id));
+ else if(a==="pay"){V.pay=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);$("vcred").hidden=V.pay!=="credit";majVente();if(V.pay==="credit")$("kc").focus()}
+ else if(a==="kf"){KR.f=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);majCredits()}
+ else if(a==="kpay")encaisser(Number(b.dataset.id));
+ else if(a==="kdet")detailsCredit(Number(b.dataset.id));
  else if(a==="ticket")imprimerTicket(Number(b.dataset.id));
  else if(a==="cam"){const c=await scanCamera();if(c)choisirParCode(c)}
  else if(a==="fiche")fiche(b.dataset.id?Number(b.dataset.id):null);
@@ -648,20 +815,44 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="pcfg"){try{const d=num($("pdel").value,true),i=num($("pina").value,true);if(i<1)throw new Error("Verrouillage : au moins 1 minute.");
    const ch=[];if(S.cfg.nom!==$("pnom").value.trim())ch.push("nom");if(S.cfg.delai!==d)ch.push(`délai d'annulation ${S.cfg.delai} → ${d} min`);if(S.cfg.inactif!==i)ch.push(`verrouillage ${S.cfg.inactif} → ${i} min`);
    if(S.cfg.papier!==$("ppap").value)ch.push(`papier ${$("ppap").value} mm`);
-   S.cfg.nom=$("pnom").value.trim()||S.cfg.nom;S.cfg.delai=d;S.cfg.inactif=i;S.cfg.papier=$("ppap").value;S.cfg.tel=$("ptel").value.trim();S.cfg.merci=$("pmer").value.trim();S.cfg.ticketAuto=$("pauto").checked;V.tk=undefined;if(ch.length)await journal("PARAM",ch.join(", "));await sauver();afficher();info("Paramètres enregistrés.")}catch(x){info(x.message)}}
+   S.cfg.nom=$("pnom").value.trim()||S.cfg.nom;S.cfg.sousTitre=$("psous").value.trim();S.cfg.delai=d;S.cfg.inactif=i;S.cfg.papier=$("ppap").value;S.cfg.tel=$("ptel").value.trim();S.cfg.merci=$("pmer").value.trim();S.cfg.ticketAuto=$("pauto").checked;V.tk=undefined;if(ch.length)await journal("PARAM",ch.join(", "));await sauver();afficher();info("Paramètres enregistrés.")}catch(x){info(x.message)}}
  else if(a==="pmdp")changerMdp(b.dataset.v);else if(a==="psec")nouveauSecours();
- else if(a==="psauv"){await journal("SAUVEGARDE",`${S.P.length} produits, ${S.M.length} opérations`);await sauver();telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json")}
- else if(a==="prest")$("fichier").click();
- else if(a==="pdos"&&stockage==="pc")api().ouvrir_dossier();
+ else if(a==="psauv")sauvegardeManuelle();
+ else if(a==="ploc")copieLocale();
+ else if(a==="gsave"||a==="gtest"){const url=$("gurl").value.trim(),cle=$("gcle").value.trim().toUpperCase();
+  if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url))return info("L'adresse doit ressembler à :\nhttps://script.google.com/macros/s/……/exec\n\n(Déployer > Application Web, puis copier l'URL.)");
+  if(a==="gtest"){if(!url||!cle)return info("Indiquez l'adresse du script et la clé.");attente("Test de la connexion avec Google…");
+   try{const j=await appelGoogle({action:"test"},url,cle);finAttente();info(`Connexion réussie.\nLes rappels de crédits iront à : ${j.email||"votre Gmail"}\n\nPensez à « Enregistrer ».`)}catch(e){finAttente();info("La connexion a échoué :\n"+e.message+"\n\nVérifiez internet, l'adresse et la clé.")}return}
+  S.cfg.drive={url,cle,appareil:$("gapp").value.trim()};S.cfg.autoDrive=$("gauto").checked;
+  await journal("DRIVE",url?`Google Drive configuré (appareil : ${nomAppareil()}, sauvegarde auto : ${S.cfg.autoDrive?"oui":"non"})`:"Google Drive désactivé");await sauver();afficher();
+  info(url?"Réglages Google Drive enregistrés.":"Google Drive désactivé.");if(url)autoDrive(true)}
+ else if(a==="notif"){try{const r=await Notification.requestPermission();info(r==="granted"?"Notifications activées. Le rappel des crédits s'affichera aussi vers 10 h quand l'application est ouverte.":"Notifications refusées par l'appareil.")}catch(e){info("Notifications impossibles sur cet appareil.")}}
+ else if(a==="xcred")csv(`credits_${jour()}.csv`,["Client","Téléphone","Article","Date","Total","Payé","Reste","À payer avant le","État","Vendeur"],S.K.map(k=>[k.client,k.tel,k.produit,k.d.slice(0,16),k.total,payeK(k),resteK(k),fDate(k.ech),k.an?"Annulé":ouvert(k)?(joursAvant(k.ech)<0?"En retard":"En cours"):"Soldé",ROLES[k.par]||k.par]));
+ else if(a==="prest")choisirRestauration();
+ else if(a==="pdos"&&stockage==="pc")pc("ouvrir_dossier").catch(()=>{});
  else if(a==="reset")reinitialiser(b.dataset.v);
  else if(a==="tessai")imprimer(ticketHTML({id:0,p:(actifs()[0]||{}).id,t:"D",u:2,m:2*((actifs()[0]||{}).prix||500),d:maintenant(),par:U,c:""},true));
 });
-$("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!admin())return;
- try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.P)||!Array.isArray(d.M)||!d.seq)throw new Error("Ce fichier n'est pas une sauvegarde de l'application.");
+async function restaurerTexte(texte,source){
+ try{if(!texte||!texte.trim())throw new Error("Le fichier est vide (0 Ko). Choisissez une autre sauvegarde.");let d;try{d=JSON.parse(texte)}catch(e){throw new Error("Ce texte n'est pas une sauvegarde Yo Beidy complète.")}
+  if(!d||!Array.isArray(d.P)||!Array.isArray(d.M)||!d.seq)throw new Error("Ce n'est pas une sauvegarde de l'application.");
+  const f={name:source};
   if(!await demander(`Remplacer TOUTES les données par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)\n\nLes mots de passe deviennent ceux de la sauvegarde.`,"Remplacer"))return;
   const avant=`${S.M.length} opérations`;S=migrer(d);delete S._ancien;
   if(S.U){await journal("RESTAURATION",`Sauvegarde « ${f.name} » restaurée (avant : ${avant})`);U=null}else{U=null}
-  await sauver();afficher();info("Données restaurées."+(S.U?" Reconnectez-vous.":" Choisissez les mots de passe."))}catch(err){info(err.message)}});
+  await sauver();afficher();info("Données restaurées."+(S.U?" Reconnectez-vous.":" Choisissez les mots de passe."))}catch(err){info(err.message)}}
+$("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!admin())return;restaurerTexte(await f.text(),f.name)});
+async function choisirRestauration(){
+ const r=await formulaire(`<h2>Restaurer une sauvegarde</h2><p class="note">Choisissez le fichier de sauvegarde (.json ou .txt), ou collez le texte copié avec « Copier ».</p>`,["Annuler","Coller un texte","Choisir un fichier"]);
+ if(r.i===2)return $("fichier").click();
+ if(r.i!==1)return;
+ const r2=await formulaire(`<h2>Coller la sauvegarde</h2><label>Texte de la sauvegarde<textarea id="rtx" rows="6" style="width:100%;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)"></textarea></label>`,["Annuler","Restaurer"],(i,v)=>null);
+ if(r2.i===1)restaurerTexte(r2.v.rtx||"","texte collé")}
+
+// ===================================================== minuteries : Google Drive (2 h) et rappel de 10 h
+setInterval(()=>{autoDrive(false);if(U&&!$("modal").classList.contains("on"))rappel10h(false)},60000);
+addEventListener("online",()=>autoDrive(false));
+setTimeout(()=>autoDrive(false),15000);
 
 // ===================================================== inactivité
 for(const ev of["pointerdown","keydown"])addEventListener(ev,()=>{dernierAct=Date.now()},{passive:true});

@@ -11,6 +11,20 @@ Nouveautés de cette version :
    (lecteur Bluetooth, ou caméra du téléphone sur Android).
 
 
+CRÉDITS CLIENTS ET GOOGLE DRIVE (nouveau)
+-----------------------------------------
+ - Vente : choisir « Paiement partiel » si le client ne paie pas tout.
+   Nom du client, téléphone, montant payé, date limite. Le reste est noté
+   dans l'onglet « Crédits ».
+ - Onglet Crédits : « Encaisser » quand le client revient payer (reçu
+   imprimable). Les retards sont en rouge. La caisse compte seulement
+   l'argent réellement reçu.
+ - Rappel des crédits : dans l'application vers 10 h, et par e-mail
+   (yamadoubass@gmail.com) et SMS grâce au « pont Google ».
+ - Sauvegardes sur Google Drive : automatiques toutes les 2 heures avec
+   internet ; la sauvegarde manuelle demande d'abord Oui / Non.
+ Mise en place : voir le fichier INSTALLATION-GOOGLE.txt (dossier Google).
+
 LE GÉRANT ET LES PRODUITS (nouveau)
 -----------------------------------
  - Le gérant peut CRÉER de nouveaux produits (nom, prix, colis, stock de
