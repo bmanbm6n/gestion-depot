@@ -55,6 +55,9 @@ SCAN À LA VENTE ET EFFACEMENT DES DONNÉES (nouveau)
        YoBeidy.exe   +   _internal   +   app
     CES TROIS ÉLÉMENTS VONT TOUJOURS ENSEMBLE : copiez le dossier entier.
  (Pour essayer sans fabriquer : double-cliquer sur Lancer.bat)
+ Depuis le dépôt GitHub (dossier « pc ») : Creer_exe.bat et Lancer.bat
+ recopient eux-mêmes les fichiers de l'application (index.html…) du dossier
+ au-dessus vers le dossier « app ».
 
 
 2) INSTALLER SUR LE PC DU DÉPÔT (Python PAS nécessaire)

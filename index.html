@@ -168,8 +168,10 @@ function opts(sel,vide="Choisir un produit…"){return `<option value="">${vide}
 const qteVente=m=>m.t==="D"?m.u+" u":fQ(m.u,prod(m.p).upc);
 
 // ===================================================== stockage
+// Copie de test (dossier « test » sur GitHub) : base séparée, les vraies données ne sont jamais touchées
+const NOMDB=/\/test\//.test(location.pathname)?"gestion-depot-test":"gestion-depot";
 const DB={db:null,
- ouvrir(){return new Promise((ok,ko)=>{const r=indexedDB.open("gestion-depot",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+ ouvrir(){return new Promise((ok,ko)=>{const r=indexedDB.open(NOMDB,1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
   r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
  lire(){return new Promise((ok,ko)=>{const q=this.db.transaction("kv").objectStore("kv").get("etat");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
  ecrire(v){return new Promise((ok,ko)=>{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").put(v,"etat");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}};
@@ -186,20 +188,22 @@ async function charger(){let d=null;
   setInterval(()=>{pc("ping").catch(()=>{})},20000);
   S=migrer(d);return}
  try{await DB.ouvrir();d=await DB.lire()}
- catch(e){try{stockage="ls";d=JSON.parse(localStorage.getItem("gestion-depot")||"null")}catch(e2){stockage="aucun";$("msgStockage").style.display="block"}}
+ catch(e){try{stockage="ls";d=JSON.parse(localStorage.getItem(NOMDB)||"null")}catch(e2){stockage="aucun";$("msgStockage").style.display="block"}}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  S=migrer(d)}
 function migrer(d){d=d||{};const ancien=d.v&&d.v<2;
  d.seq=d.seq||1;d.P=d.P||[];d.M=d.M||[];d.J=d.J||[];d.C=d.C||[];d.U=d.U||null;
  d.cfg=Object.assign({nom:"Yo Beidy",sousTitre:"Bar-buvette · sur place et à emporter",delai:10,inactif:15,papier:"80",ticketAuto:false,merci:"Merci de votre visite !",tel:"",autoDrive:true,derniereDrive:"",derniereDriveNom:"",dernierRappel:""},d.cfg||{});
- d.cfg.drive=Object.assign({url:"",cle:"",appareil:""},d.cfg.drive||{});d.K=d.K||[];
+ d.cfg.drive=Object.assign({url:"",cle:"",appareil:""},d.cfg.drive||{});
+ // identifiant de cet appareil : le script Google refuse qu'un AUTRE appareil utilise le même nom (sinon ils s'écrasent)
+ if(!d.cfg.drive.id)d.cfg.drive.id=hex(crypto.getRandomValues(new Uint8Array(8)));d.K=d.K||[];
  if(d.cfg.nom==="Gestion Dépôt de Boissons")d.cfg.nom="Yo Beidy";
  for(const p of d.P)p.code=p.code||"";
  for(const m of d.M)m.par=m.par||"admin";
  d.v=2;d._ancien=ancien;return d}
 async function sauver(){
  try{if(stockage==="pc"){const r=await pc("ecrire",{texte:JSON.stringify(S)});if(!r.ok)throw new Error(String(r.erreur))}
-  else if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem("gestion-depot",JSON.stringify(S));}
+  else if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem(NOMDB,JSON.stringify(S));}
  catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.");return}
  if(!DRV_GARDE)planifierDerniere()}
 
@@ -247,7 +251,7 @@ async function telecharger(nom,contenu,type){
  if(r.i===3&&f){try{await navigator.share({files:[f],title:nom})}catch(e){if(e&&e.name!=="AbortError")info("Le partage n'a pas marché sur cet appareil ("+(e.message||e.name)+").\nEssayez « Téléchargements » ou « Copier ».")}}
  else if(r.i===2){telechargerFichier(blob,nom);info(`Téléchargement lancé :\n${nom}\n\nVérifiez dans l'application Fichiers > Téléchargements.\nSi le fichier n'y est pas (cela arrive dans l'APK), utilisez « Partager » ou « Copier », ou mieux : Google Drive (Paramètres).`)}
  else if(r.i===1){try{await navigator.clipboard.writeText(contenu);info("Contenu copié.\nCollez-le dans un e-mail ou une note pour vous-même et envoyez-le.\n\nPour le restaurer plus tard, il faudra l'enregistrer dans un fichier .json.")}catch(e){info("La copie n'est pas possible sur cet appareil.")}}}
-function csv(nom,ent,lignes){const c=v=>typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):`"${String(v??"").replace(/"/g,'""')}"`;
+function csv(nom,ent,lignes){const c=v=>typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):`"${String(v??"").replace(/^([=+\-@\t\r])/,"'$1").replace(/"/g,'""')}"`;
  telecharger(nom,"﻿"+[ent,...lignes].map(l=>l.map(c).join(";")).join("\r\n"),"text/csv;charset=utf-8")}
 
 // ===================================================== période
@@ -261,7 +265,7 @@ const lirePer=c=>(PER[c]=[$(c+"du").value,$(c+"au").value]);
 const dans=(d,[du,au])=>{const j=d.slice(0,10);return(!du||j>=du)&&(!au||j<=au)};
 
 // ===================================================== opérations communes
-function ajouterMvt(o){const m={id:S.seq++,d:horo(o.j),p:o.p,t:o.t,u:o.u,m:o.m||0,c:(o.c||"").trim(),n:(o.n||"").trim(),par:U};S.M.push(m);return m}
+function ajouterMvt(o){const m={id:S.seq++,d:horo(o.j),ts:maintenant(),p:o.p,t:o.t,u:o.u,m:o.m||0,c:(o.c||"").trim(),n:(o.n||"").trim(),par:U};S.M.push(m);return m}
 function peutAnnuler(m){if(m.an)return false;if(admin())return true;
  return estVente(m)&&m.par==="gerant"&&minutesDepuis(m.d)<=S.cfg.delai}
 async function annuler(id){const m=S.M.find(x=>x.id===id);if(!m||!peutAnnuler(m))return info("Vous ne pouvez plus annuler cette opération.");
@@ -316,7 +320,7 @@ async function corpsDrive(){const txt=JSON.stringify(S);
   return {gz:btoa(bin)}}catch(e){}}
  return {contenu:txt}}
 async function envoyerDrive(type){const nom=nomJour(),seq=S.seq,nbM=S.M.length,nbJ=S.J.length;
- const j=await appelGoogle(Object.assign({action:"sauvegarde",remplacer:true,nom,appareil:nomAppareil(),type},await corpsDrive()));
+ const j=await appelGoogle(Object.assign({action:"sauvegarde",remplacer:true,nom,appareil:nomAppareil(),appareilId:S.cfg.drive.id,type},await corpsDrive()));
  if(j.version)S.cfg.pontV=j.version;
  S.cfg.derniereDrive=maintenant();S.cfg.derniereDriveNom=j.fichier||nom;DRIVE_ERR="";
  if(S.seq===seq&&S.M.length===nbM&&S.J.length===nbJ)S.cfg.driveAttente=false;
@@ -330,7 +334,7 @@ async function autoDrive(force){if(!S||!S.U||!driveOk()||!S.cfg.autoDrive||drive
 // (plusieurs ventes rapprochées = un seul envoi).
 function planifierDerniere(){if(!S||!S.U||!driveOk()||!S.cfg.autoDrive)return;
  if(!S.cfg.driveAttente){S.cfg.driveAttente=true;sauverSansDrive()}
- clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000);syncFond()}
+ clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000)}
 async function envoyerDerniere(){if(!S||!S.cfg.driveAttente||!driveOk()||!S.cfg.autoDrive)return;
  if(driveEnCours){clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000);return}
  if(navigator.onLine===false){syncFond();return}
@@ -533,7 +537,7 @@ document.addEventListener("change",e=>{if(e.target.id==="ap"){const p=prod(Numbe
 // ===================================================== CAISSE
 const derniereCloture=()=>S.C.length?S.C[S.C.length-1]:null;
 function caisseEnCours(){const der=derniereCloture(),depuis=der?der.d:"";
- const v=S.M.filter(m=>estVente(m)&&!m.an&&m.d>depuis),a=S.M.filter(m=>estVente(m)&&m.an&&m.an.d>depuis);
+ const v=S.M.filter(m=>estVente(m)&&!m.an&&(m.ts||m.d)>depuis),a=S.M.filter(m=>estVente(m)&&m.an&&m.an.d>depuis);
  const comptant=v.filter(m=>!m.k).reduce((s,m)=>s+m.m,0);let credits=0;
  for(const k of S.K){if(k.an)continue;for(const x of k.pay)if(!x.an&&x.d>depuis)credits+=x.m}
  return{depuis,v,a,comptant,credits,nk:v.filter(m=>m.k).length,attendu:comptant+credits}}
@@ -731,7 +735,13 @@ async function reinitialiser(mode){const tout=mode==="tout";
  await journal("RESET",`${tout?"Tout effacer":"Effacer les opérations"} demandé. Sauvegarde : ${nom}`);await sauver();
  const copie=JSON.stringify(S);let ou="";
  if(stockage==="pc"){try{ou=(await pc("sauvegarde_securite",{nom,contenu:copie})).chemin}catch(e){return info("La sauvegarde a échoué : rien n'a été effacé.\n"+e.message)}}
- else{telecharger(nom,copie,"application/json");ou="dans les téléchargements (ou là où vous l'avez partagée)"}
+ else{// la sauvegarde doit être faite AVANT d'effacer : Google Drive d'abord, sinon copie sur l'appareil avec confirmation
+  let ok=false;
+  if(driveOk()&&navigator.onLine!==false){attente("Sauvegarde sur Google Drive avant l'effacement…");
+   try{ou="sur Google Drive : "+await envoyerDrive("avant_effacement");ok=true}catch(e){DRIVE_ERR=e.message}finAttente()}
+  if(!ok){await telecharger(nom,copie,"application/json");
+   if(!await demander("La sauvegarde a-t-elle bien été enregistrée (partagée, téléchargée ou copiée) ?\n\nSi vous n'êtes pas sûr, répondez « Annuler » : rien ne sera effacé.","Oui, effacer"))return info("Rien n'a été effacé.");
+   ou="dans les téléchargements (ou là où vous l'avez partagée)"}}
  if(tout){S=migrer(null);delete S._ancien;U=null}
  else{const seq=S.seq;S.M=[];S.C=[];S.J=[];S.K=[];S.seq=seq;await journal("RESET",`${nb} opérations effacées par l'administrateur. Sauvegarde avant effacement : ${nom}`)}
  await sauver();onglet=tout?"vente":"stock";afficher();
@@ -865,7 +875,7 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
   if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url))return info("L'adresse doit ressembler à :\nhttps://script.google.com/macros/s/……/exec\n\n(Déployer > Application Web, puis copier l'URL.)");
   if(a==="gtest"){if(!url||!cle)return info("Indiquez l'adresse du script et la clé.");attente("Test de la connexion avec Google…");
    try{const j=await appelGoogle({action:"test"},url,cle);if(j.version)S.cfg.pontV=j.version;finAttente();info(`Connexion réussie.\nLes rappels de crédits iront à : ${j.email||"votre Gmail"}${(j.version||1)<3?"\n\nATTENTION : le script Google est ancien. Collez le nouveau Code.gs puis Déployer > Gérer les déploiements > Modifier > Nouvelle version, sinon un nouveau fichier sera créé à chaque sauvegarde.":""}\n\nPensez à « Enregistrer ».`)}catch(e){finAttente();info("La connexion a échoué :\n"+e.message+"\n\nVérifiez internet, l'adresse et la clé.")}return}
-  S.cfg.drive={url,cle,appareil:$("gapp").value.trim()};S.cfg.autoDrive=$("gauto").checked;
+  Object.assign(S.cfg.drive,{url,cle,appareil:$("gapp").value.trim()});S.cfg.autoDrive=$("gauto").checked;
   await journal("DRIVE",url?`Google Drive configuré (appareil : ${nomAppareil()}, sauvegarde auto : ${S.cfg.autoDrive?"oui":"non"})`:"Google Drive désactivé");await sauver();afficher();
   info(url?"Réglages Google Drive enregistrés.":"Google Drive désactivé.");if(url){autoDrive(true);syncPeriodique()}}
  else if(a==="notif"&&MODE_PC){try{await pc("notifier",{titre:S.cfg.nom+" : test",texte:"Le rappel des crédits s'affichera ici à chaque connexion, puis toutes les 6 heures."});info("Une notification doit apparaître en bas à droite de l'écran.\n\nSi rien n'apparaît : Paramètres Windows > Système > Notifications, activez les notifications (et celles de « Windows PowerShell »), et désactivez « Ne pas déranger » / « Assistant de concentration ».")}catch(e){info("Notification Windows impossible sur ce PC.\n"+e.message)}}
@@ -897,7 +907,9 @@ setInterval(()=>{autoDrive(false)},60000);
 setInterval(()=>{if(U&&!$("modal").classList.contains("on"))rappel10h(false)},15000);
 addEventListener("online",()=>{autoDrive(false);setTimeout(envoyerDerniere,3000)});
 setTimeout(()=>{autoDrive(false);envoyerDerniere();syncPeriodique()},15000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S&&S.cfg.driveAttente)setTimeout(envoyerDerniere,3000)});
+document.addEventListener("visibilitychange",()=>{if(!S||!S.cfg.driveAttente)return;
+ if(document.visibilityState==="visible")setTimeout(envoyerDerniere,3000);
+ else syncFond()}); // application mise de côté ou fermée avant l'envoi : Chrome l'enverra en arrière-plan
 
 // ===================================================== inactivité
 for(const ev of["pointerdown","keydown"])addEventListener(ev,()=>{dernierAct=Date.now()},{passive:true});

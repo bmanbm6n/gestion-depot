@@ -50,6 +50,7 @@ button.s{background:var(--bg);color:var(--ink);border:1px solid var(--line);font
 <script>
 (function(){
  var $=function(id){return document.getElementById(id)};
+ var NOMDB=/\/test\//.test(location.pathname)?"gestion-depot-test":"gestion-depot";
  var texte="",S=null;
  var p2=function(n){return String(n).padStart(2,"0")};
  var d=new Date(),jour=d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
@@ -57,7 +58,7 @@ button.s{background:var(--bg);color:var(--ink);border:1px solid var(--line);font
  function message(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"err")}
 
  function lireIDB(){return new Promise(function(ok){
-  try{var r=indexedDB.open("gestion-depot");
+  try{var r=indexedDB.open(NOMDB);
    r.onupgradeneeded=function(){try{r.transaction.abort()}catch(e){}ok(null)}; // base absente : on ne crée rien
    r.onsuccess=function(){var db=r.result;
     if(!db.objectStoreNames.contains("kv")){db.close();return ok(null)}
@@ -80,7 +81,7 @@ button.s{background:var(--bg);color:var(--ink);border:1px solid var(--line);font
  function montrerActions(){$("mdp").hidden=true;$("actions").hidden=false;$("nom").textContent=nom}
 
  lireIDB().then(function(v){
-  if(!v){try{var ls=localStorage.getItem("gestion-depot");if(ls)v=JSON.parse(ls)}catch(e){}}
+  if(!v){try{var ls=localStorage.getItem(NOMDB);if(ls)v=JSON.parse(ls)}catch(e){}}
   if(!v||!Array.isArray(v.P)){
    $("etat").innerHTML='<h2>Aucune donnée trouvée</h2><p class="d">Ouvrez cette page dans <b>Chrome</b>, sur le téléphone où Yo Beidy est utilisée, à la même adresse que l\'application.</p>';return}
   S=v;texte=JSON.stringify(S);resume();

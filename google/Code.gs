@@ -18,7 +18,7 @@
  */
 
 // Destinataire des rappels (modifiable ici)
-var VERSION_PONT = 3;   // 3 : un fichier par appareil et par jour (jour_…), mis à jour ; données compressées
+var VERSION_PONT = 4;   // 3 : un fichier par appareil et par jour (jour_…), données compressées ; 4 : deux appareils ne peuvent plus avoir le même nom
 var EMAIL_DESTINATAIRE = 'yamadoubass@gmail.com';
 // Numéro qui reçoit le SMS de rappel des crédits
 var TELEPHONE_PATRON = '+223 XX XX XX XX';   // <- votre numéro (non publié sur GitHub)
@@ -107,6 +107,8 @@ function doPost(e) {
       var verrou = LockService.getScriptLock();
       verrou.waitLock(25000);
       try {
+        var refus = nomDejaPris_(p, String(d.appareil || 'Appareil'), d.appareilId);
+        if (refus) return repondre_({ ok: false, erreur: refus });
         var dossier = dossier_();
         var nom = String(d.nom || 'sauvegarde.json').replace(/[\\\/:*?"<>|]/g, '_');
         var contenu = d.gz
@@ -120,10 +122,11 @@ function doPost(e) {
           if (existants.hasNext()) {
             fichier = existants.next();
             if (moinsDeDonnees_(fichier, etat)) {
-              // Sécurité : le téléphone envoie MOINS d'opérations que le fichier du jour
-              // (données effacées ou appareil réinitialisé ?). On ne remplace pas : on garde
-              // l'ancien fichier et on enregistre le nouveau à côté.
-              nom = nom.replace(/\.json$/, '') + '_' + Utilities.formatDate(new Date(), FUSEAU, 'HHmmss') + '.json';
+              // Sécurité : l'appareil envoie MOINS d'opérations que le fichier du jour
+              // (données effacées ou appareil réinitialisé ?). L'ancien fichier est gardé sous un
+              // autre nom (« …_avant_HHmmss ») et le fichier du jour repart des nouvelles données :
+              // les envois suivants de la journée le mettent à jour normalement.
+              fichier.setName(nom.replace(/\.json$/, '') + '_avant_' + Utilities.formatDate(new Date(), FUSEAU, 'HHmmss') + '.json');
               fichier = null;
             } else if (contenu.length < 9000000) fichier.setContent(contenu);
             else { fichier.setTrashed(true); fichier = null; }
@@ -132,7 +135,9 @@ function doPost(e) {
         }
         if (!fichier) fichier = dossier.createFile(nom, contenu, 'application/json');
         enregistrerCredits_(String(d.appareil || 'Appareil'), etat);
-        nettoyer_(dossier);
+        // ménage des vieux fichiers : une fois par jour suffit (pas à chaque vente)
+        var auj = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
+        if (p.getProperty('NETTOYAGE') !== auj) { nettoyer_(dossier); p.setProperty('NETTOYAGE', auj); }
         return repondre_({ ok: true, fichier: nom, id: fichier.getId(), version: VERSION_PONT });
       } finally {
         verrou.releaseLock();
@@ -284,12 +289,31 @@ function enregistrerCredits_(appareil, etat) {
   fichierCredits_().setContent(JSON.stringify(tout));
 }
 
+/**
+ * Deux appareils avec le même nom (ex. deux « Téléphone ») écraseraient le fichier du jour
+ * et les crédits l'un de l'autre. Chaque appareil envoie son identifiant : si un AUTRE appareil
+ * a utilisé ce nom depuis moins de 30 jours, l'envoi est refusé avec une explication.
+ */
+function nomDejaPris_(p, appareil, id) {
+  if (!id) return '';   // ancienne version de l'application : pas de vérification
+  var cle = 'APPAREIL_' + appareil, maintenant = Date.now(), connu = null;
+  try { connu = JSON.parse(p.getProperty(cle) || 'null'); } catch (e) {}
+  if (connu && connu.id !== id && maintenant - connu.t < 30 * 86400000) {
+    return 'Le nom d\'appareil « ' + appareil + ' » est déjà utilisé par un autre appareil. ' +
+      'Dans Yo Beidy > Paramètres > Google Drive, donnez un autre nom à cet appareil, puis Enregistrer.';
+  }
+  if (!connu || connu.id !== id || maintenant - connu.t > 3600000) {
+    p.setProperty(cle, JSON.stringify({ id: id, t: maintenant }));
+  }
+  return '';
+}
+
 function paye_(k) {
   return (k.pay || []).filter(function (x) { return !x.an; }).reduce(function (s, x) { return s + (Number(x.m) || 0); }, 0);
 }
 function reste_(k) { return Math.max(0, (Number(k.total) || 0) - paye_(k)); }
 
-/** Met à la corbeille les sauvegardes AUTOMATIQUES de plus de 30 jours (les manuelles sont gardées). */
+/** Le nouvel envoi contient-il MOINS d'opérations ou de lignes de journal que le fichier existant ? */
 function moinsDeDonnees_(fichier, etat) {
   try {
     var ancien = JSON.parse(fichier.getBlob().getDataAsString('UTF-8'));
@@ -297,6 +321,7 @@ function moinsDeDonnees_(fichier, etat) {
   } catch (e) { return false; }
 }
 
+/** Met à la corbeille les sauvegardes « auto_ » de plus de 30 jours et les « jour_ » de plus de 90 jours. */
 function nettoyer_(dossier) {
   var maintenant = Date.now();
   var limiteAuto = maintenant - JOURS_GARDER_AUTO * 86400000;

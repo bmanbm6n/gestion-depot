@@ -54,7 +54,14 @@ SCAN À LA VENTE ET EFFACEMENT DES DONNÉES (nouveau)
 1) METTRE À JOUR (application déjà en ligne sur GitHub)
 ------------------------------------------------------
  a. Sur GitHub, dépôt gestion-depot : « Add file » > « Upload files »,
-    glisser index.html, sw.js et manifest.json > Commit changes.
+    glisser index.html, export.html, sw.js et manifest.json > Commit changes.
+    (Ou, avec Claude Code : les changements sont envoyés directement.)
+
+ ESSAYER SANS RISQUE : mettre une copie des fichiers dans un dossier « test »
+ du dépôt, puis ouvrir https://bmanbm6n.github.io/gestion-depot/test/
+ Cette copie a ses propres données (séparées) : les vraies données ne sont
+ jamais touchées. Dans la copie, donnez un autre « Nom de cet appareil »
+ pour Google Drive (ex. « Test »), sinon le script refuse l'envoi.
  b. Attendre 2 minutes, ouvrir l'application AVEC internet, la fermer et
     la rouvrir : la nouvelle version s'installe. Les données sont gardées.
  c. Le nom affiché en haut devient « Yo Beidy ».

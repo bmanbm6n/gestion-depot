@@ -91,14 +91,14 @@ Sur le PC, sur le téléphone (APK ou en ligne)... sur CHAQUE appareil :
 BON À SAVOIR
 ------------
  - Les rappels utilisent la DERNIÈRE sauvegarde reçue de chaque appareil :
-   l'appareil doit avoir internet de temps en temps. Après chaque vente à
-   crédit ou paiement, l'appareil envoie les crédits 30 secondes plus tard.
+   l'appareil doit avoir internet de temps en temps. Après chaque opération
+   (vente, crédit, paiement…), l'appareil envoie sa sauvegarde 20 secondes plus tard.
  - « jour_<appareil>_<date>.json » : la sauvegarde complète de la journée,
    remplacée à chaque envoi. Fichiers du jour de plus de 90 jours : corbeille
    (réglable : JOURS_GARDER_JOUR en haut du code, 0 = tout garder).
  - Sécurité : si un appareil envoie MOINS d'opérations que le fichier du jour
-   (données effacées ?), le fichier n'est pas écrasé : la nouvelle copie est
-   enregistrée à côté, avec l'heure dans le nom.
+   (données effacées ?), l'ancien fichier n'est pas écrasé : il est gardé sous le
+   nom « jour_…_avant_<heure>.json », et le fichier du jour repart des nouvelles données.
  - Les anciens fichiers manuel_… et derniere_… restent ; vous pouvez les
    supprimer vous-même quand vous voulez. Les auto_… partent après 30 jours.
  - Récupérer une sauvegarde : la télécharger depuis Google Drive, puis

@@ -1,22 +1,26 @@
-// Fonctionnement hors ligne : on garde les fichiers de l'application en cache
-const CACHE = "gestion-depot-v20";
+// Fonctionnement hors ligne : on garde les fichiers de l'application en cache.
+// Le nom du cache contient le dossier (scope) : la copie de test et la vraie application ne s'effacent pas l'une l'autre.
+const CACHE = "yb-v21|" + self.registration.scope;
+const NOMDB = /\/test\/$/.test(self.registration.scope) ? "gestion-depot-test" : "gestion-depot";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./accueil.jpg"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x))))
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x =>
+    x !== CACHE && (x.endsWith("|" + self.registration.scope) || /^gestion-depot-v\d+$/.test(x))
+  ).map(x => caches.delete(x))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  // réseau d'abord (pour les mises à jour), cache si pas de connexion
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  // réseau d'abord (pour les mises à jour), cache si pas de connexion ; on ne garde jamais une page d'erreur
   e.respondWith(
     fetch(e.request).then(r => {
-      const copie = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copie));
+      if (r.ok) { const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)); }
       return r;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
+    }).catch(() => caches.match(e.request).then(r => r ||
+      (e.request.mode === "navigate" ? caches.match("./index.html") : Response.error())))
   );
 });
 
@@ -29,7 +33,7 @@ self.addEventListener("fetch", e => {
 // du jour « jour_<appareil>_<date>.json » chez le script Google. Il ne modifie jamais les données.
 function lireEtat() {
   return new Promise((ok, ko) => {
-    const r = indexedDB.open("gestion-depot", 1);
+    const r = indexedDB.open(NOMDB, 1);
     r.onupgradeneeded = () => { r.transaction.abort(); ok(null); };   // pas de données : ne rien créer
     r.onerror = () => ok(null);
     r.onsuccess = () => {
@@ -48,7 +52,7 @@ async function envoyerDepuisFond(periodique) {
   const app = S.cfg.drive.appareil || "Téléphone";
   const d = new Date(), p2 = n => String(n).padStart(2, "0");
   const nom = "jour_" + app.replace(/[^A-Za-z0-9À-ÿ-]+/g, "_") + "_" + d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + ".json";
-  const corps = { cle: S.cfg.drive.cle, action: "sauvegarde", remplacer: true, nom, appareil: app, type: "fond" };
+  const corps = { cle: S.cfg.drive.cle, action: "sauvegarde", remplacer: true, nom, appareil: app, appareilId: S.cfg.drive.id, type: "fond" };
   const txt = JSON.stringify(S);
   corps.contenu = txt;
   if ((S.cfg.pontV || 0) >= 3 && typeof CompressionStream === "function") {
