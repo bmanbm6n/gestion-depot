@@ -200,7 +200,8 @@ function migrer(d){d=d||{};const ancien=d.v&&d.v<2;
 async function sauver(){
  try{if(stockage==="pc"){const r=await pc("ecrire",{texte:JSON.stringify(S)});if(!r.ok)throw new Error(String(r.erreur))}
   else if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem("gestion-depot",JSON.stringify(S));}
- catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.")}}
+ catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.");return}
+ if(!DRV_GARDE)planifierDerniere()}
 
 // ===================================================== mots de passe et journal
 const enc=new TextEncoder();
@@ -299,33 +300,72 @@ async function appelGoogle(corps,url,cle){
  const r=await fetch(url||S.cfg.drive.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({cle:cle||S.cfg.drive.cle},corps))});
  let j;try{j=await r.json()}catch(e){throw new Error("réponse inattendue de Google (vérifiez l'adresse du script et l'accès « Tout le monde »)")}
  if(!j.ok)throw new Error(j.erreur||"refusé");return j}
-async function envoyerDrive(type){const nom=`${type}_${nomAppareil().replace(/[^A-Za-z0-9À-ÿ-]+/g,"_")}_${jour()}_${maintenant().slice(11).replace(/:/g,"")}.json`;
- const j=await appelGoogle({action:"sauvegarde",nom,appareil:nomAppareil(),contenu:JSON.stringify(S)});
- S.cfg.derniereDrive=maintenant();S.cfg.derniereDriveNom=j.fichier||nom;DRIVE_ERR="";await sauver();return S.cfg.derniereDriveNom}
+// Google Drive : UN fichier par appareil et par jour, « jour_<appareil>_<date>.json ».
+// Toutes les sauvegardes de la journée (après chaque opération, toutes les 2 h, bouton Sauvegarder,
+// arrière-plan Android) REMPLACENT ce fichier. Le lendemain, un nouveau fichier est créé.
+// Sans internet, la sauvegarde attend (driveAttente) et part dès que le réseau revient.
+let DRV_GARDE=false,derMinuteur=null;
+const nomFichierAppareil=()=>nomAppareil().replace(/[^A-Za-z0-9À-ÿ-]+/g,"_");
+const nomJour=()=>`jour_${nomFichierAppareil()}_${jour()}.json`;
+async function sauverSansDrive(){DRV_GARDE=true;try{await sauver()}finally{DRV_GARDE=false}}
+// Compression (gzip) : 5 à 10 fois moins de données mobiles. Seulement si le script Google la connaît (version 3+).
+async function corpsDrive(){const txt=JSON.stringify(S);
+ if((S.cfg.pontV||0)>=3&&typeof CompressionStream==="function"){try{
+  const buf=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  const o=new Uint8Array(buf);let bin="";for(let i=0;i<o.length;i+=32768)bin+=String.fromCharCode.apply(null,o.subarray(i,i+32768));
+  return {gz:btoa(bin)}}catch(e){}}
+ return {contenu:txt}}
+async function envoyerDrive(type){const nom=nomJour(),seq=S.seq,nbM=S.M.length,nbJ=S.J.length;
+ const j=await appelGoogle(Object.assign({action:"sauvegarde",remplacer:true,nom,appareil:nomAppareil(),type},await corpsDrive()));
+ if(j.version)S.cfg.pontV=j.version;
+ S.cfg.derniereDrive=maintenant();S.cfg.derniereDriveNom=j.fichier||nom;DRIVE_ERR="";
+ if(S.seq===seq&&S.M.length===nbM&&S.J.length===nbJ)S.cfg.driveAttente=false;
+ await sauverSansDrive();if(S.cfg.driveAttente){clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000)}
+ return S.cfg.derniereDriveNom}
 async function autoDrive(force){if(!S||!S.U||!driveOk()||!S.cfg.autoDrive||driveEnCours||navigator.onLine===false)return;
  const der=S.cfg.derniereDrive?new Date(S.cfg.derniereDrive.replace(" ","T")).getTime():0;
- if(!force&&Date.now()-der<2*3600e3)return;
+ if(!force&&Date.now()-der<2*3600e3&&S.cfg.derniereDrive.slice(0,10)===jour())return;
  driveEnCours=true;try{await envoyerDrive("auto")}catch(e){DRIVE_ERR=e.message}finally{driveEnCours=false;const g=$("gstat");if(g)g.textContent=statutDrive()}}
+// Après chaque opération (vente, entrée, crédit…) : envoi 20 s après la dernière opération
+// (plusieurs ventes rapprochées = un seul envoi).
+function planifierDerniere(){if(!S||!S.U||!driveOk()||!S.cfg.autoDrive)return;
+ if(!S.cfg.driveAttente){S.cfg.driveAttente=true;sauverSansDrive()}
+ clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000);syncFond()}
+async function envoyerDerniere(){if(!S||!S.cfg.driveAttente||!driveOk()||!S.cfg.autoDrive)return;
+ if(driveEnCours){clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000);return}
+ if(navigator.onLine===false){syncFond();return}
+ driveEnCours=true;
+ try{await envoyerDrive("operation")}
+ catch(e){DRIVE_ERR=e.message;syncFond()}
+ finally{driveEnCours=false;const g=$("gstat");if(g)g.textContent=statutDrive()}}
+// Option Android : synchronisation en arrière-plan (Chrome décide du moment, même application fermée)
+async function syncFond(){try{if(MODE_PC||!("serviceWorker" in navigator))return;const r=await navigator.serviceWorker.ready;
+ if(r.sync&&S.cfg.driveAttente)await r.sync.register("yb-derniere")}catch(e){}}
+async function syncPeriodique(){try{if(MODE_PC||!("serviceWorker" in navigator)||!S||!driveOk()||!S.cfg.autoDrive)return;const r=await navigator.serviceWorker.ready;
+ if(!r.periodicSync)return;const st=await navigator.permissions.query({name:"periodic-background-sync"}).catch(()=>null);
+ if(st&&st.state==="denied")return;await r.periodicSync.register("yb-periodique",{minInterval:6*3600e3})}catch(e){}}
 function driveBientot(){clearTimeout(driveMinuteur);driveMinuteur=setTimeout(()=>autoDrive(true),30000)}
 function statutDrive(){if(!driveOk())return "Google Drive n'est pas encore configuré.";
- return (S.cfg.derniereDrive?`Dernière sauvegarde Google Drive : ${fDate(S.cfg.derniereDrive.slice(0,10))} à ${S.cfg.derniereDrive.slice(11,16)} (${S.cfg.derniereDriveNom}).`:"Aucune sauvegarde Google Drive pour l'instant.")+(DRIVE_ERR?` Dernière erreur : ${DRIVE_ERR}`:"")}
+ return (S.cfg.derniereDrive?`Dernière sauvegarde Google Drive : ${fDate(S.cfg.derniereDrive.slice(0,10))} à ${S.cfg.derniereDrive.slice(11,16)} (${S.cfg.derniereDriveNom}).`:"Aucune sauvegarde Google Drive pour l'instant.")+(S.cfg.driveAttente?" Des opérations attendent d'être envoyées (dès qu'il y aura internet).":"")+(DRIVE_ERR?` Dernière erreur : ${DRIVE_ERR}`:"")}
 function attente(m){$("boite").onclick=null;$("boite").onkeydown=null;$("boite").innerHTML=`<p>${esc(m)}</p>`;$("modal").classList.add("on")}
 const finAttente=()=>$("modal").classList.remove("on");
 async function copieLocale(){await journal("SAUVEGARDE",`Copie de sauvegarde demandée (appareil) : ${S.P.length} produits, ${S.M.length} opérations`);await sauver();telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json")}
 async function sauvegardeManuelle(){
- if((await formulaire(`<h2>Sauvegarde</h2><p>Voulez-vous faire une sauvegarde maintenant ?</p><p class="note">${driveOk()?"Elle sera envoyée sur votre Google Drive (dossier « Yo Beidy Sauvegardes »).":"Google Drive n'est pas configuré : la copie sera faite sur cet appareil."}</p>`,["Non","Oui"])).i!==1)return;
+ if((await formulaire(`<h2>Sauvegarde</h2><p>Voulez-vous faire une sauvegarde maintenant ?</p><p class="note">${driveOk()?"Elle mettra à jour le fichier du jour sur votre Google Drive (dossier « Yo Beidy Sauvegardes »).":"Google Drive n'est pas configuré : la copie sera faite sur cet appareil."}</p>`,["Non","Oui"])).i!==1)return;
  if(!driveOk())return copieLocale();
  attente("Envoi de la sauvegarde vers Google Drive…");
  try{const nom=await envoyerDrive("manuel");await journal("SAUVEGARDE",`Google Drive : ${nom}`);await sauver();finAttente();afficher();
-  info(`Sauvegarde envoyée sur Google Drive.\n\nFichier : ${nom}\nDossier : « Yo Beidy Sauvegardes »`)}
+  info(`Sauvegarde envoyée sur Google Drive.\n\nFichier du jour : ${nom}\nDossier : « Yo Beidy Sauvegardes »\n\nUn seul fichier par jour : il est mis à jour à chaque sauvegarde de la journée.`)}
  catch(e){finAttente();DRIVE_ERR=e.message;
   if(await demander(`Envoi vers Google Drive impossible :\n${e.message}\n\nVérifiez la connexion internet.\nFaire plutôt une copie sur cet appareil ?`,"Copie sur l'appareil"))copieLocale()}}
-function notifSysteme(titre,corps){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+function notifSysteme(titre,corps){if(MODE_PC){pc("notifier",{titre,texte:corps}).catch(()=>{});return}try{if(!("Notification" in window)||Notification.permission!=="granted")return;
  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(titre,{body:corps,icon:"icon-192.png"}));
  else new Notification(titre,{body:corps,icon:"icon-192.png"})}catch(e){}}
+const RAPPEL_H=6; // rappel des crédits dans l'application : à la connexion, puis toutes les 6 heures
 async function rappel10h(force){if(!U||!S.K)return;const o=creditsOuverts();if(!o.length)return;
- if(!force&&(new Date().getHours()<10||S.cfg.dernierRappel===jour()))return;
- S.cfg.dernierRappel=jour();await sauver();const tot=o.reduce((s,k)=>s+resteK(k),0);
+ const cR="rappel_"+U,dr=S.cfg[cR]||"",t0=dr?new Date(dr.length===10?dr+"T00:00":dr).getTime():0;
+ if(!force&&Date.now()-t0<RAPPEL_H*3600000)return;
+ S.cfg[cR]=new Date().toISOString();await sauver();const tot=o.reduce((s,k)=>s+resteK(k),0);
  notifSysteme(`${S.cfg.nom} : ${o.length} crédit(s) à encaisser`,`Reste total : ${fF(tot)}`);
  const l=o.slice().sort((a,b)=>a.ech.localeCompare(b.ech));
  const r=await formulaire(`<h2>Rappel des crédits</h2><p>${o.length} client(s) doivent encore <b>${fF(tot)}</b>.</p>${l.slice(0,8).map(k=>`<div class="ligne"><div><div class="n">${esc(k.client)}</div><div class="d">échéance ${fDate(k.ech)} ${echeanceChip(k)}</div></div><div class="r"><b>${fF(resteK(k))}</b></div></div>`).join("")}${l.length>8?`<p class="note">… et ${l.length-8} autre(s).</p>`:""}`,["Fermer","Voir les crédits"]);
@@ -662,13 +702,13 @@ function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt<
  <button class="s" type="button" data-a="psec" style="width:100%">Nouveau code de secours</button>
  <p class="note">Le code de secours permet de retrouver l'accès administrateur si vous oubliez votre mot de passe. Gardez-le sur papier, loin du dépôt.</p></section>
  <section class="card"><h2>Google Drive et rappels</h2>
- <p class="d">Sauvegardes automatiques sur votre Google Drive et rappels des crédits chaque jour vers 10 h (Gmail, SMS). Mise en place : voir INSTALLATION-GOOGLE.txt.</p>
+ <p class="d">Sauvegardes automatiques sur votre Google Drive et rappels des crédits chaque jour vers 10 h (Gmail, SMS). Dans l'application : rappel à la connexion, puis toutes les 6 heures. Mise en place : voir INSTALLATION-GOOGLE.txt.</p>
  <label>Adresse du script Google<input id="gurl" value="${esc(S.cfg.drive.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
  <div class="row2"><label>Clé<input id="gcle" value="${esc(S.cfg.drive.cle)}" autocomplete="off" autocapitalize="characters"></label><label>Nom de cet appareil<input id="gapp" value="${esc(S.cfg.drive.appareil)}" placeholder="${MODE_PC?"PC du dépôt":"Téléphone"}" maxlength="30"></label></div>
- <label class="radio"><input type="checkbox" id="gauto"${S.cfg.autoDrive?" checked":""}> Sauvegarde automatique toutes les 2 heures (quand il y a internet)</label>
+ <label class="radio"><input type="checkbox" id="gauto"${S.cfg.autoDrive?" checked":""}> Sauvegarde automatique après chaque opération et toutes les 2 heures (un fichier par jour, quand il y a internet)</label>
  <div class="row2"><button class="s" type="button" data-a="gtest" style="margin-top:14px">Tester la connexion</button><button class="p" type="button" data-a="gsave">Enregistrer</button></div>
  <p class="note" id="gstat">${esc(statutDrive())}</p>
- ${"Notification" in window?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Activer les notifications de cet appareil</button>`:""}</section>
+ ${MODE_PC?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Tester la notification Windows</button>`:"Notification" in window?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Activer les notifications de cet appareil</button>`:""}</section>
  <section class="card"><h2>Sauvegarde</h2><p class="d">${S.P.length} produits · ${S.M.length} opérations · ${S.J.length} lignes de journal</p>
  <div class="row2"><button class="s" type="button" data-a="psauv">Sauvegarder${driveOk()?" (Drive)":""}</button><button class="s" type="button" data-a="prest">Restaurer</button></div>
  ${driveOk()?`<button class="s" type="button" data-a="ploc" style="width:100%;margin-top:8px">Copie sur cet appareil</button>`:""}
@@ -733,7 +773,7 @@ async function connexion(){const mdp=$("lm").value;if(!mdp)return;
  if(Date.now()<bloqueJusqua){$("lerr").textContent=`Trop d'essais. Attendez ${Math.ceil((bloqueJusqua-Date.now())/1000)} secondes.`;return}
  $("lerr").textContent="Vérification…";
  if(await verifier(S.U[roleChoisi],mdp)){echecs=0;U=roleChoisi;dernierAct=Date.now();await journal("CONNEXION",ROLES[U]);await sauver();
-  onglet="vente";afficher();if(admin())alertesAdmin();return}
+  onglet="vente";afficher();if(admin())alertesAdmin();setTimeout(()=>{if(U&&!$("modal").classList.contains("on"))rappel10h(false)},1500);return}
  echecs++;const u=U;U=roleChoisi;await journal("ECHEC_CONNEXION",`Mauvais mot de passe pour ${ROLES[roleChoisi]}`);U=u;await sauver();
  if(echecs>=5){bloqueJusqua=Date.now()+30000;echecs=0}
  $("lerr").textContent="Mot de passe incorrect.";$("lm").value="";$("lm").focus()}
@@ -824,11 +864,12 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="gsave"||a==="gtest"){const url=$("gurl").value.trim(),cle=$("gcle").value.trim().toUpperCase();
   if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url))return info("L'adresse doit ressembler à :\nhttps://script.google.com/macros/s/……/exec\n\n(Déployer > Application Web, puis copier l'URL.)");
   if(a==="gtest"){if(!url||!cle)return info("Indiquez l'adresse du script et la clé.");attente("Test de la connexion avec Google…");
-   try{const j=await appelGoogle({action:"test"},url,cle);finAttente();info(`Connexion réussie.\nLes rappels de crédits iront à : ${j.email||"votre Gmail"}\n\nPensez à « Enregistrer ».`)}catch(e){finAttente();info("La connexion a échoué :\n"+e.message+"\n\nVérifiez internet, l'adresse et la clé.")}return}
+   try{const j=await appelGoogle({action:"test"},url,cle);if(j.version)S.cfg.pontV=j.version;finAttente();info(`Connexion réussie.\nLes rappels de crédits iront à : ${j.email||"votre Gmail"}${(j.version||1)<3?"\n\nATTENTION : le script Google est ancien. Collez le nouveau Code.gs puis Déployer > Gérer les déploiements > Modifier > Nouvelle version, sinon un nouveau fichier sera créé à chaque sauvegarde.":""}\n\nPensez à « Enregistrer ».`)}catch(e){finAttente();info("La connexion a échoué :\n"+e.message+"\n\nVérifiez internet, l'adresse et la clé.")}return}
   S.cfg.drive={url,cle,appareil:$("gapp").value.trim()};S.cfg.autoDrive=$("gauto").checked;
   await journal("DRIVE",url?`Google Drive configuré (appareil : ${nomAppareil()}, sauvegarde auto : ${S.cfg.autoDrive?"oui":"non"})`:"Google Drive désactivé");await sauver();afficher();
-  info(url?"Réglages Google Drive enregistrés.":"Google Drive désactivé.");if(url)autoDrive(true)}
- else if(a==="notif"){try{const r=await Notification.requestPermission();info(r==="granted"?"Notifications activées. Le rappel des crédits s'affichera aussi vers 10 h quand l'application est ouverte.":"Notifications refusées par l'appareil.")}catch(e){info("Notifications impossibles sur cet appareil.")}}
+  info(url?"Réglages Google Drive enregistrés.":"Google Drive désactivé.");if(url){autoDrive(true);syncPeriodique()}}
+ else if(a==="notif"&&MODE_PC){try{await pc("notifier",{titre:S.cfg.nom+" : test",texte:"Le rappel des crédits s'affichera ici à chaque connexion, puis toutes les 6 heures."});info("Une notification doit apparaître en bas à droite de l'écran.\n\nSi rien n'apparaît : Paramètres Windows > Système > Notifications, activez les notifications (et celles de « Windows PowerShell »), et désactivez « Ne pas déranger » / « Assistant de concentration ».")}catch(e){info("Notification Windows impossible sur ce PC.\n"+e.message)}}
+ else if(a==="notif"){try{const r=await Notification.requestPermission();info(r==="granted"?"Notifications activées. Le rappel des crédits s'affichera à chaque connexion, puis toutes les 6 heures.":"Notifications refusées par l'appareil.")}catch(e){info("Notifications impossibles sur cet appareil.")}}
  else if(a==="xcred")csv(`credits_${jour()}.csv`,["Client","Téléphone","Article","Date","Total","Payé","Reste","À payer avant le","État","Vendeur"],S.K.map(k=>[k.client,k.tel,k.produit,k.d.slice(0,16),k.total,payeK(k),resteK(k),fDate(k.ech),k.an?"Annulé":ouvert(k)?(joursAvant(k.ech)<0?"En retard":"En cours"):"Soldé",ROLES[k.par]||k.par]));
  else if(a==="prest")choisirRestauration();
  else if(a==="pdos"&&stockage==="pc")pc("ouvrir_dossier").catch(()=>{});
@@ -851,10 +892,12 @@ async function choisirRestauration(){
  const r2=await formulaire(`<h2>Coller la sauvegarde</h2><label>Texte de la sauvegarde<textarea id="rtx" rows="6" style="width:100%;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)"></textarea></label>`,["Annuler","Restaurer"],(i,v)=>null);
  if(r2.i===1)restaurerTexte(r2.v.rtx||"","texte collé")}
 
-// ===================================================== minuteries : Google Drive (2 h) et rappel de 10 h
-setInterval(()=>{autoDrive(false);if(U&&!$("modal").classList.contains("on"))rappel10h(false)},60000);
-addEventListener("online",()=>autoDrive(false));
-setTimeout(()=>autoDrive(false),15000);
+// ===================================================== minuteries : Google Drive (2 h) et rappel des crédits (6 h)
+setInterval(()=>{autoDrive(false)},60000);
+setInterval(()=>{if(U&&!$("modal").classList.contains("on"))rappel10h(false)},15000);
+addEventListener("online",()=>{autoDrive(false);setTimeout(envoyerDerniere,3000)});
+setTimeout(()=>{autoDrive(false);envoyerDerniere();syncPeriodique()},15000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S&&S.cfg.driveAttente)setTimeout(envoyerDerniere,3000)});
 
 // ===================================================== inactivité
 for(const ev of["pointerdown","keydown"])addEventListener(ev,()=>{dernierAct=Date.now()},{passive:true});

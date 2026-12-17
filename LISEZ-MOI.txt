@@ -19,10 +19,16 @@ CRÉDITS CLIENTS ET GOOGLE DRIVE (nouveau)
  - Onglet Crédits : « Encaisser » quand le client revient payer (reçu
    imprimable). Les retards sont en rouge. La caisse compte seulement
    l'argent réellement reçu.
- - Rappel des crédits : dans l'application vers 10 h, et par e-mail
+ - Rappel des crédits : dans l'application à chaque connexion puis toutes les 6 h ; par e-mail chaque jour vers 10 h
    (yamadoubass@gmail.com) et SMS grâce au « pont Google ».
- - Sauvegardes sur Google Drive : automatiques toutes les 2 heures avec
-   internet ; la sauvegarde manuelle demande d'abord Oui / Non.
+ - Google Drive : UN fichier par appareil et par jour,
+   « jour_<appareil>_<date>.json ». Il est mis à jour après chaque opération
+   (vente, entrée, crédit… 20 s après), toutes les 2 heures et avec le bouton
+   Sauvegarder (qui demande Oui / Non). Le lendemain, un nouveau fichier.
+   Sans internet, la sauvegarde attend et part dès que le réseau revient.
+   Les données sont compressées (moins de forfait internet).
+   Sur Android, Chrome peut aussi l'envoyer application fermée (il choisit
+   le moment, sans garantie).
  Mise en place : voir le fichier INSTALLATION-GOOGLE.txt (dossier Google).
 
 LE GÉRANT ET LES PRODUITS (nouveau)
