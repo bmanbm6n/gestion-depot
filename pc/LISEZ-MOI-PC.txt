@@ -1,0 +1,137 @@
+YO BEIDY - VERSION PC (.exe)
+============================
+
+Même application que sur le téléphone (admin / gérant, journal, caisse,
+tickets, codes-barres), mais les données sont dans un VRAI FICHIER :
+   depot_donnees.json   (à côté de YoBeidy.exe)
+   sauvegardes\         (une copie automatique par jour, 60 jours gardés)
+Vider le navigateur ou l'historique n'efface RIEN.
+
+
+CRÉDITS CLIENTS ET GOOGLE DRIVE (nouveau)
+-----------------------------------------
+ - Vente : choisir « Paiement partiel » si le client ne paie pas tout.
+   Nom du client, téléphone, montant payé, date limite. Le reste est noté
+   dans l'onglet « Crédits ».
+ - Onglet Crédits : « Encaisser » quand le client revient payer (reçu
+   imprimable). Les retards sont en rouge. La caisse compte seulement
+   l'argent réellement reçu.
+ - Rappel des crédits : dans l'application à chaque connexion puis toutes les 6 h ; par e-mail chaque jour vers 10 h
+   (yamadoubass@gmail.com) et SMS grâce au « pont Google ».
+ - Google Drive : UN fichier par appareil et par jour,
+   « jour_<appareil>_<date>.json ». Il est mis à jour après chaque opération
+   (vente, entrée, crédit… 20 s après), toutes les 2 heures et avec le bouton
+   Sauvegarder (qui demande Oui / Non). Le lendemain, un nouveau fichier.
+   Sans internet, la sauvegarde attend et part dès que le réseau revient.
+   Les données sont compressées (moins de forfait internet).
+ Mise en place : voir le fichier INSTALLATION-GOOGLE.txt (dossier Google).
+
+LE GÉRANT ET LES PRODUITS (nouveau)
+-----------------------------------
+ - Le gérant peut CRÉER de nouveaux produits (nom, prix, colis, stock de
+   départ, code-barres).
+ - Pour un produit existant, il peut seulement AJOUTER un code-barres s'il
+   n'en a pas. Prix, nom, colis : réservés à l'admin.
+ - À sa connexion, l'admin voit la liste des produits créés par le gérant,
+   avec leurs prix, pour les vérifier.
+
+SCAN À LA VENTE ET EFFACEMENT DES DONNÉES (nouveau)
+---------------------------------------------------
+ - Vente : zone « Scannez l'article » en haut. Après le scan, la fiche de
+   l'article s'affiche (prix unité, prix colis, stock). Scanner deux fois le
+   même article ajoute 1 à la quantité. Sur PC, la douchette marche même
+   sans cliquer dans la zone.
+ - Paramètres > Effacer les données (admin, mot de passe + mot EFFACER) :
+   « Effacer les opérations » garde produits, prix et mots de passe ;
+   « Tout effacer » remet l'application à neuf. Une sauvegarde complète est
+   faite juste avant
+   dans le dossier « sauvegardes ».
+
+1) FABRIQUER LE PROGRAMME (une seule fois, sur votre PC)
+--------------------------------------------------------
+ a. Python 3.12 installé (case « Add Python to PATH » cochée).
+ b. Double-cliquer sur  Creer_exe.bat  (internet nécessaire : ~15 Mo).
+ c. Résultat : le dossier  dist\YoBeidy  qui contient
+       YoBeidy.exe   +   _internal   +   app
+    CES TROIS ÉLÉMENTS VONT TOUJOURS ENSEMBLE : copiez le dossier entier.
+ (Pour essayer sans fabriquer : double-cliquer sur Lancer.bat)
+
+
+2) INSTALLER SUR LE PC DU DÉPÔT (Python PAS nécessaire)
+------------------------------------------------------
+ a. Copier tout le dossier  dist\YoBeidy  dans  C:\YoBeidy\
+ b. Clic droit sur YoBeidy.exe > Envoyer vers > Bureau (créer un raccourci).
+ c. Premier lancement : le PATRON choisit les mots de passe (admin et gérant)
+    et note le CODE DE SECOURS sur papier.
+ Windows 10 ou 11 obligatoire (Windows 7 et 8 : impossible).
+
+ Vous aviez déjà l'ancienne version ? Copiez le fichier  depot_donnees.json
+ (et le dossier  sauvegardes ) de l'ancien dossier vers  C:\YoBeidy\ .
+
+
+   SI LE PROGRAMME NE S'OUVRE PAS CORRECTEMENT
+   -------------------------------------------
+   1. Le premier lancement peut prendre 30 secondes (antivirus) : attendre.
+   2. Vérifier que  _internal  et  app  sont bien à côté de YoBeidy.exe.
+   3. Si la fenêtre ne peut pas s'ouvrir, Yo Beidy s'ouvre tout seul dans
+      le navigateur (Edge/Chrome). Les données restent dans le fichier
+      depot_donnees.json : on peut travailler normalement.
+      Pour forcer ce mode :  YoBeidy.exe --navigateur
+      (les exports vont alors dans le dossier « exports »).
+   4. Windows 10 ancien (jamais mis à jour, ex. version 2004 de 2020) :
+      il manque « WebView2 Runtime ». L'installer SANS internet sur ce PC :
+       - sur un PC avec internet, ouvrir
+         https://developer.microsoft.com/microsoft-edge/webview2/
+       - télécharger « Evergreen Standalone Installer », version x64
+         (ou x86 si Windows est en 32 bits : Paramètres > Système >
+         Informations système > Type du système)
+       - le copier sur clé USB, l'installer sur le PC du dépôt, relancer
+         Yo Beidy.
+      Sans WebView2, Yo Beidy s'ouvre dans le nouvel Edge ou Chrome s'ils
+      sont installés. L'ancien Edge (icône « e » bleue) ne convient pas.
+   5. En cas d'erreur, envoyer le fichier  yobeidy_erreurs.txt
+      (dans le dossier du programme).
+
+
+3) TICKET DE CAISSE
+-------------------
+ - Paramètres > Ticket de caisse : largeur du papier (58 ou 80 mm),
+   téléphone, message. Bouton « Ticket d'essai » pour régler l'imprimante.
+ - Vente : cocher « Imprimer le ticket », ou bouton « Ticket » dans la liste.
+ - Une réimpression porte la mention DUPLICATA et est notée au journal.
+ - Imprimante thermique USB : installer son pilote Windows, puis dans la
+   fenêtre d'impression choisir cette imprimante, marges « Aucune »,
+   et décocher « En-têtes et pieds de page ».
+
+
+4) CODES-BARRES (préparé pour plus tard)
+----------------------------------------
+ - Fiche produit : champ « Code-barres » (facultatif).
+ - Vente : champ « Scanner ou taper un code-barres ». Un lecteur USB
+   ou Bluetooth (douchette) fonctionne directement : il « tape » le code.
+ - Produits > « Scanner un code » : ouvre le produit ou en crée un.
+
+
+5) METTRE À JOUR PLUS TARD
+--------------------------
+Remplacer seulement les fichiers du dossier  app  (à côté de YoBeidy.exe).
+Les données (depot_donnees.json) ne bougent pas. Pas besoin de refaire le .exe.
+
+
+6) PROTÉGER LES DONNÉES
+-----------------------
+ - Le gérant utilise une session Windows SANS droits administrateur.
+ - Chaque semaine, l'admin copie le dossier  sauvegardes  sur sa clé USB.
+ - Si depot_donnees.json est supprimé ou abîmé : copier la dernière copie de
+   « sauvegardes » à sa place et la renommer  depot_donnees.json.
+
+
+NOTIFICATIONS WINDOWS (rappel des crédits)
+------------------------------------------
+ Paramètres > Google Drive et rappels > « Tester la notification Windows ».
+ Une notification apparaît en bas à droite de l'écran. À la connexion puis toutes
+ les 6 heures, si Yo Beidy
+ est ouvert, le rappel des crédits s'affiche de la même façon.
+ Si rien n'apparaît : Paramètres Windows > Système > Notifications : activer
+ les notifications (et celles de « Windows PowerShell »), et désactiver
+ « Assistant de concentration » / « Ne pas déranger ».

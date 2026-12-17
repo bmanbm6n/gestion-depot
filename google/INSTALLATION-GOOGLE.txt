@@ -1,0 +1,117 @@
+YO BEIDY - PONT GOOGLE (sauvegardes Google Drive + rappels Gmail et SMS)
+=======================================================================
+
+Ce que ça fait :
+ - Chaque appareil Yo Beidy (PC, en ligne, APK) envoie ses sauvegardes dans
+   votre Google Drive, dossier « Yo Beidy Sauvegardes » : UN fichier par
+   appareil et par jour (jour_<appareil>_<date>.json), mis à jour après
+   chaque opération, toutes les 2 heures et avec « Sauvegarder ».
+   Le lendemain, un nouveau fichier est créé.
+ - Chaque jour vers 10 h (heure du Mali), un e-mail arrive sur
+   yamadoubass@gmail.com avec les clients qui doivent encore de l'argent
+   (et un SMS sur le votre numéro (TELEPHONE_PATRON dans Code.gs) une fois Orange configuré).
+ - C'est gratuit (sauf les SMS Orange). Le script tourne dans VOTRE compte.
+
+À faire UNE SEULE FOIS, sur un PC avec internet (environ 10 minutes).
+
+
+1) CRÉER LE SCRIPT
+------------------
+ a. Ouvrir  https://script.google.com  connecté avec yamadoubass@gmail.com.
+ b. « Nouveau projet ». En haut à gauche, renommer : Pont Yo Beidy
+ c. Effacer tout le texte de l'éditeur, puis coller TOUT le contenu du
+    fichier  Code.gs . Cliquer sur l'icône « Enregistrer » (disquette).
+
+
+2) INSTALLER (autoriser Drive et Gmail)
+---------------------------------------
+ a. En haut, dans la liste des fonctions, choisir  installer , puis
+    cliquer sur « Exécuter ».
+ b. « Autorisation requise » > Examiner les autorisations > choisir votre
+    compte.
+ c. Si Google affiche « Google n'a pas validé cette application » :
+    cliquer « Paramètres avancés » > « Accéder à Pont Yo Beidy ».
+    (C'est normal : c'est VOTRE script, dans VOTRE compte.)
+ d. Cliquer « Autoriser ».
+ e. Vous recevez un e-mail « Yo Beidy : pont Google installé » avec la CLÉ
+    (16 caractères). Le dossier « Yo Beidy Sauvegardes » est créé dans Drive.
+
+
+3) PUBLIER LE SCRIPT (pour que l'application puisse lui envoyer les données)
+---------------------------------------------------------------------------
+ a. En haut à droite : « Déployer » > « Nouveau déploiement ».
+ b. Roue dentée « Sélectionner le type » > « Application Web ».
+ c. Exécuter en tant que :  Moi
+    Qui a accès :           Tout le monde
+    (Personne ne peut rien faire sans la CLÉ.)
+ d. « Déployer », puis COPIER l'URL de l'application Web
+    (elle se termine par  /exec ).
+
+
+4) RELIER CHAQUE APPAREIL YO BEIDY
+----------------------------------
+Sur le PC, sur le téléphone (APK ou en ligne)... sur CHAQUE appareil :
+ a. Se connecter en ADMINISTRATEUR > Paramètres > « Google Drive et rappels ».
+ b. Coller l'adresse du script (URL /exec) et la CLÉ.
+ c. Nom de cet appareil : par ex. « PC du dépôt » ou « Téléphone patron ».
+ d. « Tester la connexion » : doit afficher « Connexion réussie ».
+ e. « Enregistrer ». Une première sauvegarde part tout de suite.
+ f. (Téléphone) « Activer les notifications de cet appareil ».
+
+
+5) TESTER L'E-MAIL DES CRÉDITS
+------------------------------
+ a. Dans Yo Beidy, faire une vente avec « Paiement partiel » (même un test).
+ b. Attendre 1 minute (l'appareil envoie les crédits à Google).
+ c. Dans script.google.com, choisir la fonction  testerRappel  > Exécuter.
+ d. L'e-mail « … crédit(s) à encaisser » arrive sur yamadoubass@gmail.com.
+ Ensuite, il arrive tout seul chaque jour vers 10 h, tant qu'un client doit
+ de l'argent. (S'il n'y a aucun crédit, pas d'e-mail.)
+
+
+6) AJOUTER LES SMS (Orange Mali, payant)
+---------------------------------------
+ a. Créer un compte sur  https://developer.orange.com
+ b. « My Apps » > créer une application > ajouter l'API « SMS Mali ».
+ c. Acheter un forfait SMS (payé avec le crédit de votre puce Orange).
+ d. Dans votre application Orange, copier l'« Authorization header »
+    (texte qui commence par  Basic ) et noter le numéro d'envoi indiqué
+    pour le Mali.
+ e. Dans script.google.com, en haut du code :
+       var ORANGE_AUTHORIZATION = 'Basic ……';   <- coller ici
+       var ORANGE_NUMERO_ENVOI = '2230000';     <- corriger si différent
+    Enregistrer.
+ f. Choisir la fonction  testerSMS  > Exécuter > autoriser (Google demande
+    une nouvelle autorisation pour se connecter à Orange).
+    Un SMS de test arrive sur le votre numéro (TELEPHONE_PATRON dans Code.gs).
+ Ensuite, le SMS de rappel part avec l'e-mail, chaque jour vers 10 h.
+ Un rappel = 1 ou 2 SMS par jour (le texte est sans accents pour coûter moins).
+
+
+BON À SAVOIR
+------------
+ - Les rappels utilisent la DERNIÈRE sauvegarde reçue de chaque appareil :
+   l'appareil doit avoir internet de temps en temps. Après chaque vente à
+   crédit ou paiement, l'appareil envoie les crédits 30 secondes plus tard.
+ - « jour_<appareil>_<date>.json » : la sauvegarde complète de la journée,
+   remplacée à chaque envoi. Fichiers du jour de plus de 90 jours : corbeille
+   (réglable : JOURS_GARDER_JOUR en haut du code, 0 = tout garder).
+ - Sécurité : si un appareil envoie MOINS d'opérations que le fichier du jour
+   (données effacées ?), le fichier n'est pas écrasé : la nouvelle copie est
+   enregistrée à côté, avec l'heure dans le nom.
+ - Les anciens fichiers manuel_… et derniere_… restent ; vous pouvez les
+   supprimer vous-même quand vous voulez. Les auto_… partent après 30 jours.
+ - Récupérer une sauvegarde : la télécharger depuis Google Drive, puis
+   Yo Beidy > Paramètres > Restaurer.
+ - Si vous modifiez plus tard le code du script (autre que la partie SMS) :
+   Déployer > Gérer les déploiements > crayon > Version : Nouvelle version.
+
+
+METTRE À JOUR LE SCRIPT (nouvelle version de Code.gs)
+-----------------------------------------------------
+ 1. script.google.com > Pont Yo Beidy : tout sélectionner, coller le nouveau
+    Code.gs, Enregistrer. Remettre vos lignes ORANGE_… si vous les aviez remplies.
+ 2. Déployer > Gérer les déploiements > crayon (Modifier) > Version :
+    « Nouvelle version » > Déployer. L'adresse /exec et la clé NE changent PAS.
+    (Ne pas faire « Nouveau déploiement » : cela donnerait une autre adresse.)
+ 3. Dans Yo Beidy > Paramètres > Google Drive : « Tester la connexion ».
