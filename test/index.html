@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1410">
+<title>Yo Beidy</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: outil de caisse, net et rapide, lisible en plein soleil comme le soir
+   IDEA: l'enseigne graffiti de Yo Beidy et ses murs de bambou tressé
+   PICTURE: la photo de l'enseigne à l'accueil ; ensuite l'outil lui-même (vente + total en grand)
+   COLOUR: nuit brun-noir (contours du graffiti), orange-jaune-rouge de la bombe, crème bambou
+   TYPE: police système (hors ligne), chiffres tabulaires
+   LAYOUT: barre du haut, une colonne sur téléphone, deux sur PC, onglets en bas sur téléphone */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6efe3,#15100c);--card:light-dark(#fffdf8,#1f1813);--ink:light-dark(#1d1410,#f3e9dc);
+ --mut:light-dark(#7a6656,#b9a691);--line:light-dark(#eadcc7,#3a2d23);--vert:#1d1410;--vert2:light-dark(#c2410c,#ffa35c);
+ --ambre:#f5a90c;--rouge:light-dark(#b3261e,#ff8a80);--jaune:light-dark(#fff1c7,#3a2e12);--rose:light-dark(#fde2dc,#3d1b17);--vertc:light-dark(#fff1df,#2a1d12);
+ --bombe:linear-gradient(90deg,#f5b700,#e8541e 55%,#c62828)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);
+ background-image:repeating-linear-gradient(90deg,transparent 0 22px,light-dark(rgba(150,110,50,.07),rgba(255,220,170,.03)) 22px 24px),repeating-linear-gradient(0deg,transparent 0 38px,light-dark(rgba(150,110,50,.05),rgba(255,220,170,.02)) 38px 40px);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;
+ padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--bombe)}
+header h1{letter-spacing:.3px}
+header{position:sticky;top:0;z-index:5;background:var(--vert);color:#fff;display:flex;align-items:center;gap:8px;
+ padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+header h1{font-size:18px;margin:0;flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:10px;padding:8px 12px;font-size:15px;min-height:40px}
+.qui{font-size:13px;background:#ffffff22;border-radius:20px;padding:4px 10px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;overflow-x:auto;background:var(--card);
+ border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);scrollbar-width:none}
+nav button{flex:1 0 74px;border:0;background:none;color:var(--mut);padding:10px 4px;font-size:12.5px;font-weight:600;min-height:56px;white-space:nowrap}
+nav button.on{color:var(--vert2);box-shadow:inset 0 3px 0 var(--ambre)}
+nav button .pt{display:inline-block;background:var(--rouge);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;margin-left:3px}
+@media(min-width:900px){body{padding-bottom:20px}nav{position:sticky;top:60px;bottom:auto;max-width:1100px;margin:0 auto;border:0;background:var(--bg)}
+ nav button{font-size:15px;border-radius:10px;flex:1 0 auto;padding:10px 14px}nav button.on{background:var(--card);box-shadow:inset 0 -3px 0 var(--ambre)}}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.grille{display:grid;gap:12px}
+@media(min-width:900px){.grille{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card+.card{margin-top:12px}.grille .card+.card{margin-top:0}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 0}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:4px;min-height:46px}
+input[readonly]{background:var(--vertc);color:var(--mut)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ambre);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:12px}
+.seg button{border:0;background:none;padding:10px;border-radius:9px;font:inherit;font-weight:600;color:var(--mut);min-height:44px}
+.seg button.on{background:light-dark(#1d1410,#f5a90c);color:light-dark(#fff,#1d1410)}
+.qty{display:flex;gap:6px;margin-top:4px}.qty input{margin:0;text-align:center}
+.qty button{flex:none;width:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--vertc)}
+.total b{font-size:clamp(26px,8vw,34px);color:var(--vert2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.info{font-size:14px;color:var(--vert2);margin-top:6px;min-height:20px;font-weight:600}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+button.p{width:100%;margin-top:14px;background:var(--ambre);color:#1d1600;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:17px;min-height:52px}
+button.s{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;min-height:42px}
+button.x{background:none;border:0;color:var(--rouge);font-size:14px;padding:8px 0 8px 8px;min-height:40px}
+details{margin-top:10px}summary{color:var(--mut);font-size:14px;cursor:pointer;padding:6px 0}
+.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ligne:last-child{border-bottom:0}.ligne .n{font-weight:650}.d{font-size:13px;color:var(--mut)}
+.ligne .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ligne.alerte{background:var(--jaune);margin:0 -14px;padding:10px 14px}.ligne.rupture,.ligne.annule{background:var(--rose);margin:0 -14px;padding:10px 14px}
+.ligne.annule .n,.ligne.annule .r b{text-decoration:line-through}
+.anl{grid-column:1/-1;font-size:13px;color:var(--rouge);font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.chip.r{background:var(--rouge);color:#fff}.chip.j{background:var(--ambre);color:#1d1600}.chip.v{background:var(--vert2);color:#fff}
+.outils{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.outils input,.outils select{width:auto;flex:1 1 140px;margin:0}
+.pied{font-weight:700;color:var(--vert2);margin:6px 0}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.cartes div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cartes span{display:block;font-size:13px;color:var(--mut)}.cartes b{font-size:clamp(18px,5vw,24px);font-variant-numeric:tabular-nums}
+.cartes .rouge b{color:var(--rouge)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vide{color:var(--mut);text-align:center;padding:20px 0;font-size:14px}
+.bandeau{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-weight:600;font-size:14px}
+.bandeau.r{background:var(--rose);color:var(--rouge)}.bandeau.v{background:var(--vertc);color:var(--vert2)}
+.alerteMsg{background:var(--rose);color:var(--rouge);padding:10px 14px;font-size:14px;display:none}
+.ecran{max-width:480px;margin:4vh auto 0;overflow:hidden}
+.ecran h2{text-align:center;font-size:22px}
+.hero{position:relative;margin:-14px -14px 16px;overflow:hidden;aspect-ratio:1200/744;background:#1d1410}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,8,0) 40%,rgba(20,12,8,.88))}
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--bombe);z-index:2}
+.hero-t{position:absolute;left:16px;right:16px;bottom:16px;z-index:1;color:#fff}
+.hero-t b{display:block;font-size:clamp(24px,7vw,30px);line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.hero-t span{font-size:14px;opacity:.92}
+.lien{background:none;border:0;color:var(--vert2);text-decoration:underline;font:inherit;font-size:14px;margin-top:14px;padding:8px;width:100%}
+.code{font:700 28px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px;text-align:center;background:var(--jaune);border-radius:12px;padding:16px;margin:10px 0}
+#modal{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#modal .boite{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:600px){#modal{align-items:center}#modal .boite{border-radius:18px}}
+.boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.btns button{flex:1 1 110px;margin-top:0}
+.ferr{color:var(--rouge);font-size:14px;font-weight:600;margin-top:10px;white-space:pre-line}
+[hidden]{display:none!important}
+.scan{display:flex;gap:8px;padding:10px;border:2px dashed var(--vert2);border-radius:12px;background:var(--vertc)}
+.scan input{margin:0;background:var(--card);font-size:17px}
+.fiche{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.fiche.rupture{border-color:var(--rouge);background:var(--rose)}.fiche.alerte{background:var(--jaune)}
+.fn{font-size:19px;font-weight:800;line-height:1.2}.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.fg span{display:block;font-size:12px;color:var(--mut)}.fg b{font-size:16px;font-variant-numeric:tabular-nums}
+.fe{margin-top:8px;font-weight:700;color:var(--rouge)}.fe.j{color:var(--ink)}
+.danger{border-color:var(--rouge)}.danger h2{color:var(--rouge)}.danger button{width:100%;margin-bottom:8px;text-align:left}
+.aj3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 10px}
+.aj3 button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;min-height:60px}
+.aj3 b{display:block;font-size:15px}.aj3 span{font-size:12px;color:var(--mut)}
+.aj3 button:nth-child(2) b{color:var(--rouge)}
+#ticket{display:none}
+@media print{body{padding:0!important;background:#fff!important}body>*:not(#ticket){display:none!important}
+ #ticket{display:block!important;color:#000;font:12px/1.35 ui-monospace,Consolas,"Courier New",monospace;padding:2mm 1mm}
+ .tk-c{text-align:center}.tk-g{font-weight:700;font-size:14px}.tk-l{border-top:1px dashed #000;margin:5px 0}
+ .tk-r{display:flex;justify-content:space-between;gap:6px}.tk-t{font-weight:700;font-size:15px}}
+.radio{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin-top:8px}.radio input{width:22px;min-height:22px;margin:0;flex:none}
+@media(prefers-reduced-motion:no-preference){#modal .boite{animation:monte .18s ease-out}@keyframes monte{from{transform:translateY(30px);opacity:0}}}
+</style>
+</head>
+<body>
+<header><h1 id="titre">Yo Beidy</h1><span class="qui" id="qui" hidden></span><button id="btnLock" type="button" hidden>Verrouiller</button></header>
+<div class="alerteMsg" id="msgStockage">Attention : ce navigateur n'enregistre pas les données. Elles seront perdues à la fermeture.</div>
+<nav id="nav" hidden></nav>
+<main id="vue"><p class="vide">Chargement…</p></main>
+<script>/* secours : si l'application ne démarre pas (moteur d'affichage trop ancien), on l'explique */
+setTimeout(function(){var v=document.getElementById("vue");if(v&&v.innerHTML.indexOf("Chargement")>-1){v.innerHTML='<div style="max-width:480px;margin:40px auto;padding:20px;background:#fff;border-radius:14px;color:#14201b;font:16px/1.5 sans-serif"><b>Yo Beidy ne peut pas démarrer sur cet appareil.</b><br><br>Sur PC : installez « WebView2 Runtime » de Microsoft (gratuit), puis relancez.<br>Sur téléphone : ouvrez l\'application avec Chrome (Android) ou Safari (iPhone), à jour.</div>'}},45000);</script>
+<div id="modal"><div class="boite" id="boite"></div></div>
+<div id="ticket"></div><style id="pagestyle"></style>
+<input type="file" id="fichier" accept=".json,.txt,application/json,text/plain" hidden>
+<script>
+{
+// ===================================================== constantes et état
+const TYPES={E:"Entrée",G:"Vente en gros",D:"Vente au détail","A+":"Ajustement +","A-":"Ajustement − (casse/perte)"};
+const ROLES={admin:"Administrateur",gerant:"Gérant"};
+const ACTIONS={INIT:"Création de l'application",CONNEXION:"Connexion",ECHEC_CONNEXION:"Mot de passe faux",DECONNEXION:"Déconnexion",
+ VERROUILLAGE:"Verrouillage automatique",VENTE:"Vente",ENTREE:"Entrée de stock",ANNULATION:"Annulation",AJUSTEMENT:"Ajustement de stock",
+ PRODUIT:"Produit créé",PRODUIT_MODIF:"Produit modifié",PRODUIT_SUPPR:"Produit supprimé",CLOTURE:"Clôture de caisse",
+ TICKET:"Ticket imprimé",CREDIT:"Vente à crédit",CREDIT_PAIEMENT:"Paiement de crédit",CREDIT_ANNUL:"Paiement annulé",DRIVE:"Google Drive",RESET:"Données effacées",MDP:"Mot de passe changé",SECOURS:"Code de secours",PARAM:"Paramètres",SAUVEGARDE:"Sauvegarde",RESTAURATION:"Restauration",MIGRATION:"Mise à jour"};
+let S=null,U=null,stockage="idb",dernierAct=Date.now(),echecs=0,bloqueJusqua=0;
+
+// ===================================================== utilitaires
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fF=x=>(x<0?"−":"")+Math.round(Math.abs(x||0)).toLocaleString("fr-FR").replace(/ | /g," ")+" F";
+function fQ(u,upc){u=Math.round(u||0);upc=upc||1;if(upc<=1)return u+" u";const s=u<0?"-":"";u=Math.abs(u);
+ const c=Math.floor(u/upc),r=u%upc;return s+(c&&r?`${c} colis + ${r} u`:c?`${c} colis`:`${r} u`)}
+const p2=n=>String(n).padStart(2,"0");
+const jour=(d=new Date())=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const maintenant=()=>{const d=new Date();return `${jour(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const horo=j=>(!j||j===jour())?maintenant():j+" 12:00:00";
+const minutesDepuis=d=>(Date.now()-new Date(d.replace(" ","T")).getTime())/60000;
+function num(v,entier){const t=String(v??"").replace(/\s/g,"").replace(",",".");if(t==="")return 0;const n=Number(t);
+ if(!isFinite(n)||n<0||(entier&&!Number.isInteger(n)))throw new Error("Nombre invalide : "+v);return n}
+const prod=id=>S.P.find(p=>p.id===id)||{nom:"(produit supprimé)",upc:1,prix:0};
+const actifs=()=>S.P.filter(p=>p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+const estVente=m=>m.t==="G"||m.t==="D";
+const admin=()=>U==="admin";
+function stocks(){const r=new Map();for(const x of S.M){if(x.an)continue;const s=(x.t==="E"||x.t==="A+")?x.u:-x.u;r.set(x.p,(r.get(x.p)||0)+s)}return r}
+const stock=id=>stocks().get(id)||0;
+function opts(sel,vide="Choisir un produit…"){return `<option value="">${vide}</option>`+actifs().map(p=>`<option value="${p.id}"${p.id===sel?" selected":""}>${esc(p.nom)}</option>`).join("")}
+const qteVente=m=>m.t==="D"?m.u+" u":fQ(m.u,prod(m.p).upc);
+
+// ===================================================== stockage
+// Copie de test (dossier « test » sur GitHub) : base séparée, les vraies données ne sont jamais touchées
+const NOMDB=/\/test\//.test(location.pathname)?"gestion-depot-test":"gestion-depot";
+const DB={db:null,
+ ouvrir(){return new Promise((ok,ko)=>{const r=indexedDB.open(NOMDB,1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+  r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>ko(r.error)})},
+ lire(){return new Promise((ok,ko)=>{const q=this.db.transaction("kv").objectStore("kv").get("etat");q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
+ ecrire(v){return new Promise((ok,ko)=>{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").put(v,"etat");t.oncomplete=ok;t.onerror=()=>ko(t.error)})}};
+const JETON=new URLSearchParams(location.search).get("pc");const MODE_PC=!!JETON;let INFO_PC=null;
+// Version PC : le programme YoBeidy.exe fait tourner un petit serveur local qui lit et écrit le fichier de données
+async function pc(nom,donnees){const r=await fetch("/api/"+nom,{method:donnees?"POST":"GET",cache:"no-store",
+ headers:{"X-Jeton":JETON,"Content-Type":"application/json"},body:donnees?JSON.stringify(donnees):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erreur||("Erreur "+r.status));return j}
+async function charger(){let d=null;
+ if(MODE_PC){let t;try{t=(await pc("lire")).donnees}catch(e){throw new Error("Yo Beidy n'a pas pu lire le fichier de données ("+e.message+").\n\nFermez et relancez YoBeidy.exe.")}
+  stockage="pc";
+  if(t){try{d=JSON.parse(t)}catch(e){throw new Error("Le fichier de données est abîmé.\nNe faites rien d'autre : copiez la dernière copie du dossier « sauvegardes » à la place de depot_donnees.json.")}}
+  try{INFO_PC=await pc("infos")}catch(e){}
+  setInterval(()=>{pc("ping").catch(()=>{})},20000);
+  S=migrer(d);return}
+ try{await DB.ouvrir();d=await DB.lire()}
+ catch(e){try{stockage="ls";d=JSON.parse(localStorage.getItem(NOMDB)||"null")}catch(e2){stockage="aucun";$("msgStockage").style.display="block"}}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ S=migrer(d)}
+function migrer(d){d=d||{};const ancien=d.v&&d.v<2;
+ d.seq=d.seq||1;d.P=d.P||[];d.M=d.M||[];d.J=d.J||[];d.C=d.C||[];d.U=d.U||null;
+ d.cfg=Object.assign({nom:"Yo Beidy",sousTitre:"Bar-buvette · sur place et à emporter",delai:10,inactif:15,papier:"80",ticketAuto:false,merci:"Merci de votre visite !",tel:"",autoDrive:true,derniereDrive:"",derniereDriveNom:"",dernierRappel:""},d.cfg||{});
+ d.cfg.drive=Object.assign({url:"",cle:"",appareil:""},d.cfg.drive||{});
+ // identifiant de cet appareil : le script Google refuse qu'un AUTRE appareil utilise le même nom (sinon ils s'écrasent)
+ if(!d.cfg.drive.id)d.cfg.drive.id=hex(crypto.getRandomValues(new Uint8Array(8)));d.K=d.K||[];
+ if(d.cfg.nom==="Gestion Dépôt de Boissons")d.cfg.nom="Yo Beidy";
+ for(const p of d.P)p.code=p.code||"";
+ for(const m of d.M)m.par=m.par||"admin";
+ d.v=2;d._ancien=ancien;return d}
+async function sauver(){
+ try{if(stockage==="pc"){const r=await pc("ecrire",{texte:JSON.stringify(S)});if(!r.ok)throw new Error(String(r.erreur))}
+  else if(stockage==="idb")await DB.ecrire(S);else if(stockage==="ls")localStorage.setItem(NOMDB,JSON.stringify(S));}
+ catch(e){info("Erreur d'enregistrement : "+e.message+"\nFaites une sauvegarde tout de suite.");return}
+ if(!DRV_GARDE)planifierDerniere()}
+
+// ===================================================== mots de passe et journal
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async t=>hex(await crypto.subtle.digest("SHA-256",enc.encode(t)));
+async function deriver(mdp,sel){const k=await crypto.subtle.importKey("raw",enc.encode(mdp),"PBKDF2",false,["deriveBits"]);
+ return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(sel),iterations:100000,hash:"SHA-256"},k,256))}
+async function secret(mdp){const sel=hex(crypto.getRandomValues(new Uint8Array(16)));return{sel,h:await deriver(mdp,sel)}}
+const verifier=async(s,mdp)=>!!s&&await deriver(mdp,s.sel)===s.h;
+function codeSecours(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(8));let c="";r.forEach((x,i)=>{c+=a[x%a.length];if(i===3)c+="-"});return c}
+const ligneJ=(p,e)=>[p,e.i,e.d,e.par,e.a,e.x,e.r??""].join("|");
+async function journal(a,x,r){const prev=S.J.length?S.J[S.J.length-1].h:"";const e={i:S.J.length+1,d:maintenant(),par:U||"?",a,x:String(x||"")};
+ if(r!=null)e.r=r;e.h=await sha(ligneJ(prev,e));S.J.push(e)}
+async function controleJournal(){let prev="";
+ for(let k=0;k<S.J.length;k++){const e=S.J[k];if(e.i!==k+1||await sha(ligneJ(prev,e))!==e.h)return `Le journal a été modifié ou des lignes ont été supprimées (à partir de la ligne n°${k+1}).`;prev=e.h}
+ const ids=new Set(S.M.map(m=>m.id));const manq=S.J.filter(e=>e.r!=null&&["VENTE","ENTREE","AJUSTEMENT"].includes(e.a)&&!ids.has(e.r));
+ if(manq.length)return `${manq.length} opération(s) notée(s) au journal ont disparu des données (ex. : ${manq[0].x}).`;
+ return ""}
+
+// ===================================================== boîtes de dialogue
+function valeursBoite(){const v={};for(const el of $("boite").querySelectorAll("input,select,textarea")){if(el.type==="radio"){if(el.checked)v[el.name]=el.value}else v[el.id]=el.type==="checkbox"?el.checked:el.value}return v}
+function formulaire(html,boutons,verif){return new Promise(ok=>{
+ $("boite").innerHTML=html+`<div class="ferr" id="ferr"></div><div class="btns">${boutons.map((t,i)=>`<button type="button" class="${i===boutons.length-1?"p":"s"}" data-f="${i}">${esc(t)}</button>`).join("")}</div>`;
+ $("modal").classList.add("on");const prem=$("boite").querySelector("input:not([type=radio]):not([type=checkbox]),select");if(prem)setTimeout(()=>prem.focus(),50);
+ const fin=(i,v)=>{$("boite").onclick=null;$("boite").onkeydown=null;$("modal").classList.remove("on");ok({i,v})};
+ $("boite").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=Number(b.dataset.f),v=valeursBoite();
+  if(i>0&&verif){let er;try{er=verif(i,v)}catch(x){er=x.message}if(er){$("ferr").textContent=er;return}}fin(i,v)};
+ $("boite").onkeydown=e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();$("boite").querySelector(`[data-f="${boutons.length-1}"]`).click()}}})}
+const info=m=>formulaire(`<p>${esc(m)}</p>`,["OK"]);
+const demander=async(m,oui="Confirmer")=>(await formulaire(`<p>${esc(m)}</p>`,["Annuler",oui])).i===1;
+
+// ===================================================== export
+function telechargerFichier(blob,nom){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function telecharger(nom,contenu,type){
+ if(stockage==="pc"){pc("enregistrer_sous",{nom,contenu}).then(r=>{if(r.chemin)info("Fichier enregistré :\n"+r.chemin)}).catch(e=>info(e.message));return}
+ const blob=new Blob([contenu],{type});let f=null;
+ // Chrome (Android) refuse de partager les .json : on partage la sauvegarde en .txt (même contenu)
+ const nomP=/\.json$/i.test(nom)?nom.replace(/\.json$/i,".txt"):nom,typeP=/\.json$/i.test(nom)?"text/plain":type;
+ try{f=new File([contenu],nomP,{type:typeP});if(!(navigator.canShare&&navigator.canShare({files:[f]})))f=null}catch(e){f=null}
+ const r=await formulaire(`<h2>Où enregistrer ?</h2><p class="d">${esc(nom)}</p>
+ <p class="note">${f?"« Partager » : vous choisissez Google Drive, e-mail, WhatsApp…<br>":""}« Téléchargements » : le fichier reste dans cet appareil (application Fichiers).<br>« Copier » : le contenu est copié ; collez-le dans un e-mail ou une note pour vous-même.</p>`,
+  f?["Annuler","Copier","Téléchargements","Partager…"]:["Annuler","Copier","Téléchargements"]);
+ if(r.i===3&&f){try{await navigator.share({files:[f],title:nom})}catch(e){if(e&&e.name!=="AbortError")info("Le partage n'a pas marché sur cet appareil ("+(e.message||e.name)+").\nEssayez « Téléchargements » ou « Copier ».")}}
+ else if(r.i===2){telechargerFichier(blob,nom);info(`Téléchargement lancé :\n${nom}\n\nVérifiez dans l'application Fichiers > Téléchargements.\nSi le fichier n'y est pas (cela arrive dans l'APK), utilisez « Partager » ou « Copier », ou mieux : Google Drive (Paramètres).`)}
+ else if(r.i===1){try{await navigator.clipboard.writeText(contenu);info("Contenu copié.\nCollez-le dans un e-mail ou une note pour vous-même et envoyez-le.\n\nPour le restaurer plus tard, il faudra l'enregistrer dans un fichier .json.")}catch(e){info("La copie n'est pas possible sur cet appareil.")}}}
+function csv(nom,ent,lignes){const c=v=>typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):`"${String(v??"").replace(/^([=+\-@\t\r])/,"'$1").replace(/"/g,'""')}"`;
+ telecharger(nom,"﻿"+[ent,...lignes].map(l=>l.map(c).join(";")).join("\r\n"),"text/csv;charset=utf-8")}
+
+// ===================================================== période
+const PER={};
+function bornes(k){const d=new Date();if(k==="jour")return[jour(),jour()];if(k==="sem"){const a=new Date(d);a.setDate(d.getDate()-6);return[jour(a),jour()]}
+ if(k==="mois")return[jour(new Date(d.getFullYear(),d.getMonth(),1)),jour()];return["",""]}
+function periodeHTML(c,def){if(!PER[c])PER[c]=bornes(def);const v=PER[c];
+ return `<div class="outils"><input type="date" id="${c}du" value="${v[0]}" aria-label="Du"><input type="date" id="${c}au" value="${v[1]}" aria-label="Au"></div>
+ <div class="outils">${[["jour","Aujourd'hui"],["sem","7 jours"],["mois","Ce mois"],["tout","Tout"]].map(([k,t])=>`<button class="s" type="button" data-a="per" data-k="${c}" data-v="${k}">${t}</button>`).join("")}</div>`}
+const lirePer=c=>(PER[c]=[$(c+"du").value,$(c+"au").value]);
+const dans=(d,[du,au])=>{const j=d.slice(0,10);return(!du||j>=du)&&(!au||j<=au)};
+
+// ===================================================== opérations communes
+function ajouterMvt(o){const m={id:S.seq++,d:horo(o.j),ts:maintenant(),p:o.p,t:o.t,u:o.u,m:o.m||0,c:(o.c||"").trim(),n:(o.n||"").trim(),par:U};S.M.push(m);return m}
+function peutAnnuler(m){if(m.an)return false;if(admin())return true;
+ return estVente(m)&&m.par==="gerant"&&minutesDepuis(m.d)<=S.cfg.delai}
+async function annuler(id){const m=S.M.find(x=>x.id===id);if(!m||!peutAnnuler(m))return info("Vous ne pouvez plus annuler cette opération.");
+ const p=prod(m.p);
+ const r=await formulaire(`<h2>Annuler une opération</h2><p>${esc(TYPES[m.t])} : ${esc(p.nom)}, ${esc(estVente(m)?qteVente(m):fQ(m.u,p.upc))}${m.m?", "+fF(m.m):""}\nEnregistrée le ${m.d.slice(0,16)} par ${ROLES[m.par]||m.par}</p>
+ <label>Motif de l'annulation (obligatoire)<input id="mo" maxlength="120"></label>
+ <p class="note">L'annulation reste visible par l'administrateur, avec votre nom, l'heure et le motif.</p>`,["Retour","Annuler l'opération"],
+  (i,v)=>{if(v.mo.trim().length<3)return "Écrivez le motif de l'annulation.";
+   if((m.t==="E"||m.t==="A+")&&stock(m.p)-m.u<0)return `Impossible : une partie a déjà été vendue (stock actuel : ${fQ(stock(m.p),p.upc)}).`;return null});
+ if(r.i!==1)return;
+ m.an={d:maintenant(),par:U,motif:r.v.mo.trim()};
+ if(m.k){const k=S.K.find(x=>x.id===m.k);if(k){k.an=m.an;driveBientot()}}
+ await journal("ANNULATION",`${TYPES[m.t]} n°${m.id} : ${p.nom}, ${estVente(m)?qteVente(m):fQ(m.u,p.upc)}${m.m?", "+fF(m.m):""} (enregistrée le ${m.d.slice(0,16)} par ${ROLES[m.par]||m.par}). Motif : ${m.an.motif}`,m.id);
+ await sauver();afficher()}
+function ligneMvt(m,opt={}){const p=prod(m.p);const q=estVente(m)?qteVente(m):fQ(m.u,p.upc);
+ return `<div class="ligne${m.an?" annule":""}"><div><div class="n">${esc(p.nom)}</div><div class="d">${opt.date?m.d.slice(0,16):m.d.slice(11,16)} · ${opt.type?esc(TYPES[m.t]):(m.t==="G"?"Gros":m.t==="D"?"Détail":esc(TYPES[m.t]))} · ${esc(q)}${m.c?" · "+esc(m.c):""}${m.pa?` · achat ${fF(m.pa)}${m.t==="E"?(m.cs?" (caisse)":" (hors caisse)"):""}`:""}${m.n?" · "+esc(m.n):""}${admin()?` · <span class="chip">${ROLES[m.par]||esc(m.par)}</span>`:""}</div></div>
+ <div class="r">${m.m?`<b>${fF(m.m)}</b>`:`<b>${esc(q)}</b>`}<br>${estVente(m)&&!m.an?`<button class="x" type="button" data-a="ticket" data-id="${m.id}" style="color:var(--vert2)">Ticket</button>`:""}${peutAnnuler(m)?`<button class="x" type="button" data-a="annuler" data-id="${m.id}">Annuler</button>`:""}</div>
+ ${m.an?`<div class="anl">Annulée le ${m.an.d.slice(0,16)} par ${ROLES[m.an.par]||esc(m.an.par)} : ${esc(m.an.motif)}</div>`:""}</div>`}
+
+// ===================================================== CRÉDITS (outils)
+const fDate=j=>j?`${j.slice(8,10)}/${j.slice(5,7)}/${j.slice(0,4)}`:"?";
+const payeK=k=>k.pay.filter(x=>!x.an).reduce((s,x)=>s+x.m,0);
+const resteK=k=>Math.max(0,k.total-payeK(k));
+const ouvert=k=>!k.an&&resteK(k)>0.5;
+const creditsOuverts=()=>S.K.filter(ouvert);
+const joursAvant=ech=>Math.round((new Date(ech+"T00:00:00")-new Date(jour()+"T00:00:00"))/864e5);
+const echeanceChip=k=>{const j=joursAvant(k.ech);return j<0?`<span class="chip r">En retard de ${-j} j</span>`:j===0?`<span class="chip j">Aujourd'hui</span>`:`<span class="chip">Dans ${j} j</span>`};
+const creditsUrgents=()=>creditsOuverts().filter(k=>joursAvant(k.ech)<=0);
+const demain=()=>{const d=new Date();d.setDate(d.getDate()+1);return jour(d)};
+
+// ===================================================== GOOGLE DRIVE
+let DRIVE_ERR="",driveEnCours=false,driveMinuteur=null;
+const driveOk=()=>!!(S.cfg.drive.url&&S.cfg.drive.cle);
+const nomAppareil=()=>S.cfg.drive.appareil||(MODE_PC?"PC du dépôt":"Téléphone");
+async function appelGoogle(corps,url,cle){
+ const r=await fetch(url||S.cfg.drive.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({cle:cle||S.cfg.drive.cle},corps))});
+ let j;try{j=await r.json()}catch(e){throw new Error("réponse inattendue de Google (vérifiez l'adresse du script et l'accès « Tout le monde »)")}
+ if(!j.ok)throw new Error(j.erreur||"refusé");return j}
+// Google Drive : UN fichier par appareil et par jour, « jour_<appareil>_<date>.json ».
+// Toutes les sauvegardes de la journée (après chaque opération, toutes les 2 h, bouton Sauvegarder,
+// arrière-plan Android) REMPLACENT ce fichier. Le lendemain, un nouveau fichier est créé.
+// Sans internet, la sauvegarde attend (driveAttente) et part dès que le réseau revient.
+let DRV_GARDE=false,derMinuteur=null;
+const nomFichierAppareil=()=>nomAppareil().replace(/[^A-Za-z0-9À-ÿ-]+/g,"_");
+const nomJour=()=>`jour_${nomFichierAppareil()}_${jour()}.json`;
+async function sauverSansDrive(){DRV_GARDE=true;try{await sauver()}finally{DRV_GARDE=false}}
+// Compression (gzip) : 5 à 10 fois moins de données mobiles. Seulement si le script Google la connaît (version 3+).
+async function corpsDrive(){const txt=JSON.stringify(S);
+ if((S.cfg.pontV||0)>=3&&typeof CompressionStream==="function"){try{
+  const buf=await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  const o=new Uint8Array(buf);let bin="";for(let i=0;i<o.length;i+=32768)bin+=String.fromCharCode.apply(null,o.subarray(i,i+32768));
+  return {gz:btoa(bin)}}catch(e){}}
+ return {contenu:txt}}
+async function envoyerDrive(type){const nom=nomJour(),seq=S.seq,nbM=S.M.length,nbJ=S.J.length;
+ const j=await appelGoogle(Object.assign({action:"sauvegarde",remplacer:true,nom,appareil:nomAppareil(),appareilId:S.cfg.drive.id,type},await corpsDrive()));
+ if(j.version)S.cfg.pontV=j.version;
+ S.cfg.derniereDrive=maintenant();S.cfg.derniereDriveNom=j.fichier||nom;DRIVE_ERR="";
+ if(S.seq===seq&&S.M.length===nbM&&S.J.length===nbJ)S.cfg.driveAttente=false;
+ await sauverSansDrive();if(S.cfg.driveAttente){clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000)}
+ return S.cfg.derniereDriveNom}
+async function autoDrive(force){if(!S||!S.U||!driveOk()||!S.cfg.autoDrive||driveEnCours||navigator.onLine===false)return;
+ const der=S.cfg.derniereDrive?new Date(S.cfg.derniereDrive.replace(" ","T")).getTime():0;
+ if(!force&&Date.now()-der<2*3600e3&&S.cfg.derniereDrive.slice(0,10)===jour())return;
+ driveEnCours=true;try{await envoyerDrive("auto")}catch(e){DRIVE_ERR=e.message}finally{driveEnCours=false;const g=$("gstat");if(g)g.textContent=statutDrive()}}
+// Après chaque opération (vente, entrée, crédit…) : envoi 20 s après la dernière opération
+// (plusieurs ventes rapprochées = un seul envoi).
+function planifierDerniere(){if(!S||!S.U||!driveOk()||!S.cfg.autoDrive)return;
+ if(!S.cfg.driveAttente){S.cfg.driveAttente=true;sauverSansDrive()}
+ clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000)}
+async function envoyerDerniere(){if(!S||!S.cfg.driveAttente||!driveOk()||!S.cfg.autoDrive)return;
+ if(driveEnCours){clearTimeout(derMinuteur);derMinuteur=setTimeout(envoyerDerniere,20000);return}
+ if(navigator.onLine===false){syncFond();return}
+ driveEnCours=true;
+ try{await envoyerDrive("operation")}
+ catch(e){DRIVE_ERR=e.message;syncFond()}
+ finally{driveEnCours=false;const g=$("gstat");if(g)g.textContent=statutDrive()}}
+// Option Android : synchronisation en arrière-plan (Chrome décide du moment, même application fermée)
+async function syncFond(){try{if(MODE_PC||!("serviceWorker" in navigator))return;const r=await navigator.serviceWorker.ready;
+ if(r.sync&&S.cfg.driveAttente)await r.sync.register("yb-derniere")}catch(e){}}
+async function syncPeriodique(){try{if(MODE_PC||!("serviceWorker" in navigator)||!S||!driveOk()||!S.cfg.autoDrive)return;const r=await navigator.serviceWorker.ready;
+ if(!r.periodicSync)return;const st=await navigator.permissions.query({name:"periodic-background-sync"}).catch(()=>null);
+ if(st&&st.state==="denied")return;await r.periodicSync.register("yb-periodique",{minInterval:6*3600e3})}catch(e){}}
+function driveBientot(){clearTimeout(driveMinuteur);driveMinuteur=setTimeout(()=>autoDrive(true),30000)}
+function statutDrive(){if(!driveOk())return "Google Drive n'est pas encore configuré.";
+ return (S.cfg.derniereDrive?`Dernière sauvegarde Google Drive : ${fDate(S.cfg.derniereDrive.slice(0,10))} à ${S.cfg.derniereDrive.slice(11,16)} (${S.cfg.derniereDriveNom}).`:"Aucune sauvegarde Google Drive pour l'instant.")+(S.cfg.driveAttente?" Des opérations attendent d'être envoyées (dès qu'il y aura internet).":"")+(DRIVE_ERR?` Dernière erreur : ${DRIVE_ERR}`:"")}
+function attente(m){$("boite").onclick=null;$("boite").onkeydown=null;$("boite").innerHTML=`<p>${esc(m)}</p>`;$("modal").classList.add("on")}
+const finAttente=()=>$("modal").classList.remove("on");
+async function copieLocale(){await journal("SAUVEGARDE",`Copie de sauvegarde demandée (appareil) : ${S.P.length} produits, ${S.M.length} opérations`);await sauver();telecharger(`sauvegarde_depot_${jour()}.json`,JSON.stringify(S),"application/json")}
+async function sauvegardeManuelle(){
+ if((await formulaire(`<h2>Sauvegarde</h2><p>Voulez-vous faire une sauvegarde maintenant ?</p><p class="note">${driveOk()?"Elle mettra à jour le fichier du jour sur votre Google Drive (dossier « Yo Beidy Sauvegardes »).":"Google Drive n'est pas configuré : la copie sera faite sur cet appareil."}</p>`,["Non","Oui"])).i!==1)return;
+ if(!driveOk())return copieLocale();
+ attente("Envoi de la sauvegarde vers Google Drive…");
+ try{const nom=await envoyerDrive("manuel");await journal("SAUVEGARDE",`Google Drive : ${nom}`);await sauver();finAttente();afficher();
+  info(`Sauvegarde envoyée sur Google Drive.\n\nFichier du jour : ${nom}\nDossier : « Yo Beidy Sauvegardes »\n\nUn seul fichier par jour : il est mis à jour à chaque sauvegarde de la journée.`)}
+ catch(e){finAttente();DRIVE_ERR=e.message;
+  if(await demander(`Envoi vers Google Drive impossible :\n${e.message}\n\nVérifiez la connexion internet.\nFaire plutôt une copie sur cet appareil ?`,"Copie sur l'appareil"))copieLocale()}}
+function notifSysteme(titre,corps){if(MODE_PC){pc("notifier",{titre,texte:corps}).catch(()=>{});return}try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+ if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(titre,{body:corps,icon:"icon-192.png"}));
+ else new Notification(titre,{body:corps,icon:"icon-192.png"})}catch(e){}}
+const RAPPEL_H=6; // rappel des crédits dans l'application : à la connexion, puis toutes les 6 heures
+async function rappel10h(force){if(!U||!S.K)return;const o=creditsOuverts();if(!o.length)return;
+ const cR="rappel_"+U,dr=S.cfg[cR]||"",t0=dr?new Date(dr.length===10?dr+"T00:00":dr).getTime():0;
+ if(!force&&Date.now()-t0<RAPPEL_H*3600000)return;
+ S.cfg[cR]=new Date().toISOString();await sauver();const tot=o.reduce((s,k)=>s+resteK(k),0);
+ notifSysteme(`${S.cfg.nom} : ${o.length} crédit(s) à encaisser`,`Reste total : ${fF(tot)}`);
+ const l=o.slice().sort((a,b)=>a.ech.localeCompare(b.ech));
+ const r=await formulaire(`<h2>Rappel des crédits</h2><p>${o.length} client(s) doivent encore <b>${fF(tot)}</b>.</p>${l.slice(0,8).map(k=>`<div class="ligne"><div><div class="n">${esc(k.client)}</div><div class="d">échéance ${fDate(k.ech)} ${echeanceChip(k)}</div></div><div class="r"><b>${fF(resteK(k))}</b></div></div>`).join("")}${l.length>8?`<p class="note">… et ${l.length-8} autre(s).</p>`:""}`,["Fermer","Voir les crédits"]);
+ if(r.i===1){onglet="credits";KR.f="ouv";afficher()}}
+
+// ===================================================== TICKET
+function ticketHTML(m,essai){const p=prod(m.p),c=S.cfg,nb=m.t==="G"?m.u/p.upc:m.u,pu=nb?m.m/nb:0,d=m.d;
+ return `<div class="tk-c tk-g">${esc(c.nom)}</div>${c.tel?`<div class="tk-c">Tél : ${esc(c.tel)}</div>`:""}<div class="tk-l"></div>
+ <div>${essai?"TICKET D'ESSAI":"Ticket n° "+m.id}</div><div>${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)} à ${d.slice(11,16)}</div><div>Vendeur : ${esc(ROLES[m.par]||m.par)}</div>
+ <div class="tk-l"></div><div class="tk-g">${esc(p.nom)}</div>
+ <div class="tk-r"><span>${nb} ${m.t==="G"?"colis":"u"} x ${fF(pu)}</span><span>${fF(m.m)}</span></div>${m.t==="G"?`<div>(colis de ${p.upc})</div>`:""}${m.c?`<div>Client : ${esc(m.c)}</div>`:""}
+ <div class="tk-l"></div><div class="tk-r tk-t"><span>TOTAL</span><span>${fF(m.m)}</span></div>
+ ${(()=>{const k=m.k&&S.K.find(x=>x.id===m.k);if(!k)return "";const p0=k.pay.length&&k.pay[0].d===m.d?k.pay[0].m:0;
+  return `<div class="tk-r"><span>Payé</span><span>${fF(p0)}</span></div><div class="tk-r tk-g"><span>RESTE À PAYER</span><span>${fF(k.total-p0)}</span></div><div>À payer avant le ${fDate(k.ech)}</div>`})()}
+ ${m.an?`<div class="tk-c tk-g">*** VENTE ANNULÉE ***</div>`:""}${(m.tk||0)>1?`<div class="tk-c">DUPLICATA</div>`:""}
+ <div class="tk-l"></div><div class="tk-c">${esc(c.merci||"")}</div><div style="height:6mm"></div>`}
+function imprimer(html){const t=$("ticket"),l=S.cfg.papier==="58"?58:80;t.style.width=(l-6)+"mm";t.innerHTML=html;
+ $("pagestyle").textContent=`@media print{@page{size:${l}mm auto;margin:0}}`;
+ setTimeout(()=>{try{window.print()}catch(e){info("Impression impossible sur cet appareil.")}},80)}
+async function imprimerTicket(id){const m=S.M.find(x=>x.id===id);if(!m||!estVente(m))return;m.tk=(m.tk||0)+1;
+ await journal("TICKET",`Ticket n°${m.id}${m.tk>1?" (DUPLICATA n°"+(m.tk-1)+")":""} : ${prod(m.p).nom}, ${fF(m.m)}`,m.id);await sauver();imprimer(ticketHTML(m))}
+
+function recuHTML(k,x){const c=S.cfg,d=x.d,r=resteK(k);
+ return `<div class="tk-c tk-g">${esc(c.nom)}</div>${c.tel?`<div class="tk-c">Tél : ${esc(c.tel)}</div>`:""}<div class="tk-l"></div>
+ <div class="tk-c tk-g">REÇU DE PAIEMENT</div><div>${fDate(d.slice(0,10))} à ${d.slice(11,16)}</div><div>Client : ${esc(k.client)}</div><div>${esc(k.produit||"")}</div>
+ <div class="tk-l"></div><div class="tk-r"><span>Total dû</span><span>${fF(k.total)}</span></div><div class="tk-r tk-t"><span>PAYÉ</span><span>${fF(x.m)}</span></div>
+ <div class="tk-r"><span>Reste</span><span>${fF(r)}</span></div>${r>0.5?`<div>À payer avant le ${fDate(k.ech)}</div>`:`<div class="tk-c tk-g">CRÉDIT SOLDÉ</div>`}
+ <div class="tk-l"></div><div class="tk-c">${esc(c.merci||"")}</div><div style="height:6mm"></div>`}
+
+// ===================================================== CODES-BARRES
+const CAMERA=("BarcodeDetector" in window)&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+async function scanCamera(){let flux;
+ try{flux=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){info("Caméra refusée ou indisponible.");return null}
+ let det;try{det=new BarcodeDetector()}catch(e){flux.getTracks().forEach(t=>t.stop());info("Le scan par caméra n'est pas disponible ici.");return null}
+ return new Promise(ok=>{let fini=false;const stop=v=>{if(fini)return;fini=true;flux.getTracks().forEach(t=>t.stop());$("modal").classList.remove("on");ok(v)};
+  $("boite").onclick=null;$("boite").onkeydown=null;
+  $("boite").innerHTML=`<h2>Scanner un code-barres</h2><video id="scv" playsinline muted style="width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover"></video><p class="note">Placez le code-barres devant la caméra.</p><div class="btns"><button class="s" type="button" id="scx">Annuler</button></div>`;
+  $("modal").classList.add("on");const vid=$("scv");vid.srcObject=flux;vid.play().catch(()=>{});$("scx").onclick=()=>stop(null);
+  const boucle=async()=>{if(fini)return;try{const r=await det.detect(vid);if(r.length)return stop(r[0].rawValue)}catch(e){}setTimeout(boucle,250)};boucle()})}
+const parCode=code=>S.P.find(x=>x.code&&x.code===String(code).trim());
+let audio=null;
+function bip(ok){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();
+ o.frequency.value=ok?1400:300;g.gain.value=.08;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+(ok?.08:.3))}catch(e){}}
+const pcClavier=()=>matchMedia("(pointer:fine)").matches;
+function focusScan(){if(pcClavier()){const sc=$("vscan");if(sc)sc.focus()}}
+function choisirParCode(code){code=String(code||"").trim();const sc=$("vscan");if(sc)sc.value="";if(!code)return;const p=parCode(code);
+ if(!p||!p.actif){bip(false);return info(`Aucun produit avec le code-barres ${code}.`+(admin()?"\nAjoutez ce code dans la fiche du produit (onglet Produits).":"\nDemandez à l'administrateur de l'enregistrer."))}
+ if(onglet==="vente"&&V.pid===p.id&&$("vq")){$("vq").value=(parseInt($("vq").value)||0)+1;majVente()}
+ else{onglet="vente";V.pid=p.id;afficher()}
+ bip(true);focusScan()}
+// Lecteur de codes-barres (douchette) : il tape très vite puis « Entrée ». On le reconnaît même sans cliquer dans le champ.
+let tampon="",tDer=0,cibleScan=null,valAvant=null;
+document.addEventListener("keydown",e=>{if(!U||onglet!=="vente"||$("modal").classList.contains("on"))return;const t=e.target;
+ if(t&&t.id==="vscan")return;
+ const n=Date.now();if(n-tDer>80){tampon="";cibleScan=t;valAvant=t&&t.tagName==="INPUT"?t.value:null}tDer=n;
+ if(e.key==="Enter"){if(tampon.length>=4){e.preventDefault();if(cibleScan&&valAvant!==null)cibleScan.value=valAvant;choisirParCode(tampon)}tampon="";return}
+ if(e.key.length===1)tampon+=e.key},true);
+
+// ===================================================== VENTE
+const V={pid:null,mode:"detail"};
+const prixDefaut=p=>V.mode==="gros"?p.prix*p.upc:p.prix;
+function vVente(){const p=V.pid?prod(V.pid):null,ro=admin()?"":" readonly";
+ return `<div class="grille"><section class="card"><h2>Nouvelle vente</h2>
+ <div class="scan"><input id="vscan" placeholder="Scannez l'article (ou tapez son code)" autocomplete="off" aria-label="Code-barres">${CAMERA?`<button class="s" type="button" data-a="cam">Caméra</button>`:""}</div>
+ <label>Produit<select id="vp">${opts(V.pid)}</select></label><div id="vfiche"></div>
+ <div class="seg"><button type="button" data-a="mode" data-v="detail" class="${V.mode==="detail"?"on":""}">Au détail</button><button type="button" data-a="mode" data-v="gros" class="${V.mode==="gros"?"on":""}">En gros (colis)</button></div>
+ <div class="row2"><label><span id="vlq">${V.mode==="gros"?"Nombre de colis":"Nombre d'unités"}</span><div class="qty"><button type="button" data-a="qte" data-v="-1" aria-label="Moins">−</button><input id="vq" inputmode="numeric" value="1"><button type="button" data-a="qte" data-v="1" aria-label="Plus">+</button></div></label>
+ <label><span id="vlp">${V.mode==="gros"?"Prix d'un colis":"Prix d'une unité"}</span><input id="vx" inputmode="numeric" value="${p?prixDefaut(p):""}"${ro}></label></div>
+ ${admin()?"":`<p class="note">Prix fixé par l'administrateur.</p>`}
+ <div class="total"><span>Total</span><b id="vt">0 F</b></div>
+ <details><summary>Client, note${admin()?", date":""} (facultatif)</summary><label>Client<input id="vc" maxlength="60"></label><label>Note<input id="vn" maxlength="120"></label>${admin()?`<label>Date<input type="date" id="vj" value="${jour()}"></label>`:""}</details>
+ <div class="seg"><button type="button" data-a="pay" data-v="cash" class="${V.pay!=="credit"?"on":""}">Payé comptant</button><button type="button" data-a="pay" data-v="credit" class="${V.pay==="credit"?"on":""}">Paiement partiel</button></div>
+ <div id="vcred"${V.pay==="credit"?"":" hidden"}>
+ <label>Nom du client *<input id="kc" maxlength="60" autocomplete="off"></label>
+ <div class="row2"><label>Téléphone du client<input id="kt" inputmode="tel" maxlength="20"></label><label>À payer avant le *<input type="date" id="ke" value="${demain()}"></label></div>
+ <label>Montant payé maintenant (F)<input id="kp" inputmode="numeric" value="0"></label>
+ <div class="total" style="background:var(--rose)"><span>Reste à payer</span><b id="kr" style="color:var(--rouge)">0 F</b></div></div>
+ <label class="radio"><input type="checkbox" id="vtk"${V.tk??S.cfg.ticketAuto?" checked":""}> Imprimer le ticket</label>
+ <button class="p" type="button" data-a="vendre">Enregistrer la vente</button></section>
+ <section class="card"><h3>${admin()?"Ventes du jour":"Mes ventes du jour"} <span id="vjt"></span></h3><div id="vl"></div>
+ ${admin()?"":`<p class="note">Vous pouvez annuler une vente pendant ${S.cfg.delai} minutes, avec un motif. L'administrateur voit toutes les annulations.</p>`}</section></div>`}
+function ficheArticle(p){const s=stock(p.id),e=s<=0?"rupture":(p.seuil&&s<=p.seuil*p.upc)?"alerte":"ok";
+ return `<div class="fiche ${e==="ok"?"":e}"><div class="fn">${esc(p.nom)}</div><div class="d">${[p.cat,p.code?"Code "+p.code:""].filter(Boolean).map(esc).join(" · ")||"&nbsp;"}</div>
+ <div class="fg"><div><span>Prix unité</span><b>${fF(p.prix)}</b></div><div><span>Colis de ${p.upc}</span><b>${fF(p.prix*p.upc)}</b></div><div><span>En stock</span><b>${esc(fQ(s,p.upc))}</b></div></div>
+ ${e==="rupture"?`<div class="fe">Rupture de stock : vente impossible</div>`:e==="alerte"?`<div class="fe j">Stock bas : pensez à recommander</div>`:""}</div>`}
+function majVente(){const p=V.pid?prod(V.pid):null;$("vfiche").innerHTML=p&&p.id?ficheArticle(p):"";
+ if(V.pay==="credit")try{$("kr").textContent=fF(Math.max(0,num($("vq").value)*num($("vx").value)-num($("kp").value)))}catch(e){$("kr").textContent="—"}
+ try{$("vt").textContent=fF(num($("vq").value)*num($("vx").value))}catch(e){$("vt").textContent="—"}
+ const l=S.M.filter(m=>estVente(m)&&m.d.startsWith(jour())&&(admin()||m.par===U)).reverse();
+ $("vjt").textContent=fF(l.filter(m=>!m.an).reduce((a,m)=>a+m.m,0));
+ $("vl").innerHTML=l.length?l.map(m=>ligneMvt(m)).join(""):`<p class="vide">Aucune vente aujourd'hui.</p>`}
+async function vendre(){const p=V.pid?prod(V.pid):null;if(!p||!p.id)return info("Choisissez un produit.");
+ let q,x;try{q=num($("vq").value,true);x=admin()?num($("vx").value):prixDefaut(p)}catch(e){return info(e.message)}
+ if(q<=0)return info("La quantité doit être supérieure à 0.");
+ const u=V.mode==="gros"?q*p.upc:q,d=stock(p.id);
+ if(u>d)return info(`Stock insuffisant pour « ${p.nom} ».\nDisponible : ${fQ(d,p.upc)}\nDemandé : ${fQ(u,p.upc)}`);
+ let cr=null;
+ if(V.pay==="credit"){const tot=q*x,client=$("kc").value.trim();if(!client)return info("Vente à crédit : indiquez le nom du client.");
+  let paye;try{paye=num($("kp").value)}catch(e){return info(e.message)}
+  if(paye>=tot)return info("Le client paie tout : choisissez « Payé comptant ».");
+  const ech=$("ke").value;if(!ech||ech<jour())return info("Choisissez la date à laquelle le client doit payer le reste (aujourd'hui ou plus tard).");
+  if(!await demander(`Vente à crédit à ${client}\n\nTotal : ${fF(tot)}\nPayé maintenant : ${fF(paye)}\nReste à payer : ${fF(tot-paye)}\nAvant le : ${fDate(ech)}`))return;
+  cr={client,tel:$("kt").value.trim(),paye,ech}}
+ else{const cl=$("vc")?$("vc").value.trim():"";
+  if(!await demander(`Enregistrer cette vente ?\n\n${p.nom}\nQuantité : ${V.mode==="gros"?q+" colis ("+u+" unités)":q+" unité"+(q>1?"s":"")}\nPrix : ${fF(x)} ${V.mode==="gros"?"le colis":"l'unité"}\nTotal à encaisser : ${fF(q*x)}\nPayé comptant${cl?"\nClient : "+cl:""}`,"Enregistrer"))return}
+ const m=ajouterMvt({p:p.id,t:V.mode==="gros"?"G":"D",u,m:q*x,c:cr?cr.client:$("vc").value,n:$("vn").value,j:admin()&&$("vj")?$("vj").value:null});
+ const prixNormal=prixDefaut(p);
+ await journal("VENTE",`${p.nom} : ${qteVente(m)} = ${fF(m.m)}${x!==prixNormal?` (prix modifié : ${fF(x)} au lieu de ${fF(prixNormal)})`:""}${m.c?", client "+m.c:""}`,m.id);
+ if(cr){const k={id:S.seq++,v:m.id,d:m.d,client:cr.client,tel:cr.tel,produit:`${p.nom} (${qteVente(m)})`,total:m.m,pay:cr.paye>0?[{d:m.d,m:cr.paye,par:U}]:[],ech:cr.ech,par:U};
+  S.K.push(k);m.k=k.id;V.pay="cash";
+  await journal("CREDIT",`${cr.client}${cr.tel?" ("+cr.tel+")":""} : ${p.nom} ${qteVente(m)} = ${fF(m.m)}, payé ${fF(cr.paye)}, reste ${fF(resteK(k))}, à payer avant le ${fDate(cr.ech)}`,k.id);driveBientot()}
+ V.tk=$("vtk").checked;await sauver();afficher();if(V.tk)imprimerTicket(m.id)}
+
+// ===================================================== ENTRÉE
+const EN={pid:null};
+// Lieux d'achat déjà utilisés (dépôts, fournisseurs) : proposés pendant la saisie
+const lieux=()=>[...new Set([...S.M.filter(m=>(m.t==="E"||m.t==="A+")&&m.pa&&m.c).map(m=>m.c),...S.P.map(p=>p.lieu).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"fr"));
+const listeLieux=id=>`<datalist id="${id}">${lieux().map(l=>`<option value="${esc(l)}">`).join("")}</datalist>`;
+function vEntree(){const p=EN.pid?prod(EN.pid):null;return `<div class="grille"><section class="card"><h2>Réception de marchandise</h2>
+ <label>Produit<select id="ep">${opts(EN.pid)}</select></label><div class="info" id="einfo"></div>
+ <div class="row2"><label>Nombre de colis reçus<input id="ec" inputmode="numeric" value="0"></label><label>Unités en plus<input id="eu" inputmode="numeric" value="0"></label></div>
+ <div class="row2"><label>Prix d'achat d'un colis (F) *<input id="epa" inputmode="numeric" value="${p&&p.pa?p.pa:""}"></label>
+ <label>Lieu d'achat (dépôt, fournisseur) *<input id="elieu" list="ell" maxlength="60" autocomplete="off" value="${esc(p&&p.lieu||"")}">${listeLieux("ell")}</label></div>
+ <label class="radio"><input type="checkbox" id="ecs" checked> Payé avec l'argent de la caisse</label>
+ <div class="total"><span>Total reçu</span><b id="et">0 u</b></div>
+ <div class="total" style="margin-top:0"><span>Total payé</span><b id="etp">0 F</b></div>
+ ${admin()?`<details><summary>Date (si l'entrée date d'un autre jour)</summary><label>Date<input type="date" id="ej" value="${jour()}"></label></details>`:""}
+ <button class="p" type="button" data-a="entree">Enregistrer l'entrée</button>
+ ${admin()?"":`<p class="note">Une entrée enregistrée ne peut être annulée que par l'administrateur.</p>`}</section>
+ <section class="card"><h3>Entrées des 30 derniers jours</h3><div id="el"></div></section></div>`}
+function majEntree(){const p=EN.pid?prod(EN.pid):null;$("einfo").textContent=p?`En stock : ${fQ(stock(p.id),p.upc)} (${p.upc} u/colis)${p.pa?` · dernier achat : ${fF(p.pa)} le colis${p.lieu?" à "+p.lieu:""}`:""}`:"";
+ try{const u=num($("ec").value)*(p?p.upc:1)+num($("eu").value);$("et").textContent=p?fQ(u,p.upc):u+" u"}catch(e){$("et").textContent="—"}
+ try{$("etp").textContent=p?fF(coutAchat(num($("epa").value),num($("ec").value),num($("eu").value),p.upc)):"0 F"}catch(e){$("etp").textContent="—"}
+ const lim=new Date();lim.setDate(lim.getDate()-30);const l=S.M.filter(m=>m.t==="E"&&m.d.slice(0,10)>=jour(lim)).reverse();
+ $("el").innerHTML=l.length?l.map(m=>ligneMvt(m,{date:1})).join(""):`<p class="vide">Aucune entrée récente.</p>`}
+// prix payé : prix du colis × colis + la part des unités en plus
+const coutAchat=(pc,c,u,upc)=>Math.round(pc*c+pc/(upc||1)*u);
+async function entree(){const p=EN.pid?prod(EN.pid):null;if(!p||!p.id)return info("Choisissez un produit."+(admin()?"\n(Un nouveau produit se crée dans l'onglet Produits.)":""));
+ let c,u,pc;try{c=num($("ec").value,true);u=num($("eu").value,true);pc=num($("epa").value)}catch(e){return info(e.message)}
+ const t=c*p.upc+u;if(t<=0)return info("Indiquez la quantité reçue.");
+ if(pc<=0)return info("Indiquez le prix d'achat d'un colis.");
+ const lieu=$("elieu").value.trim();if(!lieu)return info("Indiquez le lieu d'achat (dépôt ou fournisseur).");
+ const cs=$("ecs").checked,pa=coutAchat(pc,c,u,p.upc);
+ if(!await demander(`Confirmer l'entrée de stock ?\n\n${p.nom}\n${c} colis de ${p.upc} + ${u} unités\n= ${t} unités au total\n\nAcheté à : ${lieu}\nPrix d'un colis : ${fF(pc)}\nTotal payé : ${fF(pa)}\n${cs?"Payé avec l'argent de la caisse":"Payé avec un autre argent (pas la caisse)"}`))return;
+ const m=ajouterMvt({p:p.id,t:"E",u:t,c:lieu,j:admin()&&$("ej")?$("ej").value:null});m.pa=pa;m.pc=pc;m.cs=cs;
+ const ancien=p.pa;p.pa=pc;p.lieu=lieu;
+ await journal("ENTREE",`${p.nom} : ${fQ(t,p.upc)} (${t} u), acheté à ${lieu} : ${fF(pc)} le colis, total ${fF(pa)}${cs?", payé avec la caisse":", payé hors caisse"}${ancien&&ancien!==pc?` (prix du colis avant : ${fF(ancien)})`:""}`,m.id);await sauver();afficher()}
+
+// ===================================================== STOCK
+const ST={q:"",al:false};
+function etatStock(){const r=stocks();return actifs().map(p=>{const s=r.get(p.id)||0;const e=s<=0?"rupture":(p.seuil&&s<=p.seuil*p.upc)?"alerte":"ok";return{p,s,e,val:s*p.prix}})}
+function vStock(){return `<section class="card"><div class="outils"><input id="sq" placeholder="Rechercher…" value="${esc(ST.q)}">
+ ${admin()?`<button class="s" type="button" data-a="xstock">Exporter</button>`:""}</div>
+ ${admin()?`<div class="aj3"><button type="button" data-a="ajust" data-v="="><b>Corriger</b><span>après comptage</span></button><button type="button" data-a="ajust" data-v="-"><b>Retirer</b><span>casse, perte</span></button></div>`:""}
+ <label class="radio"><input type="checkbox" id="sal"${ST.al?" checked":""}> Seulement stock bas / rupture</label>
+ <div id="sl" style="margin-top:8px"></div><div class="pied" id="spied"></div></section>`}
+function majStock(){const all=etatStock(),q=ST.q.toLowerCase();
+ const l=all.filter(x=>(!q||x.p.nom.toLowerCase().includes(q)||(x.p.cat||"").toLowerCase().includes(q)||(x.p.code||"")===ST.q.trim())&&(!ST.al||x.e!=="ok"));
+ $("sl").innerHTML=l.length?l.map(x=>`<div class="ligne ${x.e==="ok"?"":x.e}"><div><div class="n">${esc(x.p.nom)}</div><div class="d">${x.p.cat?esc(x.p.cat)+" · ":""}${x.s} unités · ${fF(x.p.prix)}/u</div></div><div class="r"><b>${esc(fQ(x.s,x.p.upc))}</b><br>${x.e==="rupture"?'<span class="chip r">Rupture</span>':x.e==="alerte"?'<span class="chip j">Stock bas</span>':`<span class="d">${fF(x.val)}</span>`}</div></div>`).join(""):`<p class="vide">${S.P.length?"Aucun produit ne correspond.":"Aucun produit pour l'instant."}</p>`;
+ $("spied").textContent=`Valeur du stock (prix de vente) : ${fF(all.reduce((a,x)=>a+x.val,0))} · Stock bas : ${all.filter(x=>x.e==="alerte").length} · Ruptures : ${all.filter(x=>x.e==="rupture").length}`}
+const AJ={"=":["Corriger le stock","Ce que vous avez compté dans le dépôt","Correction après comptage"],
+ "-":["Retirer du stock","Quantité à retirer (casse, perte…)","Casse / perte"],"+":["Ajouter au stock","Quantité à ajouter","Ajout"]};
+async function ajustement(sens){const [titre,lq,mdef]=AJ[sens];
+ const r=await formulaire(`<h2>${titre}</h2><label>Produit<select id="ap">${opts(null)}</select></label><div class="info" id="ainfo"></div>
+ <p class="d" style="margin:10px 0 0">${lq}</p>
+ <div class="row2"><label>Colis<input id="ac" inputmode="numeric" value="0"></label><label>Unités<input id="au" inputmode="numeric" value="0"></label></div>
+ <label>Motif${sens==="="?" (facultatif)":""}<input id="am" maxlength="120" placeholder="${mdef}"></label>`,["Annuler","Valider"],(i,v)=>{const p=prod(Number(v.ap));if(!p.id)return "Choisissez un produit.";
+  const u=num(v.ac,true)*p.upc+num(v.au,true);if(sens!=="="&&u<=0)return "Indiquez une quantité.";
+  if(sens==="-"&&u>stock(p.id))return `Impossible : le stock n'est que de ${fQ(stock(p.id),p.upc)}.`;return null});
+ if(r.i!==1)return;const v=r.v,p=prod(Number(v.ap)),act=stock(p.id);let u=num(v.ac,true)*p.upc+num(v.au,true),s2=sens,motif=v.am.trim()||mdef;
+ if(sens==="="){const ec=u-act;if(ec===0)return info("Le stock est déjà correct.");
+  if(!await demander(`${p.nom}\n\nStock dans l'application : ${fQ(act,p.upc)}\nStock compté : ${fQ(u,p.upc)}\n\nCorriger de ${ec>0?"+":"−"}${Math.abs(ec)} unités ?`))return;
+  s2=ec>0?"+":"-";u=Math.abs(ec)}
+ const m=ajouterMvt({p:p.id,t:"A"+s2,u,n:motif});
+ await journal("AJUSTEMENT",`${p.nom} : ${s2==="+"?"+":"−"}${u} u (${motif}). Stock : ${fQ(act,p.upc)} → ${fQ(stock(p.id),p.upc)}`,m.id);await sauver();afficher()}
+// mise à jour de l'info stock dans la boîte d'ajustement
+document.addEventListener("change",e=>{if(e.target.id==="ap"){const p=prod(Number(e.target.value));$("ainfo").textContent=p.id?`Stock actuel : ${fQ(stock(p.id),p.upc)}`:""}});
+
+// ===================================================== COÛT D'ACHAT ET BÉNÉFICE
+// Coût moyen pondéré : chaque achat modifie le coût moyen d'une unité du produit ;
+// chaque vente « coûte » ce coût moyen × nombre d'unités vendues.
+// Une vente d'un produit sans aucun prix d'achat enregistré a un coût inconnu (null).
+function coutsVentes(){const st=new Map(),res=new Map();
+ const l=S.M.filter(m=>!m.an).sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
+ for(const m of l){let s=st.get(m.p);if(!s){s={q:0,cu:null};st.set(m.p,s)}
+  if(m.t==="E"||m.t==="A+"){if(m.pa>0){const base=Math.max(s.q,0);s.cu=s.cu==null?m.pa/m.u:(s.cu*base+m.pa)/(base+m.u)}s.q+=m.u}
+  else{if(estVente(m))res.set(m.id,s.cu==null?null:s.cu*m.u);s.q-=m.u}}
+ return res}
+// bénéfice par article pour une liste de ventes
+function benefices(ventes){const cv=coutsVentes(),pp=new Map();let ca=0,cout=0,inconnu=0;
+ for(const m of ventes){const a=pp.get(m.p)||{ca:0,cout:0,inc:0,u:0},c=cv.get(m.id);a.ca+=m.m;a.u+=m.u;ca+=m.m;
+  if(c==null){a.inc+=m.m;inconnu+=m.m}else{a.cout+=c;cout+=c}pp.set(m.p,a)}
+ const lignes=[...pp].map(([id,a])=>({p:prod(id),...a,ben:a.ca-a.inc-a.cout})).sort((x,y)=>y.ben-x.ben);
+ return{lignes,ca,cout,inconnu,ben:ca-inconnu-cout}}
+function tableBenefices(B){if(!B.lignes.length)return `<p class="vide">Aucune vente.</p>`;
+ return `<table><thead><tr><th>Article</th><th class="n">Vendu</th><th class="n">Coût d'achat</th><th class="n">Bénéfice</th></tr></thead><tbody>${B.lignes.map(x=>`<tr><td>${esc(x.p.nom)}<br><span class="d">${esc(fQ(x.u,x.p.upc))}</span></td><td class="n">${fF(x.ca)}</td><td class="n">${x.inc===x.ca?"?":fF(x.cout)+(x.inc?" *":"")}</td><td class="n"><b style="color:${x.ben<0?"var(--rouge)":"var(--vert2)"}">${x.inc===x.ca?"?":fF(x.ben)}</b></td></tr>`).join("")}
+ <tr><td><b>Total</b></td><td class="n"><b>${fF(B.ca)}</b></td><td class="n"><b>${fF(B.cout)}</b></td><td class="n"><b style="color:${B.ben<0?"var(--rouge)":"var(--vert2)"}">${fF(B.ben)}</b></td></tr></tbody></table>
+ ${B.inconnu?`<p class="note">* ou ? : ${fF(B.inconnu)} de ventes sans prix d'achat connu (stock enregistré avant cette mise à jour). Leur bénéfice n'est pas compté. Il le sera dès que des entrées avec prix d'achat auront été faites.</p>`:""}`}
+
+// ===================================================== CAISSE
+const derniereCloture=()=>S.C.length?S.C[S.C.length-1]:null;
+function caisseEnCours(){const der=derniereCloture(),depuis=der?der.d:"";
+ const v=S.M.filter(m=>estVente(m)&&!m.an&&(m.ts||m.d)>depuis),a=S.M.filter(m=>estVente(m)&&m.an&&m.an.d>depuis);
+ const comptant=v.filter(m=>!m.k).reduce((s,m)=>s+m.m,0);let credits=0;
+ for(const k of S.K){if(k.an)continue;for(const x of k.pay)if(!x.an&&x.d>depuis)credits+=x.m}
+ // achats de marchandise payés avec l'argent de la caisse : cet argent est sorti de la caisse
+ const ach=S.M.filter(m=>m.t==="E"&&!m.an&&m.cs&&m.pa>0&&(m.ts||m.d)>depuis),achats=ach.reduce((s,m)=>s+m.pa,0);
+ return{depuis,v,a,comptant,credits,ach,achats,nk:v.filter(m=>m.k).length,attendu:comptant+credits-achats}}
+function vCaisse(){const c=caisseEnCours(),l=S.C.slice().reverse().slice(0,admin()?50:5);
+ return `<div class="grille"><section class="card"><h2>Caisse en cours</h2><p class="d">Depuis ${c.depuis?"la clôture du "+c.depuis.slice(0,16):"le début"}</p>
+ <div class="fiche"><div class="ligne"><div>Ventes payées comptant<div class="d">${c.v.length} vente(s)${c.nk?` dont ${c.nk} à crédit`:""}${c.a.length?` · <b style="color:var(--rouge)">${c.a.length} annulée(s)</b>`:""}</div></div><div class="r"><b>${fF(c.comptant)}</b></div></div>
+ <div class="ligne"><div>Argent reçu sur les crédits</div><div class="r"><b>+ ${fF(c.credits)}</b></div></div>
+ <div class="ligne"><div>Achats payés avec la caisse<div class="d">${c.ach.length?c.ach.map(m=>`${esc(prod(m.p).nom)} ${esc(fQ(m.u,prod(m.p).upc))} à ${esc(m.c||"?")} : ${fF(m.pa)}`).join("<br>"):"aucun"}</div></div><div class="r"><b style="color:var(--rouge)">− ${fF(c.achats)}</b></div></div></div>
+ <div class="total"><span>Argent attendu</span><b>${fF(c.attendu)}</b></div>
+ <label>Argent compté dans la caisse (F)<input id="cc" inputmode="numeric"></label><label>Note<input id="cn" maxlength="120"></label>
+ <button class="p" type="button" data-a="cloturer">Clôturer la caisse</button>
+ <p class="note">À faire à la fin de la journée ou quand le gérant remet l'argent. Tout écart est signalé à l'administrateur.</p></section>
+ ${admin()?(()=>{const B=benefices(c.v);return `<section class="card"><h3>Bénéfice depuis ${c.depuis?"la clôture":"le début"} <span style="color:${B.ben<0?"var(--rouge)":"var(--vert2)"}">${fF(B.ben)}</span></h3>${tableBenefices(B)}<p class="note">Bénéfice = prix de vente − prix d'achat (coût moyen des achats). Les ventes à crédit sont comptées en entier.</p></section>`})():""}
+ <section class="card"><h3>${admin()?"Clôtures":"Mes dernières clôtures"}</h3>${l.length?l.map(k=>`<div class="ligne${k.ecart<0?" annule":""}" style="${k.ecart<0?"":""}"><div><div class="n">${k.d.slice(0,16)}</div><div class="d">${ROLES[k.par]||esc(k.par)} · ${k.nv} vente(s)${k.achats?` · achats ${fF(k.achats)}`:""} · attendu ${fF(k.attendu)} · compté ${fF(k.compte)}${admin()&&k.ben!=null?` · bénéfice ${fF(k.ben)}`:""}${k.note?" · "+esc(k.note):""}</div></div><div class="r"><b style="text-decoration:none;color:${k.ecart<0?"var(--rouge)":k.ecart>0?"var(--vert2)":"inherit"}">${k.ecart===0?"OK":(k.ecart>0?"+":"")+fF(k.ecart)}</b><br><span class="d">${k.ecart<0?"manque":k.ecart>0?"en trop":"juste"}</span></div></div>`).join(""):`<p class="vide">Aucune clôture.</p>`}</section></div>`}
+async function cloturer(){const c=caisseEnCours();let compte;try{if($("cc").value.trim()==="")throw new Error("Indiquez l'argent compté dans la caisse.");compte=num($("cc").value)}catch(e){return info(e.message)}
+ const ec=compte-c.attendu;
+ if(!await demander(`Clôturer la caisse ?\n\n${c.achats?`Ventes et crédits : ${fF(c.comptant+c.credits)}\nAchats payés avec la caisse : − ${fF(c.achats)}\n`:""}Attendu : ${fF(c.attendu)}\nCompté : ${fF(compte)}\nÉcart : ${ec===0?"aucun":(ec>0?"+":"")+fF(ec)+(ec<0?" (manque)":" (en trop)")}`))return;
+ const k={id:S.seq++,d:maintenant(),par:U,depuis:c.depuis,attendu:c.attendu,compte,ecart:ec,nv:c.v.length,na:c.a.length,achats:c.achats,ben:benefices(c.v).ben,note:$("cn").value.trim()};S.C.push(k);
+ await journal("CLOTURE",`${c.achats?`Achats payés avec la caisse ${fF(c.achats)}, `:""}Attendu ${fF(c.attendu)}, compté ${fF(compte)}, écart ${ec===0?"0 F":(ec>0?"+":"")+fF(ec)} (${c.v.length} ventes, ${c.a.length} annulées)${k.note?". Note : "+k.note:""}`,k.id);
+ await sauver();afficher()}
+
+// ===================================================== CRÉDITS
+const KR={f:"ouv",q:""};
+function vCredits(){const o=creditsOuverts(),tot=o.reduce((s,k)=>s+resteK(k),0),ret=o.filter(k=>joursAvant(k.ech)<0);
+ return `<div class="cartes"><div class="${tot?"rouge":""}"><span>Reste à encaisser</span><b>${fF(tot)}</b></div><div><span>Clients à crédit</span><b>${o.length}</b></div>
+ <div class="${ret.length?"rouge":""}"><span>En retard</span><b>${ret.length} · ${fF(ret.reduce((s,k)=>s+resteK(k),0))}</b></div></div>
+ <section class="card"><div class="outils"><input id="kq" placeholder="Rechercher un client…" value="${esc(KR.q)}">${admin()?`<button class="s" type="button" data-a="xcred">Exporter</button>`:""}</div>
+ <div class="seg" style="margin:0 0 8px;grid-template-columns:repeat(3,1fr)">${[["ouv","En cours"],["sol","Soldés"],["tous","Tous"]].map(([v,t])=>`<button type="button" data-a="kf" data-v="${v}" class="${KR.f===v?"on":""}">${t}</button>`).join("")}</div>
+ <div id="kl"></div><p class="note">Une vente à crédit se fait dans l'onglet Vente, avec « Paiement partiel ». Ici, on encaisse les paiements suivants.</p></section>`}
+function majCredits(){const q=KR.q.toLowerCase();
+ let l=S.K.filter(k=>KR.f==="tous"||(KR.f==="ouv"?ouvert(k):!ouvert(k)));
+ if(q)l=l.filter(k=>(k.client+" "+(k.tel||"")).toLowerCase().includes(q));
+ l.sort((a,b)=>KR.f==="ouv"?a.ech.localeCompare(b.ech):b.d.localeCompare(a.d));
+ $("kl").innerHTML=l.length?l.map(k=>{const r=resteK(k),j=joursAvant(k.ech),ov=ouvert(k);
+  return `<div class="ligne${k.an?" annule":ov&&j<0?" rupture":ov&&j===0?" alerte":""}"><div><div class="n">${esc(k.client)}${k.tel?` <span class="d">· ${esc(k.tel)}</span>`:""}</div>
+  <div class="d">${esc(k.produit||"")} · le ${fDate(k.d.slice(0,10))} · total ${fF(k.total)} · payé ${fF(payeK(k))}${admin()?` · <span class="chip">${ROLES[k.par]||esc(k.par)}</span>`:""}</div>
+  <div style="margin-top:4px">${k.an?'<span class="chip r">Vente annulée</span>':!ov?'<span class="chip v">Soldé</span>':echeanceChip(k)} <span class="d">à payer avant le ${fDate(k.ech)}</span></div></div>
+  <div class="r">${ov?`<b style="color:var(--rouge)">${fF(r)}</b><br><button class="x" type="button" data-a="kpay" data-id="${k.id}" style="color:var(--vert2)">Encaisser</button>`:`<b>${fF(k.total)}</b>`}<br><button class="x" type="button" data-a="kdet" data-id="${k.id}" style="color:var(--mut)">Détails</button></div></div>`}).join("")
+  :`<p class="vide">${KR.f==="ouv"?"Aucun crédit en cours.":"Rien à afficher."}</p>`}
+async function encaisser(id){const k=S.K.find(x=>x.id===id);if(!k||!ouvert(k))return;const r0=resteK(k);
+ const r=await formulaire(`<h2>Encaisser : ${esc(k.client)}</h2><div class="fiche"><div class="fg"><div><span>Total</span><b>${fF(k.total)}</b></div><div><span>Déjà payé</span><b>${fF(payeK(k))}</b></div><div><span>Reste</span><b style="color:var(--rouge)">${fF(r0)}</b></div></div>
+ <div class="d" style="margin-top:6px">${esc(k.produit||"")} · à payer avant le ${fDate(k.ech)}</div></div>
+ <label>Montant payé maintenant (F)<input id="km" inputmode="numeric" value="${Math.round(r0)}"></label>
+ <label>Nouvelle date limite (s'il reste quelque chose)<input type="date" id="kn" value="${k.ech}"></label>
+ <label class="radio"><input type="checkbox" id="kti"> Imprimer un reçu</label>`,["Annuler","Encaisser"],
+  (i,v)=>{const x=num(v.km);if(x<=0)return "Indiquez le montant payé.";if(x>r0+0.5)return `Le client ne doit que ${fF(r0)}.`;
+   if(x<r0-0.5&&(!v.kn||v.kn<jour()))return "Choisissez une date limite pour le reste (aujourd'hui ou plus tard).";return null});
+ if(r.i!==1)return;const x=num(r.v.km),pm={d:maintenant(),m:x,par:U},avant=k.ech;k.pay.push(pm);
+ const reste=resteK(k);if(reste>0.5&&r.v.kn)k.ech=r.v.kn;
+ await journal("CREDIT_PAIEMENT",`${k.client} a payé ${fF(x)}. ${reste>0.5?`Reste ${fF(reste)}, à payer avant le ${fDate(k.ech)}${k.ech!==avant?" (avant : "+fDate(avant)+")":""}`:"Crédit soldé."}`,k.id);
+ await sauver();driveBientot();afficher();if(r.v.kti)imprimer(recuHTML(k,pm));
+ info(reste>0.5?`Paiement enregistré.\nReste à payer : ${fF(reste)}`:`Paiement enregistré.\n${k.client} a tout payé : crédit soldé.`)}
+async function detailsCredit(id){const k=S.K.find(x=>x.id===id);if(!k)return;
+ const lp=k.pay.map((x,i)=>`<div class="ligne${x.an?" annule":""}"><div><div class="n">${fF(x.m)}</div><div class="d">${x.d.slice(0,16)} · ${ROLES[x.par]||esc(x.par)}</div>${x.an?`<div class="anl">Annulé le ${x.an.d.slice(0,16)} : ${esc(x.an.motif)}</div>`:""}</div>
+  <div class="r">${admin()&&!x.an&&!k.an?`<button class="x" type="button" data-f="${100+i}">Annuler</button>`:""}${!x.an?`<button class="x" type="button" data-f="${200+i}" style="color:var(--vert2)">Reçu</button>`:""}</div></div>`).join("")||`<p class="vide">Aucun paiement.</p>`;
+ const r=await formulaire(`<h2>${esc(k.client)}</h2><p class="d">${esc(k.produit||"")}<br>Vendu le ${k.d.slice(0,16)} par ${ROLES[k.par]||esc(k.par)} · à payer avant le ${fDate(k.ech)}${k.tel?"<br>Tél : "+esc(k.tel):""}</p>
+  <div class="fiche"><div class="fg"><div><span>Total</span><b>${fF(k.total)}</b></div><div><span>Payé</span><b>${fF(payeK(k))}</b></div><div><span>Reste</span><b>${fF(resteK(k))}</b></div></div></div>
+  <h3 style="margin-top:12px">Paiements</h3>${lp}`,["Fermer"]);
+ if(r.i>=200)return imprimer(recuHTML(k,k.pay[r.i-200]));
+ if(r.i>=100&&admin()){const x=k.pay[r.i-100];
+  const r2=await formulaire(`<h2>Annuler un paiement</h2><p>${esc(k.client)} : ${fF(x.m)} du ${x.d.slice(0,16)}</p><label>Motif (obligatoire)<input id="pmo" maxlength="120"></label>`,["Retour","Annuler le paiement"],(i,v)=>v.pmo.trim().length<3?"Écrivez le motif.":null);
+  if(r2.i!==1)return;x.an={d:maintenant(),par:U,motif:r2.v.pmo.trim()};
+  await journal("CREDIT_ANNUL",`${k.client} : paiement de ${fF(x.m)} du ${x.d.slice(0,16)} annulé. Motif : ${x.an.motif}. Reste : ${fF(resteK(k))}`,k.id);
+  await sauver();driveBientot();afficher()}}
+
+// ===================================================== PRODUITS (admin)
+const PR={inact:false};
+function vProduits(){const l=S.P.filter(p=>(admin()&&PR.inact)||p.actif).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"));
+ return `<section class="card"><div class="row2" style="margin-bottom:8px"><button class="p" type="button" data-a="fiche" style="margin:0">+ Nouveau produit</button><button class="s" type="button" data-a="pscan">Scanner un code</button></div>
+ ${admin()?`<label class="radio"><input type="checkbox" id="pin"${PR.inact?" checked":""}> Afficher les produits désactivés</label>`:`<p class="note">Vous pouvez créer un nouveau produit, ou ajouter le code-barres d'un produit qui n'en a pas. Les prix et les autres changements sont réservés à l'administrateur.</p>`}
+ <div style="margin-top:8px">${l.length?l.map(p=>`<div class="ligne" data-a="fiche" data-id="${p.id}" style="cursor:pointer"><div><div class="n">${esc(p.nom)}${p.actif?"":' <span class="chip">désactivé</span>'}</div><div class="d">${esc(p.cat||"Sans catégorie")} · ${p.upc} u/colis · alerte ${p.seuil||0} colis${p.code?" · code "+esc(p.code):""}${admin()&&p.pa?` · achat ${fF(p.pa)}/colis${p.lieu?" à "+esc(p.lieu):""} · marge ${fF(p.prix*p.upc-p.pa)}/colis`:""}</div></div><div class="r"><b>${fF(p.prix)}</b>/u<br><span class="d">${fF(p.prix*p.upc)}/colis</span></div></div>`).join(""):`<p class="vide">Aucun produit. Touchez « Nouveau produit ».</p>`}</div></section>`}
+async function fiche(id,codeNouveau){const p=id?S.P.find(x=>x.id===id):null,cats=[...new Set(S.P.map(x=>x.cat).filter(Boolean))];
+ if(p&&!admin()){// gérant : un produit existant ne peut recevoir qu'un code-barres (s'il n'en a pas)
+  const r=await formulaire(`<h2>${esc(p.nom)}</h2><div class="fiche"><div class="d">${esc(p.cat||"Sans catégorie")}</div><div class="fg"><div><span>Prix unité</span><b>${fF(p.prix)}</b></div><div><span>Colis de ${p.upc}</span><b>${fF(p.prix*p.upc)}</b></div><div><span>Alerte</span><b>${p.seuil||0} colis</b></div></div></div>
+  ${p.code?`<p class="d" style="margin-top:12px">Code-barres : <b>${esc(p.code)}</b></p><p class="note">Seul l'administrateur peut modifier ce produit.</p>`
+   :`<label>Code-barres<input id="fb" maxlength="40" autocomplete="off" value="${esc(codeNouveau||"")}" placeholder="Scannez ou tapez le code"></label><p class="note">Vous pouvez ajouter le code-barres. Le prix, le nom et le reste ne peuvent être modifiés que par l'administrateur.</p>`}`,
+   p.code?["Fermer"]:["Annuler","Enregistrer le code"],(i,v)=>{const cb=(v.fb||"").trim();if(!cb)return "Scannez ou tapez le code-barres.";const aut=S.P.find(x=>x.code===cb&&x.id!==p.id);return aut?`Ce code-barres est déjà utilisé par « ${aut.nom} ».`:null});
+  if(p.code||r.i!==1)return;
+  p.code=r.v.fb.trim();await journal("PRODUIT_MODIF",`${p.nom} : code-barres ajouté (${p.code})`,p.id);await sauver();afficher();return}
+ const bts=p?["Annuler","Supprimer","Enregistrer"]:["Annuler","Enregistrer"],iE=bts.length-1;
+ const r=await formulaire(`<h2>${p?"Modifier le produit":"Nouveau produit"}</h2>
+ <label>Nom du produit *<input id="fn" maxlength="60" value="${esc(p?p.nom:"")}"></label>
+ <label>Catégorie<input id="fc" list="fcl" maxlength="40" value="${esc(p?p.cat:"")}"><datalist id="fcl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+ <div class="row2"><label>Unités par colis *<input id="fu" inputmode="numeric" value="${p?p.upc:1}"></label><label>Prix d'une unité *<input id="fx" inputmode="numeric" value="${p?p.prix:""}"></label></div>
+ <div class="row2"><label>Prix d'achat d'un colis${p?"":" *"}<input id="fpa" inputmode="numeric" value="${p&&p.pa?p.pa:""}"></label>
+ <label>Lieu d'achat (dépôt, fournisseur)${p?"":" *"}<input id="fli" list="fll" maxlength="60" autocomplete="off" value="${esc(p&&p.lieu||"")}">${listeLieux("fll")}</label></div>
+ <label>Alerte stock bas (en colis)<input id="fs" inputmode="numeric" value="${p?p.seuil:0}"></label>
+ <label>Code-barres (facultatif)<input id="fb" maxlength="40" autocomplete="off" value="${esc(p?p.code:codeNouveau||"")}" placeholder="Scannez ou tapez le code"></label>
+ ${p?`<label class="radio"><input type="checkbox" id="fa"${p.actif?" checked":""}> Produit actif</label>`:`<div class="row2"><label>Stock initial : colis<input id="fi" inputmode="numeric" value="0"></label><label>+ unités<input id="fiu" inputmode="numeric" value="0"></label></div>`}
+ <p class="note">Exemple : casier de 24 bouteilles → 24 unités par colis. Le stock initial = ce qu'il y a dans le dépôt aujourd'hui.<br>Le prix d'achat change selon le lieu : à chaque réception (onglet Entrée), on indique le prix payé et le lieu.</p>`,bts,
+ (i,v)=>{if(i!==iE)return null;const nom=v.fn.trim();if(!nom)return "Le nom est obligatoire.";
+  if(S.P.some(x=>x.nom.toLowerCase()===nom.toLowerCase()&&(!p||x.id!==p.id)))return `Un produit nommé « ${nom} » existe déjà.`;
+  if(num(v.fu,true)<1)return "Unités par colis : au moins 1.";
+  const cb=v.fb.trim(),aut=cb&&S.P.find(x=>x.code===cb&&(!p||x.id!==p.id));if(aut)return `Ce code-barres est déjà utilisé par « ${aut.nom} ».`;num(v.fx);num(v.fs);const pa=num(v.fpa);
+  if(!p&&pa<=0)return "Indiquez le prix d'achat d'un colis.";if(!p&&!v.fli.trim())return "Indiquez le lieu d'achat (dépôt ou fournisseur).";
+  if(!p){num(v.fi,true);num(v.fiu,true)}return null});
+ if(r.i===0)return;
+ if(p&&r.i===1)return supprimer(p);
+ const v=r.v,d={nom:v.fn.trim(),cat:v.fc.trim(),upc:num(v.fu,true),prix:num(v.fx),seuil:num(v.fs),code:v.fb.trim(),pa:num(v.fpa),lieu:v.fli.trim()};
+ if(p){const ch=[];if(p.nom!==d.nom)ch.push(`nom « ${p.nom} » → « ${d.nom} »`);if(p.prix!==d.prix)ch.push(`prix ${fF(p.prix)} → ${fF(d.prix)}`);
+  if(p.upc!==d.upc)ch.push(`u/colis ${p.upc} → ${d.upc}`);if(p.seuil!==d.seuil)ch.push(`alerte ${p.seuil} → ${d.seuil} colis`);if((p.cat||"")!==d.cat)ch.push(`catégorie → ${d.cat||"aucune"}`);if((p.code||"")!==d.code)ch.push(`code-barres → ${d.code||"aucun"}`);
+  if((p.pa||0)!==d.pa)ch.push(`prix d'achat du colis ${fF(p.pa||0)} → ${fF(d.pa)}`);if((p.lieu||"")!==d.lieu)ch.push(`lieu d'achat → ${d.lieu||"aucun"}`);
+  if(p.actif!==!!v.fa)ch.push(v.fa?"réactivé":"désactivé");Object.assign(p,d,{actif:!!v.fa});
+  if(ch.length)await journal("PRODUIT_MODIF",`${d.nom} : ${ch.join(", ")}`,p.id)}
+ else{const ini=num(v.fi,true)*d.upc+num(v.fiu,true),np={id:S.seq++,...d,actif:true};S.P.push(np);
+  await journal("PRODUIT",`${d.nom} (${d.upc} u/colis, ${fF(d.prix)}/u, achat ${fF(d.pa)}/colis à ${d.lieu})${ini?", stock initial "+fQ(ini,d.upc):""}`,np.id);
+  // le stock initial est déjà là (pas payé avec la caisse aujourd'hui) mais il a un coût, pour le bénéfice
+  if(ini>0){const m=ajouterMvt({p:np.id,t:"A+",u:ini,c:d.lieu,n:"Stock initial"});m.pa=Math.round(d.pa/d.upc*ini);await journal("AJUSTEMENT",`${d.nom} : +${ini} u (stock initial, valeur d'achat ${fF(m.pa)})`,m.id)}}
+ await sauver();afficher()}
+async function supprimer(p){const a=S.M.some(m=>m.p===p.id);
+ if(!await demander(`Supprimer « ${p.nom} » ?${a?"\n\nCe produit a des opérations : il sera seulement désactivé (l'historique est gardé).":""}`,"Supprimer"))return;
+ if(a){p.actif=false;await journal("PRODUIT_MODIF",`${p.nom} : désactivé`,p.id)}else{S.P=S.P.filter(x=>x.id!==p.id);await journal("PRODUIT_SUPPR",p.nom,p.id)}
+ await sauver();afficher()}
+
+// ===================================================== HISTORIQUE (admin)
+const HI={type:"",pid:"",par:"",etat:""};
+function vHisto(){return `<section class="card">${periodeHTML("h","sem")}
+ <div class="outils"><select id="ht"><option value="">Toutes les opérations</option><option value="V"${HI.type==="V"?" selected":""}>Toutes les ventes</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${HI.type===k?" selected":""}>${v}</option>`).join("")}</select>
+ <select id="hp">${opts(Number(HI.pid)||null,"Tous les produits")}</select></div>
+ <div class="outils"><select id="hu"><option value="">Tout le monde</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${HI.par===k?" selected":""}>${v}</option>`).join("")}</select>
+ <select id="he"><option value="">Annulées et non annulées</option><option value="an"${HI.etat==="an"?" selected":""}>Seulement les annulées</option></select>
+ <button class="s" type="button" data-a="xhisto">Exporter</button></div>
+ <div class="pied" id="hpied"></div><div id="hl"></div></section>`}
+function filtreHisto(){const per=lirePer("h");HI.type=$("ht").value;HI.pid=$("hp").value;HI.par=$("hu").value;HI.etat=$("he").value;
+ return S.M.filter(m=>dans(m.d,per)&&(!HI.type||(HI.type==="V"?estVente(m):m.t===HI.type))&&(!HI.pid||m.p===Number(HI.pid))&&(!HI.par||m.par===HI.par)&&(!HI.etat||m.an)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id)}
+function majHisto(){const l=filtreHisto(),v=l.filter(m=>estVente(m)&&!m.an).reduce((a,m)=>a+m.m,0),an=l.filter(m=>m.an);
+ $("hpied").textContent=`${l.length} opération(s) · Ventes : ${fF(v)}${an.length?` · ${an.length} annulée(s)`:""}`;
+ $("hl").innerHTML=l.length?l.slice(0,500).map(m=>ligneMvt(m,{date:1,type:1})).join("")+(l.length>500?`<p class="vide">Seules les 500 premières sont affichées. Réduisez la période ou exportez.</p>`:""):`<p class="vide">Aucune opération sur cette période.</p>`}
+
+// ===================================================== RAPPORTS (admin)
+function vRapport(){return `<section class="card">${periodeHTML("r","mois")}<button class="s" type="button" data-a="xrapport">Exporter</button></section>
+ <div class="cartes" id="rc" style="margin-top:12px"></div><div class="grille"><section class="card"><h3>Ventes par produit</h3><div id="rp"></div></section><section class="card"><h3>Ventes par jour</h3><div id="rj"></div></section></div>
+ <section class="card" style="margin-top:12px"><h3>Bénéfice par article</h3><div id="rb"></div></section>`}
+function calcRapport(){const per=lirePer("r"),l=S.M.filter(m=>estVente(m)&&!m.an&&dans(m.d,per)),an=S.M.filter(m=>estVente(m)&&m.an&&dans(m.d,per));
+ const pp=new Map(),pj=new Map();for(const m of l){const a=pp.get(m.p)||{g:0,d:0,ca:0};if(m.t==="G")a.g+=m.u;else a.d+=m.u;a.ca+=m.m;pp.set(m.p,a);
+  const j=m.d.slice(0,10),b=pj.get(j)||{g:0,d:0};b[m.t==="G"?"g":"d"]+=m.m;pj.set(j,b)}
+ const cl=S.C.filter(k=>dans(k.d,per)),ach=S.M.filter(m=>m.t==="E"&&!m.an&&m.pa>0&&dans(m.d,per));
+ return{l,an,cl,ach,B:benefices(l),pp:[...pp].map(([id,a])=>({p:prod(id),...a})).sort((x,y)=>y.ca-x.ca),pj:[...pj].sort((a,b)=>b[0].localeCompare(a[0]))}}
+function majRapport(){const R=calcRapport(),g=R.l.filter(m=>m.t==="G").reduce((a,m)=>a+m.m,0),d=R.l.filter(m=>m.t==="D").reduce((a,m)=>a+m.m,0),
+ man=R.cl.filter(k=>k.ecart<0).reduce((a,k)=>a+k.ecart,0);
+ $("rc").innerHTML=[["Total des ventes",fF(g+d)],["dont en gros",fF(g)],["dont au détail",fF(d)],["Nombre de ventes",R.l.length],
+  [`Ventes annulées (${R.an.length})`,fF(R.an.reduce((a,m)=>a+m.m,0)),R.an.length],["Manques de caisse",fF(man),man<0],
+  ["Ventes à crédit",fF(R.l.filter(m=>m.k).reduce((a,m)=>a+m.m,0))],["Reste à encaisser (crédits)",fF(creditsOuverts().reduce((a,k)=>a+resteK(k),0)),creditsOuverts().length],
+  ["Achats de marchandise",fF(R.ach.reduce((a,m)=>a+m.pa,0))],["dont payés avec la caisse",fF(R.ach.filter(m=>m.cs).reduce((a,m)=>a+m.pa,0))],
+  ["Bénéfice sur les ventes",fF(R.B.ben),R.B.ben<0]].map(([t,v,r])=>`<div class="${r?"rouge":""}"><span>${t}</span><b>${v}</b></div>`).join("");
+ $("rp").innerHTML=R.pp.length?`<table><thead><tr><th>Produit</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Montant</th></tr></thead><tbody>${R.pp.map(x=>`<tr><td>${esc(x.p.nom)}</td><td class="n">${esc(fQ(x.g,x.p.upc))}</td><td class="n">${x.d} u</td><td class="n">${fF(x.ca)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`;
+ $("rb").innerHTML=tableBenefices(R.B);
+ $("rj").innerHTML=R.pj.length?`<table><thead><tr><th>Jour</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Total</th></tr></thead><tbody>${R.pj.map(([j,b])=>`<tr><td>${j}</td><td class="n">${fF(b.g)}</td><td class="n">${fF(b.d)}</td><td class="n">${fF(b.g+b.d)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`}
+
+// ===================================================== JOURNAL (admin)
+const JO={par:"",a:""};let etatJournal="";
+function vJournal(){return `<section class="card"><div id="jint"></div>${periodeHTML("j","sem")}
+ <div class="outils"><select id="ju"><option value="">Tout le monde</option>${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${JO.par===k?" selected":""}>${v}</option>`).join("")}</select>
+ <select id="ja"><option value="">Toutes les actions</option><option value="!"${JO.a==="!"?" selected":""}>À surveiller (annulations, écarts, mots de passe…)</option>${Object.entries(ACTIONS).map(([k,v])=>`<option value="${k}"${JO.a===k?" selected":""}>${v}</option>`).join("")}</select>
+ <button class="s" type="button" data-a="xjournal">Exporter</button></div>
+ <p class="note">Le journal note tout ce qui se fait dans l'application. Personne ne peut le modifier : toute modification est détectée.</p>
+ <div class="pied" id="jpied"></div><div id="jl"></div></section>`}
+const SURV=["CREDIT_ANNUL","RESET","ANNULATION","ECHEC_CONNEXION","AJUSTEMENT","MDP","SECOURS","RESTAURATION","PRODUIT_MODIF","PRODUIT_SUPPR"];
+const aSurveiller=e=>SURV.includes(e.a)||(e.a==="CREDIT"&&e.par==="gerant")||(e.a==="PRODUIT"&&e.par==="gerant")||(e.a==="CLOTURE"&&/écart [−+]/.test(e.x))||(e.a==="VENTE"&&e.x.includes("prix modifié"));
+function filtreJournal(){const per=lirePer("j");JO.par=$("ju").value;JO.a=$("ja").value;
+ return S.J.filter(e=>dans(e.d,per)&&(!JO.par||e.par===JO.par)&&(!JO.a||(JO.a==="!"?aSurveiller(e):e.a===JO.a))).reverse()}
+function majJournal(){$("jint").innerHTML=etatJournal?`<div class="bandeau r">⚠ ${esc(etatJournal)}</div>`:`<div class="bandeau v">Journal intact : ${S.J.length} lignes vérifiées.</div>`;
+ const l=filtreJournal();$("jpied").textContent=`${l.length} ligne(s)`;
+ $("jl").innerHTML=l.length?l.slice(0,500).map(e=>`<div class="ligne${aSurveiller(e)?" alerte":""}"><div><div class="n">${esc(ACTIONS[e.a]||e.a)} <span class="chip${e.par==="gerant"?" j":" v"}">${esc(ROLES[e.par]||e.par)}</span></div><div class="d">${esc(e.x)}</div></div><div class="r d">${e.d.slice(0,10)}<br>${e.d.slice(11,16)}</div></div>`).join(""):`<p class="vide">Rien sur cette période.</p>`}
+
+// ===================================================== PARAMÈTRES (admin)
+function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt</h2>
+ <label>Nom affiché<input id="pnom" maxlength="50" value="${esc(S.cfg.nom)}"></label>
+ <label>Sous-titre (écran d'accueil)<input id="psous" maxlength="60" value="${esc(S.cfg.sousTitre||"")}"></label>
+ <div class="row2"><label>Délai d'annulation du gérant (minutes)<input id="pdel" inputmode="numeric" value="${S.cfg.delai}"></label><label>Verrouillage auto. (minutes)<input id="pina" inputmode="numeric" value="${S.cfg.inactif}"></label></div>
+ <h2 style="margin-top:18px">Ticket de caisse</h2>
+ <div class="row2"><label>Largeur du papier<select id="ppap"><option value="58"${S.cfg.papier==="58"?" selected":""}>58 mm (petite)</option><option value="80"${S.cfg.papier!=="58"?" selected":""}>80 mm</option></select></label><label>Téléphone (sur le ticket)<input id="ptel" maxlength="30" value="${esc(S.cfg.tel)}"></label></div>
+ <label>Message en bas du ticket<input id="pmer" maxlength="60" value="${esc(S.cfg.merci)}"></label>
+ <label class="radio"><input type="checkbox" id="pauto"${S.cfg.ticketAuto?" checked":""}> Cocher « Imprimer le ticket » par défaut</label>
+ <div class="row2"><button class="s" type="button" data-a="tessai" style="margin-top:14px">Ticket d'essai</button><button class="p" type="button" data-a="pcfg">Enregistrer</button></div></section>
+ <section class="card"><h2>Mots de passe</h2>
+ <button class="s" type="button" data-a="pmdp" data-v="admin" style="width:100%;margin-bottom:8px">Changer le mot de passe administrateur</button>
+ <button class="s" type="button" data-a="pmdp" data-v="gerant" style="width:100%;margin-bottom:8px">Changer le mot de passe du gérant</button>
+ <button class="s" type="button" data-a="psec" style="width:100%">Nouveau code de secours</button>
+ <p class="note">Le code de secours permet de retrouver l'accès administrateur si vous oubliez votre mot de passe. Gardez-le sur papier, loin du dépôt.</p></section>
+ <section class="card"><h2>Google Drive et rappels</h2>
+ <p class="d">Sauvegardes automatiques sur votre Google Drive et rappels des crédits chaque jour vers 10 h (Gmail, SMS). Dans l'application : rappel à la connexion, puis toutes les 6 heures. Mise en place : voir INSTALLATION-GOOGLE.txt.</p>
+ <label>Adresse du script Google<input id="gurl" value="${esc(S.cfg.drive.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+ <div class="row2"><label>Clé<input id="gcle" value="${esc(S.cfg.drive.cle)}" autocomplete="off" autocapitalize="characters"></label><label>Nom de cet appareil<input id="gapp" value="${esc(S.cfg.drive.appareil)}" placeholder="${MODE_PC?"PC du dépôt":"Téléphone"}" maxlength="30"></label></div>
+ <label class="radio"><input type="checkbox" id="gauto"${S.cfg.autoDrive?" checked":""}> Sauvegarde automatique après chaque opération et toutes les 2 heures (un fichier par jour, quand il y a internet)</label>
+ <div class="row2"><button class="s" type="button" data-a="gtest" style="margin-top:14px">Tester la connexion</button><button class="p" type="button" data-a="gsave">Enregistrer</button></div>
+ <p class="note" id="gstat">${esc(statutDrive())}</p>
+ ${MODE_PC?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Tester la notification Windows</button>`:"Notification" in window?`<button class="s" type="button" data-a="notif" style="width:100%;margin-top:6px">Activer les notifications de cet appareil</button>`:""}</section>
+ <section class="card"><h2>Sauvegarde</h2><p class="d">${S.P.length} produits · ${S.M.length} opérations · ${S.J.length} lignes de journal</p>
+ <div class="row2"><button class="s" type="button" data-a="psauv">Sauvegarder${driveOk()?" (Drive)":""}</button><button class="s" type="button" data-a="prest">Restaurer</button></div>
+ ${driveOk()?`<button class="s" type="button" data-a="ploc" style="width:100%;margin-top:8px">Copie sur cet appareil</button>`:""}
+ ${stockage==="pc"&&INFO_PC?`<div class="bandeau v" style="margin-top:12px">Données dans le fichier :<br>${esc(INFO_PC.fichier)}<br>Copie automatique chaque jour dans :<br>${esc(INFO_PC.sauvegardes)}</div><button class="s" type="button" data-a="pdos" style="width:100%">Ouvrir le dossier des données</button>`:""}
+ <p class="note">${stockage==="pc"?"Copiez aussi de temps en temps le dossier des données sur une clé USB.":(driveOk()?"Vos sauvegardes vont sur Google Drive. Pour récupérer une sauvegarde : téléchargez-la depuis Drive, puis « Restaurer ».":"Configurez Google Drive ci-dessus, ou faites une copie chaque semaine. Ne videz jamais les données du navigateur ou de l'application.")}</p></section>
+ <section class="card danger"><h2>Effacer les données</h2>
+ <button class="s" type="button" data-a="reset" data-v="ops">Effacer les opérations<br><span class="d">garder les produits, les prix et les mots de passe</span></button>
+ <button class="s" type="button" data-a="reset" data-v="tout">Tout effacer<br><span class="d">comme une nouvelle installation</span></button>
+ <p class="note">Mot de passe administrateur demandé. Une sauvegarde est faite automatiquement juste avant.</p></section></div>`}
+async function reinitialiser(mode){const tout=mode==="tout";
+ const r=await formulaire(`<h2 style="color:var(--rouge)">${tout?"Tout effacer":"Effacer les opérations"}</h2>
+ <p>${tout?"Produits, ventes, entrées, caisse, journal et mots de passe seront supprimés.\nL'application redemandera la première configuration.":"Toutes les ventes, entrées, ajustements, clôtures de caisse et le journal seront supprimés.\nLes produits, les prix, les codes-barres et les mots de passe sont gardés.\nLe stock de chaque produit repart à zéro (à refaire avec « Corriger »)."}</p>
+ <p class="note">Une sauvegarde complète est faite juste avant l'effacement.</p>
+ <label>Mot de passe administrateur<input id="rm" type="password" autocomplete="current-password"></label>
+ <label>Écrivez EFFACER pour confirmer<input id="rk" autocomplete="off" autocapitalize="characters"></label>`,["Annuler","Effacer"],
+  (i,v)=>!v.rm?"Entrez le mot de passe administrateur.":v.rk.trim().toUpperCase()!=="EFFACER"?"Écrivez EFFACER pour confirmer.":null);
+ if(r.i!==1)return;
+ if(!await verifier(S.U.admin,r.v.rm)){await journal("ECHEC_CONNEXION","Mot de passe faux pour effacer les données");await sauver();return info("Mot de passe incorrect. Rien n'a été effacé.")}
+ const nom=`avant_effacement_${jour()}_${maintenant().slice(11).replace(/:/g,"")}.json`,nb=S.M.length;
+ await journal("RESET",`${tout?"Tout effacer":"Effacer les opérations"} demandé. Sauvegarde : ${nom}`);await sauver();
+ const copie=JSON.stringify(S);let ou="";
+ if(stockage==="pc"){try{ou=(await pc("sauvegarde_securite",{nom,contenu:copie})).chemin}catch(e){return info("La sauvegarde a échoué : rien n'a été effacé.\n"+e.message)}}
+ else{// la sauvegarde doit être faite AVANT d'effacer : Google Drive d'abord, sinon copie sur l'appareil avec confirmation
+  let ok=false;
+  if(driveOk()&&navigator.onLine!==false){attente("Sauvegarde sur Google Drive avant l'effacement…");
+   try{ou="sur Google Drive : "+await envoyerDrive("avant_effacement");ok=true}catch(e){DRIVE_ERR=e.message}finAttente()}
+  if(!ok){await telecharger(nom,copie,"application/json");
+   if(!await demander("La sauvegarde a-t-elle bien été enregistrée (partagée, téléchargée ou copiée) ?\n\nSi vous n'êtes pas sûr, répondez « Annuler » : rien ne sera effacé.","Oui, effacer"))return info("Rien n'a été effacé.");
+   ou="dans les téléchargements (ou là où vous l'avez partagée)"}}
+ if(tout){S=migrer(null);delete S._ancien;U=null}
+ else{const seq=S.seq;S.M=[];S.C=[];S.J=[];S.K=[];S.seq=seq;await journal("RESET",`${nb} opérations effacées par l'administrateur. Sauvegarde avant effacement : ${nom}`)}
+ await sauver();onglet=tout?"vente":"stock";afficher();
+ info(`Données effacées.\n\nSauvegarde faite juste avant :\n${nom}\n${ou}`)}
+async function changerMdp(role){const min=role==="admin"?6:4;
+ const r=await formulaire(`<h2>Mot de passe : ${ROLES[role]}</h2><label>Nouveau mot de passe (${min} caractères minimum)<input id="m1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="m2" type="password" autocomplete="new-password"></label>`,
+  ["Annuler","Enregistrer"],(i,v)=>v.m1.length<min?`Au moins ${min} caractères.`:v.m1!==v.m2?"Les deux mots de passe sont différents.":null);
+ if(r.i!==1)return;S.U[role]=await secret(r.v.m1);await journal("MDP",`Mot de passe ${ROLES[role]} changé`);await sauver();info("Mot de passe changé.")}
+async function nouveauSecours(){if(!await demander("Créer un nouveau code de secours ?\nL'ancien ne marchera plus."))return;
+ const c=codeSecours();S.U.secours=await secret(c);await journal("SECOURS","Nouveau code de secours créé");await sauver();
+ await formulaire(`<h2>Code de secours</h2><p>Notez ce code sur papier et gardez-le en lieu sûr :</p><div class="code">${c}</div>`,["C'est noté"])}
+
+// ===================================================== connexion
+const heroHTML=()=>`<div class="hero"><img src="accueil.jpg" alt="Enseigne graffiti Yo Beidy"><div class="hero-t"><b>${esc(S.cfg.nom)}</b><span>${esc(S.cfg.sousTitre||"")}</span></div></div>`;
+function vPremiere(){return `<div class="ecran card">${heroHTML()}<h2>Première configuration</h2>
+ <p class="d" style="text-align:center">Choisissez les mots de passe. Seul l'administrateur (le patron) doit connaître le sien.</p>
+ ${S.M.length?`<div class="bandeau v">Vos données existantes (${S.P.length} produits, ${S.M.length} opérations) sont conservées.</div>`:""}
+ <label>Nom du dépôt<input id="inom" maxlength="50" value="${esc(S.cfg.nom)}"></label>
+ <label>Mot de passe administrateur (6 caractères min.)<input id="ia1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="ia2" type="password" autocomplete="new-password"></label>
+ <label>Mot de passe du gérant (4 caractères min.)<input id="ig1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="ig2" type="password" autocomplete="new-password"></label>
+ <div class="ferr" id="ierr"></div><button class="p" type="button" data-a="init">Créer</button></div>`}
+async function initialiser(){const g=id=>$(id).value,er=m=>{$("ierr").textContent=m};
+ if(g("ia1").length<6)return er("Mot de passe administrateur : au moins 6 caractères.");if(g("ia1")!==g("ia2"))return er("Les deux mots de passe administrateur sont différents.");
+ if(g("ig1").length<4)return er("Mot de passe gérant : au moins 4 caractères.");if(g("ig1")!==g("ig2"))return er("Les deux mots de passe gérant sont différents.");
+ if(g("ia1")===g("ig1"))return er("Le gérant et l'administrateur doivent avoir des mots de passe différents.");
+ const c=codeSecours();S.cfg.nom=g("inom").trim()||S.cfg.nom;
+ S.U={admin:await secret(g("ia1")),gerant:await secret(g("ig1")),secours:await secret(c)};U="admin";
+ await journal("INIT",`Application configurée${S._ancien||S.M.length?` (données reprises : ${S.P.length} produits, ${S.M.length} opérations)`:""}`);
+ await journal("CONNEXION","Administrateur");delete S._ancien;await sauver();
+ await formulaire(`<h2>Code de secours</h2><p>Si vous oubliez le mot de passe administrateur, ce code permet de le changer.\nNotez-le sur papier et gardez-le loin du dépôt :</p><div class="code">${c}</div>`,["C'est noté"]);
+ onglet=S.P.length?"vente":"produits";afficher()}
+let roleChoisi="gerant";
+function vConnexion(){return `<div class="ecran card">${heroHTML()}
+ <div class="seg"><button type="button" data-a="role" data-v="gerant" class="${roleChoisi==="gerant"?"on":""}">Gérant</button><button type="button" data-a="role" data-v="admin" class="${roleChoisi==="admin"?"on":""}">Administrateur</button></div>
+ <label>Mot de passe<input id="lm" type="password" autocomplete="current-password"></label>
+ <div class="ferr" id="lerr"></div><button class="p" type="button" data-a="login">Se connecter</button>
+ <button class="lien" type="button" data-a="oubli">Mot de passe administrateur oublié ?</button></div>`}
+async function connexion(){const mdp=$("lm").value;if(!mdp)return;
+ if(Date.now()<bloqueJusqua){$("lerr").textContent=`Trop d'essais. Attendez ${Math.ceil((bloqueJusqua-Date.now())/1000)} secondes.`;return}
+ $("lerr").textContent="Vérification…";
+ if(await verifier(S.U[roleChoisi],mdp)){echecs=0;U=roleChoisi;dernierAct=Date.now();await journal("CONNEXION",ROLES[U]);await sauver();
+  onglet="vente";afficher();if(admin())alertesAdmin();setTimeout(()=>{if(U&&!$("modal").classList.contains("on"))rappel10h(false)},1500);return}
+ echecs++;const u=U;U=roleChoisi;await journal("ECHEC_CONNEXION",`Mauvais mot de passe pour ${ROLES[roleChoisi]}`);U=u;await sauver();
+ if(echecs>=5){bloqueJusqua=Date.now()+30000;echecs=0}
+ $("lerr").textContent="Mot de passe incorrect.";$("lm").value="";$("lm").focus()}
+async function oubli(){const r=await formulaire(`<h2>Mot de passe oublié</h2><label>Code de secours<input id="oc" autocapitalize="characters"></label>
+ <label>Nouveau mot de passe administrateur<input id="o1" type="password" autocomplete="new-password"></label><label>Encore une fois<input id="o2" type="password" autocomplete="new-password"></label>`,
+  ["Annuler","Valider"],(i,v)=>v.o1.length<6?"Au moins 6 caractères.":v.o1!==v.o2?"Les deux mots de passe sont différents.":null);
+ if(r.i!==1)return;const code=r.v.oc.trim().toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^(.{4})(.+)$/,"$1-$2");
+ if(!await verifier(S.U.secours,code)){U="?";await journal("ECHEC_CONNEXION","Code de secours faux");U=null;await sauver();return info("Code de secours incorrect.")}
+ S.U.admin=await secret(r.v.o1);U="admin";await journal("MDP","Mot de passe administrateur réinitialisé avec le code de secours");await journal("CONNEXION","Administrateur");await sauver();
+ onglet="vente";afficher();alertesAdmin()}
+async function alertesAdmin(){etatJournal=await controleJournal();
+ const cx=S.J.filter(e=>e.a==="CONNEXION"&&e.par==="admin");const depuis=cx.length>1?cx[cx.length-2].d:"";
+ const an=S.M.filter(m=>m.an&&m.an.par!=="admin"&&m.an.d>depuis),cl=S.C.filter(k=>k.ecart!==0&&k.d>depuis),
+  ec=S.J.filter(e=>e.a==="ECHEC_CONNEXION"&&e.d>depuis),px=S.J.filter(e=>e.a==="VENTE"&&e.x.includes("prix modifié")&&e.d>depuis&&e.par!=="admin");
+ const l=[];if(etatJournal)l.push("⚠ "+etatJournal);
+ if(an.length)l.push(`${an.length} vente(s) annulée(s) par le gérant : ${fF(an.reduce((a,m)=>a+m.m,0))}`);
+ for(const k of cl)l.push(`Clôture du ${k.d.slice(0,16)} : ${k.ecart<0?"manque":"en trop"} ${fF(Math.abs(k.ecart))}`);
+ if(ec.length)l.push(`${ec.length} mot(s) de passe faux`);
+ if(px.length)l.push(`${px.length} vente(s) à un prix modifié`);
+ const pg=S.J.filter(e=>e.a==="PRODUIT"&&e.par==="gerant"&&e.d>depuis);
+ {const u=creditsUrgents();if(u.length)l.push(`${u.length} crédit(s) à encaisser aujourd'hui ou en retard : ${fF(u.reduce((s,k)=>s+resteK(k),0))}`)}
+ {const kg=S.J.filter(e=>e.a==="CREDIT"&&e.par==="gerant"&&e.d>depuis);if(kg.length)l.push(`${kg.length} vente(s) à crédit faite(s) par le gérant`)}
+ if(pg.length)l.push(`${pg.length} produit(s) créé(s) par le gérant (vérifiez les prix) :\n${pg.map(e=>"• "+e.x).join("\n")}`);
+ if(l.length){const r=await formulaire(`<h2>Depuis votre dernière visite${depuis?" ("+depuis.slice(0,16)+")":""}</h2><p>${esc(l.join("\n\n"))}</p>`,["Fermer","Voir le journal"]);
+  if(r.i===1){PER.j=bornes("tout");JO.a="!";JO.par="";onglet="journal";afficher()}}}
+async function deconnecter(raison){if(!U)return;await journal(raison?"VERROUILLAGE":"DECONNEXION",raison||ROLES[U]);U=null;await sauver();$("modal").classList.remove("on");afficher()}
+
+// ===================================================== navigation
+const ONGLETS=[["vente","Vente",vVente,majVente,1],["entree","Entrée",vEntree,majEntree,1],["stock","Stock",vStock,majStock,1],["caisse","Caisse",vCaisse,null,1],["credits","Crédits",vCredits,majCredits,1],
+ ["produits","Produits",vProduits,null,1],["histo","Historique",vHisto,majHisto,0],["rapport","Rapports",vRapport,majRapport,0],["journal","Journal",vJournal,majJournal,0],["param","Paramètres",vParam,null,0]];
+let onglet="vente";
+function afficher(){$("titre").textContent=S.cfg.nom;
+ if(!S.U||!U){$("nav").hidden=true;$("qui").hidden=true;$("btnLock").hidden=true;$("vue").innerHTML=S.U?vConnexion():vPremiere();return}
+ const ok=ONGLETS.filter(o=>o[4]||admin());if(!ok.some(o=>o[0]===onglet))onglet="vente";
+ $("nav").hidden=false;$("qui").hidden=false;$("qui").textContent=ROLES[U];$("btnLock").hidden=false;
+ $("nav").innerHTML=ok.map(o=>`<button type="button" data-t="${o[0]}" class="${o[0]===onglet?"on":""}">${o[1]}${o[0]==="credits"&&creditsUrgents().length?`<span class="pt">${creditsUrgents().length}</span>`:""}${o[0]==="journal"&&etatJournal?'<span class="pt">!</span>':""}</button>`).join("");
+ const o=ONGLETS.find(x=>x[0]===onglet);$("vue").innerHTML=o[2]();if(o[3])o[3]();if(onglet==="vente")focusScan()}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;onglet=b.dataset.t;afficher();scrollTo(0,0)});
+$("btnLock").addEventListener("click",()=>deconnecter());
+const vue=$("vue");
+vue.addEventListener("input",e=>{const id=e.target.id;
+ if(id==="vq"||id==="vx"||id==="kp")majVente();else if(id==="kq"){KR.q=e.target.value;majCredits()}
+ else if(id==="ec"||id==="eu"||id==="epa")majEntree();else if(id==="sq"){ST.q=e.target.value;majStock()}});
+vue.addEventListener("change",e=>{const id=e.target.id;
+ if(id==="vp"){V.pid=Number(e.target.value)||null;const p=V.pid?prod(V.pid):null;$("vx").value=p?prixDefaut(p):"";majVente()}
+ else if(id==="ep"){EN.pid=Number(e.target.value)||null;const p=EN.pid?prod(EN.pid):null;$("epa").value=p&&p.pa?p.pa:"";$("elieu").value=p&&p.lieu||"";majEntree()}
+ else if(id==="sal"){ST.al=e.target.checked;majStock()}
+ else if(id==="pin"){PR.inact=e.target.checked;afficher()}
+ else if(["hdu","hau","ht","hp","hu","he"].includes(id))majHisto();
+ else if(["rdu","rau"].includes(id))majRapport();
+ else if(["jdu","jau","ju","ja"].includes(id))majJournal()});
+vue.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="lm")connexion();
+ else if(e.target.id==="vscan"){e.preventDefault();choisirParCode(e.target.value)}});
+vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="role"){roleChoisi=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);$("lm").focus()}
+ else if(a==="login")connexion();else if(a==="oubli")oubli();else if(a==="init")initialiser();
+ else if(!U)return;
+ else if(a==="mode"){V.mode=b.dataset.v;const p=V.pid?prod(V.pid):null;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);
+  $("vlq").textContent=V.mode==="gros"?"Nombre de colis":"Nombre d'unités";$("vlp").textContent=V.mode==="gros"?"Prix d'un colis":"Prix d'une unité";$("vx").value=p?prixDefaut(p):"";majVente()}
+ else if(a==="qte"){let q=parseInt($("vq").value)||0;q=Math.max(1,q+Number(b.dataset.v));$("vq").value=q;majVente()}
+ else if(a==="vendre")vendre();else if(a==="entree")entree();else if(a==="cloturer")cloturer();
+ else if(a==="annuler")annuler(Number(b.dataset.id));
+ else if(a==="pay"){V.pay=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);$("vcred").hidden=V.pay!=="credit";majVente();if(V.pay==="credit")$("kc").focus()}
+ else if(a==="kf"){KR.f=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);majCredits()}
+ else if(a==="kpay")encaisser(Number(b.dataset.id));
+ else if(a==="kdet")detailsCredit(Number(b.dataset.id));
+ else if(a==="ticket")imprimerTicket(Number(b.dataset.id));
+ else if(a==="cam"){const c=await scanCamera();if(c)choisirParCode(c)}
+ else if(a==="fiche")fiche(b.dataset.id?Number(b.dataset.id):null);
+ else if(a==="pscan"){let code=null;
+  if(CAMERA){code=await scanCamera()}
+  else{const r=await formulaire(`<h2>Scanner un code</h2><label>Code-barres<input id="sc" autocomplete="off" placeholder="Scannez avec le lecteur ou tapez"></label>`,["Annuler","Valider"],(i,v)=>v.sc.trim()?null:"Scannez ou tapez un code.");if(r.i===1)code=r.v.sc.trim()}
+  if(code){const p=parCode(code);if(p)fiche(p.id);else fiche(null,code)}}
+ else if(!admin())return;
+ else if(a==="ajust")ajustement(b.dataset.v);
+  else if(a==="per"){const k=b.dataset.k;PER[k]=bornes(b.dataset.v);$(k+"du").value=PER[k][0];$(k+"au").value=PER[k][1];({h:majHisto,r:majRapport,j:majJournal})[k]()}
+ else if(a==="xstock")csv(`stock_${jour()}.csv`,["Produit","Catégorie","Stock","Unités","Prix unité","Valeur","État"],etatStock().map(x=>[x.p.nom,x.p.cat,fQ(x.s,x.p.upc),x.s,x.p.prix,x.val,{ok:"OK",alerte:"Stock bas",rupture:"Rupture"}[x.e]]));
+ else if(a==="xhisto")csv(`historique_${jour()}.csv`,["Date","Opération","Produit","Quantité","Montant","Prix d'achat payé","Payé avec la caisse","Par","Client/Lieu d'achat","Note","Annulée le","Annulée par","Motif"],filtreHisto().map(m=>{const p=prod(m.p);return[m.d.slice(0,16),TYPES[m.t],p.nom,estVente(m)?qteVente(m):fQ(m.u,p.upc),m.m,m.pa||"",m.t==="E"&&m.pa?(m.cs?"oui":"non"):"",ROLES[m.par]||m.par,m.c,m.n,m.an?m.an.d.slice(0,16):"",m.an?ROLES[m.an.par]||m.an.par:"",m.an?m.an.motif:""]}));
+ else if(a==="xrapport"){const R=calcRapport(),bp=new Map(R.B.lignes.map(x=>[x.p.id,x]));csv(`rapport_${jour()}.csv`,["Produit","Vendu en gros","Vendu au détail","Montant","Coût d'achat","Bénéfice"],R.pp.map(x=>{const b=bp.get(x.p.id);return[x.p.nom,fQ(x.g,x.p.upc),x.d+" u",x.ca,b&&b.inc<b.ca?b.cout:"",b&&b.inc<b.ca?b.ben:""]}))}
+ else if(a==="xjournal")csv(`journal_${jour()}.csv`,["N°","Date","Utilisateur","Action","Détail"],filtreJournal().map(e=>[e.i,e.d,ROLES[e.par]||e.par,ACTIONS[e.a]||e.a,e.x]));
+ else if(a==="pcfg"){try{const d=num($("pdel").value,true),i=num($("pina").value,true);if(i<1)throw new Error("Verrouillage : au moins 1 minute.");
+   const ch=[];if(S.cfg.nom!==$("pnom").value.trim())ch.push("nom");if(S.cfg.delai!==d)ch.push(`délai d'annulation ${S.cfg.delai} → ${d} min`);if(S.cfg.inactif!==i)ch.push(`verrouillage ${S.cfg.inactif} → ${i} min`);
+   if(S.cfg.papier!==$("ppap").value)ch.push(`papier ${$("ppap").value} mm`);
+   S.cfg.nom=$("pnom").value.trim()||S.cfg.nom;S.cfg.sousTitre=$("psous").value.trim();S.cfg.delai=d;S.cfg.inactif=i;S.cfg.papier=$("ppap").value;S.cfg.tel=$("ptel").value.trim();S.cfg.merci=$("pmer").value.trim();S.cfg.ticketAuto=$("pauto").checked;V.tk=undefined;if(ch.length)await journal("PARAM",ch.join(", "));await sauver();afficher();info("Paramètres enregistrés.")}catch(x){info(x.message)}}
+ else if(a==="pmdp")changerMdp(b.dataset.v);else if(a==="psec")nouveauSecours();
+ else if(a==="psauv")sauvegardeManuelle();
+ else if(a==="ploc")copieLocale();
+ else if(a==="gsave"||a==="gtest"){const url=$("gurl").value.trim(),cle=$("gcle").value.trim().toUpperCase();
+  if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url))return info("L'adresse doit ressembler à :\nhttps://script.google.com/macros/s/……/exec\n\n(Déployer > Application Web, puis copier l'URL.)");
+  if(a==="gtest"){if(!url||!cle)return info("Indiquez l'adresse du script et la clé.");attente("Test de la connexion avec Google…");
+   try{const j=await appelGoogle({action:"test"},url,cle);if(j.version)S.cfg.pontV=j.version;finAttente();info(`Connexion réussie.\nLes rappels de crédits iront à : ${j.email||"votre Gmail"}${(j.version||1)<3?"\n\nATTENTION : le script Google est ancien. Collez le nouveau Code.gs puis Déployer > Gérer les déploiements > Modifier > Nouvelle version, sinon un nouveau fichier sera créé à chaque sauvegarde.":""}\n\nPensez à « Enregistrer ».`)}catch(e){finAttente();info("La connexion a échoué :\n"+e.message+"\n\nVérifiez internet, l'adresse et la clé.")}return}
+  Object.assign(S.cfg.drive,{url,cle,appareil:$("gapp").value.trim()});S.cfg.autoDrive=$("gauto").checked;
+  await journal("DRIVE",url?`Google Drive configuré (appareil : ${nomAppareil()}, sauvegarde auto : ${S.cfg.autoDrive?"oui":"non"})`:"Google Drive désactivé");await sauver();afficher();
+  info(url?"Réglages Google Drive enregistrés.":"Google Drive désactivé.");if(url){autoDrive(true);syncPeriodique()}}
+ else if(a==="notif"&&MODE_PC){try{await pc("notifier",{titre:S.cfg.nom+" : test",texte:"Le rappel des crédits s'affichera ici à chaque connexion, puis toutes les 6 heures."});info("Une notification doit apparaître en bas à droite de l'écran.\n\nSi rien n'apparaît : Paramètres Windows > Système > Notifications, activez les notifications (et celles de « Windows PowerShell »), et désactivez « Ne pas déranger » / « Assistant de concentration ».")}catch(e){info("Notification Windows impossible sur ce PC.\n"+e.message)}}
+ else if(a==="notif"){try{const r=await Notification.requestPermission();info(r==="granted"?"Notifications activées. Le rappel des crédits s'affichera à chaque connexion, puis toutes les 6 heures.":"Notifications refusées par l'appareil.")}catch(e){info("Notifications impossibles sur cet appareil.")}}
+ else if(a==="xcred")csv(`credits_${jour()}.csv`,["Client","Téléphone","Article","Date","Total","Payé","Reste","À payer avant le","État","Vendeur"],S.K.map(k=>[k.client,k.tel,k.produit,k.d.slice(0,16),k.total,payeK(k),resteK(k),fDate(k.ech),k.an?"Annulé":ouvert(k)?(joursAvant(k.ech)<0?"En retard":"En cours"):"Soldé",ROLES[k.par]||k.par]));
+ else if(a==="prest")choisirRestauration();
+ else if(a==="pdos"&&stockage==="pc")pc("ouvrir_dossier").catch(()=>{});
+ else if(a==="reset")reinitialiser(b.dataset.v);
+ else if(a==="tessai")imprimer(ticketHTML({id:0,p:(actifs()[0]||{}).id,t:"D",u:2,m:2*((actifs()[0]||{}).prix||500),d:maintenant(),par:U,c:""},true));
+});
+// Réglages propres à l'appareil (Google Drive) : jamais repris d'une sauvegarde.
+const CFG_APPAREIL=["autoDrive","pontV","derniereDrive","derniereDriveNom","driveAttente","dernierRappel"];
+function garderDriveAppareil(etat){const c=(etat&&etat.cfg)||{},g={drive:JSON.parse(JSON.stringify(c.drive||{}))};
+ CFG_APPAREIL.forEach(k=>{if(k in c)g[k]=c[k]});return g}
+function remettreDriveAppareil(etat,g){etat.cfg.drive=Object.assign({url:"",cle:"",appareil:""},g.drive);
+ if(!etat.cfg.drive.id)etat.cfg.drive.id=hex(crypto.getRandomValues(new Uint8Array(8)));
+ CFG_APPAREIL.forEach(k=>{if(k in g)etat.cfg[k]=g[k];else delete etat.cfg[k]});
+ if(!("autoDrive" in g))etat.cfg.autoDrive=true;
+ if(!("driveAttente" in g))etat.cfg.driveAttente=false}
+async function restaurerTexte(texte,source){
+ try{if(!texte||!texte.trim())throw new Error("Le fichier est vide (0 Ko). Choisissez une autre sauvegarde.");let d;try{d=JSON.parse(texte)}catch(e){throw new Error("Ce texte n'est pas une sauvegarde Yo Beidy complète.")}
+  if(!d||!Array.isArray(d.P)||!Array.isArray(d.M)||!d.seq)throw new Error("Ce n'est pas une sauvegarde de l'application.");
+  const f={name:source};
+  if(!await demander(`Remplacer TOUTES les données par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)\n\nLes mots de passe deviennent ceux de la sauvegarde.\nLe réglage Google Drive de CET appareil (nom, adresse, clé) est gardé.`,"Remplacer"))return;
+  // Le réglage Google Drive appartient à l'APPAREIL, pas aux données : on garde celui de cet appareil.
+  // Sinon un appareil restauré prendrait le nom et l'identifiant d'un autre et écraserait ses fichiers dans Drive.
+  const driveIci=garderDriveAppareil(S);
+  const avant=`${S.M.length} opérations`;S=migrer(d);delete S._ancien;remettreDriveAppareil(S,driveIci);
+  if(S.U){await journal("RESTAURATION",`Sauvegarde « ${f.name} » restaurée (avant : ${avant})`);U=null}else{U=null}
+  await sauver();afficher();info("Données restaurées."+(S.U?" Reconnectez-vous.":" Choisissez les mots de passe."))}catch(err){info(err.message)}}
+$("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!admin())return;restaurerTexte(await f.text(),f.name)});
+async function choisirRestauration(){
+ const r=await formulaire(`<h2>Restaurer une sauvegarde</h2><p class="note">Choisissez le fichier de sauvegarde (.json ou .txt), ou collez le texte copié avec « Copier ».</p>`,["Annuler","Coller un texte","Choisir un fichier"]);
+ if(r.i===2)return $("fichier").click();
+ if(r.i!==1)return;
+ const r2=await formulaire(`<h2>Coller la sauvegarde</h2><label>Texte de la sauvegarde<textarea id="rtx" rows="6" style="width:100%;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)"></textarea></label>`,["Annuler","Restaurer"],(i,v)=>null);
+ if(r2.i===1)restaurerTexte(r2.v.rtx||"","texte collé")}
+
+// ===================================================== minuteries : Google Drive (2 h) et rappel des crédits (6 h)
+setInterval(()=>{autoDrive(false)},60000);
+setInterval(()=>{if(U&&!$("modal").classList.contains("on"))rappel10h(false)},15000);
+addEventListener("online",()=>{autoDrive(false);setTimeout(envoyerDerniere,3000)});
+setTimeout(()=>{autoDrive(false);envoyerDerniere();syncPeriodique()},15000);
+document.addEventListener("visibilitychange",()=>{if(!S||!S.cfg.driveAttente)return;
+ if(document.visibilityState==="visible")setTimeout(envoyerDerniere,3000);
+ else syncFond()}); // application mise de côté ou fermée avant l'envoi : Chrome l'enverra en arrière-plan
+
+// ===================================================== inactivité
+for(const ev of["pointerdown","keydown"])addEventListener(ev,()=>{dernierAct=Date.now()},{passive:true});
+setInterval(()=>{if(U&&Date.now()-dernierAct>S.cfg.inactif*60000)deconnecter(`Inactivité de ${S.cfg.inactif} minutes (${ROLES[U]})`)},15000);
+
+// ===================================================== démarrage
+if(!window.crypto||!crypto.subtle){$("vue").innerHTML=`<div class="ecran card"><h2>Ouverture impossible</h2><p>Ouvrez l'application depuis son adresse https (GitHub Pages) ou depuis l'application installée.</p></div>`}
+else charger().then(()=>afficher()).catch(e=>{$("vue").innerHTML=`<div class="ecran card"><h2>Ouverture impossible</h2><p style="white-space:pre-line">${esc(e.message)}</p></div>`});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
