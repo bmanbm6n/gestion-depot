@@ -936,12 +936,24 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
  else if(a==="reset")reinitialiser(b.dataset.v);
  else if(a==="tessai")imprimer(ticketHTML({id:0,p:(actifs()[0]||{}).id,t:"D",u:2,m:2*((actifs()[0]||{}).prix||500),d:maintenant(),par:U,c:""},true));
 });
+// Réglages propres à l'appareil (Google Drive) : jamais repris d'une sauvegarde.
+const CFG_APPAREIL=["autoDrive","pontV","derniereDrive","derniereDriveNom","driveAttente","dernierRappel"];
+function garderDriveAppareil(etat){const c=(etat&&etat.cfg)||{},g={drive:JSON.parse(JSON.stringify(c.drive||{}))};
+ CFG_APPAREIL.forEach(k=>{if(k in c)g[k]=c[k]});return g}
+function remettreDriveAppareil(etat,g){etat.cfg.drive=Object.assign({url:"",cle:"",appareil:""},g.drive);
+ if(!etat.cfg.drive.id)etat.cfg.drive.id=hex(crypto.getRandomValues(new Uint8Array(8)));
+ CFG_APPAREIL.forEach(k=>{if(k in g)etat.cfg[k]=g[k];else delete etat.cfg[k]});
+ if(!("autoDrive" in g))etat.cfg.autoDrive=true;
+ if(!("driveAttente" in g))etat.cfg.driveAttente=false}
 async function restaurerTexte(texte,source){
  try{if(!texte||!texte.trim())throw new Error("Le fichier est vide (0 Ko). Choisissez une autre sauvegarde.");let d;try{d=JSON.parse(texte)}catch(e){throw new Error("Ce texte n'est pas une sauvegarde Yo Beidy complète.")}
   if(!d||!Array.isArray(d.P)||!Array.isArray(d.M)||!d.seq)throw new Error("Ce n'est pas une sauvegarde de l'application.");
   const f={name:source};
-  if(!await demander(`Remplacer TOUTES les données par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)\n\nLes mots de passe deviennent ceux de la sauvegarde.`,"Remplacer"))return;
-  const avant=`${S.M.length} opérations`;S=migrer(d);delete S._ancien;
+  if(!await demander(`Remplacer TOUTES les données par cette sauvegarde ?\n(${d.P.length} produits, ${d.M.length} opérations)\n\nLes mots de passe deviennent ceux de la sauvegarde.\nLe réglage Google Drive de CET appareil (nom, adresse, clé) est gardé.`,"Remplacer"))return;
+  // Le réglage Google Drive appartient à l'APPAREIL, pas aux données : on garde celui de cet appareil.
+  // Sinon un appareil restauré prendrait le nom et l'identifiant d'un autre et écraserait ses fichiers dans Drive.
+  const driveIci=garderDriveAppareil(S);
+  const avant=`${S.M.length} opérations`;S=migrer(d);delete S._ancien;remettreDriveAppareil(S,driveIci);
   if(S.U){await journal("RESTAURATION",`Sauvegarde « ${f.name} » restaurée (avant : ${avant})`);U=null}else{U=null}
   await sauver();afficher();info("Données restaurées."+(S.U?" Reconnectez-vous.":" Choisissez les mots de passe."))}catch(err){info(err.message)}}
 $("fichier").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!admin())return;restaurerTexte(await f.text(),f.name)});

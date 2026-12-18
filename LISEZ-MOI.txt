@@ -31,6 +31,16 @@ CRÉDITS CLIENTS ET GOOGLE DRIVE (nouveau)
    le moment, sans garantie).
  Mise en place : voir le fichier INSTALLATION-GOOGLE.txt (dossier Google).
 
+RESTAURATION ET GOOGLE DRIVE (nouveau, v23)
+--------------------------------------------
+ - « Restaurer » remplace les données (produits, ventes, crédits, mots de
+   passe) mais GARDE le réglage Google Drive de l'appareil : nom de
+   l'appareil, adresse du script et clé.
+ - Avant, un appareil restauré prenait le nom et l'identifiant de l'appareil
+   d'origine et écrasait ses fichiers dans Google Drive.
+ - Sur un nouvel appareil : restaurer, puis Paramètres > Google Drive et
+   rappels : coller l'adresse et la clé, donner un nom NOUVEAU, Enregistrer.
+
 PRIX D'ACHAT, LIEU D'ACHAT ET BÉNÉFICE (nouveau)
 -------------------------------------------------
  - Nouveau produit : prix d'achat d'un colis et lieu d'achat (dépôt,
