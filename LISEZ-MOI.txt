@@ -31,6 +31,22 @@ CRÉDITS CLIENTS ET GOOGLE DRIVE (nouveau)
    le moment, sans garantie).
  Mise en place : voir le fichier INSTALLATION-GOOGLE.txt (dossier Google).
 
+PRIX D'ACHAT, LIEU D'ACHAT ET BÉNÉFICE (nouveau)
+-------------------------------------------------
+ - Nouveau produit : prix d'achat d'un colis et lieu d'achat (dépôt,
+   fournisseur) obligatoires.
+ - Entrée (réception) : à chaque achat, on indique le prix payé pour un colis
+   et le lieu (les prix changent d'un endroit à l'autre), et si l'achat a été
+   payé avec l'argent de la caisse (coché par défaut).
+ - Caisse : Argent attendu = ventes payées comptant + argent reçu sur les
+   crédits − achats payés avec la caisse. Le détail des achats est affiché.
+ - Caisse (administrateur seulement) : bénéfice de chaque article (prix de
+   vente − prix d'achat) et bénéfice total depuis la dernière clôture.
+   Le prix d'achat utilisé est le coût moyen des achats du produit.
+ - Rapports : achats de la période et bénéfice par article.
+ - Les ventes d'un stock enregistré avant cette mise à jour n'ont pas de prix
+   d'achat : leur bénéfice n'est pas compté (marqué « ? »).
+
 LE GÉRANT ET LES PRODUITS (nouveau)
 -----------------------------------
  - Le gérant peut CRÉER de nouveaux produits (nom, prix, colis, stock de
