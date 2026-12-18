@@ -47,6 +47,15 @@ PRIX D'ACHAT, LIEU D'ACHAT ET BÉNÉFICE (nouveau)
  - Les ventes d'un stock enregistré avant cette mise à jour n'ont pas de prix
    d'achat : leur bénéfice n'est pas compté (marqué « ? »).
 
+COMPARER LES FOURNISSEURS (nouveau)
+-----------------------------------
+ - Rapports > « Prix des fournisseurs » : pour chaque article, chaque
+   lieu d'achat avec son dernier prix du colis, l'écart avec le moins
+   cher (étiquette « le moins cher »), la marge par colis et le nombre
+   d'achats. En bas : le total acheté chez chaque lieu.
+ - La case de recherche filtre par article ou par lieu.
+ - Les prix viennent des Entrées faites avec un prix d'achat.
+
 LE GÉRANT ET LES PRODUITS (nouveau)
 -----------------------------------
  - Le gérant peut CRÉER de nouveaux produits (nom, prix, colis, stock de

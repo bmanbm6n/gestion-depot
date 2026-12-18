@@ -707,7 +707,30 @@ function majHisto(){const l=filtreHisto(),v=l.filter(m=>estVente(m)&&!m.an).redu
 // ===================================================== RAPPORTS (admin)
 function vRapport(){return `<section class="card">${periodeHTML("r","mois")}<button class="s" type="button" data-a="xrapport">Exporter</button></section>
  <div class="cartes" id="rc" style="margin-top:12px"></div><div class="grille"><section class="card"><h3>Ventes par produit</h3><div id="rp"></div></section><section class="card"><h3>Ventes par jour</h3><div id="rj"></div></section></div>
- <section class="card" style="margin-top:12px"><h3>Bénéfice par article</h3><div id="rb"></div></section>`}
+ <section class="card" style="margin-top:12px"><h3>Bénéfice par article</h3><div id="rb"></div></section>
+ <section class="card" style="margin-top:12px"><h3>Prix des fournisseurs</h3><p class="note" style="margin-top:0">Tous les achats enregistrés (pas seulement la période), pour comparer les lieux d'achat.</p>
+ <div class="outils" style="margin-top:8px"><input id="fq" placeholder="Rechercher un article ou un lieu…" value="${esc(FO.q)}"></div><div id="rf"></div></section>`}
+// ===================================================== FOURNISSEURS : comparer les prix d'achat
+const FO={q:""};
+// prix d'un colis pour un achat (entrée ou stock initial)
+const prixColis=m=>m.pc||Math.round(m.pa/m.u*(prod(m.p).upc||1));
+function calcFournisseurs(){const achats=S.M.filter(m=>(m.t==="E"||m.t==="A+")&&!m.an&&m.pa>0).sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
+ const parProd=new Map(),parLieu=new Map();
+ for(const m of achats){const lieu=m.c||"(lieu non indiqué)",pc=prixColis(m);
+  let P=parProd.get(m.p);if(!P){P=new Map();parProd.set(m.p,P)}
+  const x=P.get(lieu)||{lieu,n:0,min:Infinity,max:0,der:0,dd:"",u:0,tot:0};
+  x.n++;x.min=Math.min(x.min,pc);x.max=Math.max(x.max,pc);x.der=pc;x.dd=m.d;x.u+=m.u;x.tot+=m.pa;P.set(lieu,x);
+  const L=parLieu.get(lieu)||{lieu,n:0,tot:0,dd:""};L.n++;L.tot+=m.pa;L.dd=m.d;parLieu.set(lieu,L)}
+ const produits=[...parProd].map(([id,P])=>{const p=prod(id),l=[...P.values()].sort((a,b)=>a.der-b.der);return{p,l,mini:l[0].der}}).sort((a,b)=>a.p.nom.localeCompare(b.p.nom,"fr"));
+ return{produits,lieux:[...parLieu.values()].sort((a,b)=>b.tot-a.tot)}}
+function majFournisseurs(){const F=calcFournisseurs(),q=FO.q.trim().toLowerCase();
+ const pr=F.produits.map(x=>({...x,l:q&&!x.p.nom.toLowerCase().includes(q)?x.l.filter(y=>y.lieu.toLowerCase().includes(q)):x.l})).filter(x=>x.l.length);
+ if(!pr.length){$("rf").innerHTML=`<p class="vide">${F.produits.length?"Rien ne correspond.":"Aucun achat avec prix pour l'instant. Les prix s'enregistrent à chaque Entrée."}</p>`;return}
+ $("rf").innerHTML=pr.map(x=>`<div style="margin-top:14px"><div class="n" style="font-weight:700">${esc(x.p.nom)} <span class="d">· vendu ${fF(x.p.prix*x.p.upc)} le colis</span></div>
+ <div style="overflow-x:auto"><table><thead><tr><th>Lieu</th><th class="n">Prix colis</th><th class="n">Marge</th><th class="n">Achats</th></tr></thead><tbody>${x.l.map((y,i)=>{const ec=y.der-x.mini,mg=x.p.prix*x.p.upc-y.der;
+  return `<tr><td>${esc(y.lieu)}${i===0&&x.l.length>1&&ec===0?' <span class="chip v">le moins cher</span>':""}<br><span class="d">le ${fDate(y.dd.slice(0,10))}${y.min!==y.max?`<br>de ${fF(y.min)} à ${fF(y.max)}`:""}</span></td>
+  <td class="n"><b>${fF(y.der)}</b>${ec?`<br><span style="color:var(--rouge);font-size:.85em">+ ${fF(ec)}</span>`:""}</td><td class="n"><b style="color:${mg<0?"var(--rouge)":"var(--vert2)"}">${fF(mg)}</b></td><td class="n">${y.n} fois<br><span class="d">${esc(fQ(y.u,x.p.upc))}</span></td></tr>`}).join("")}</tbody></table></div></div>`).join("")
+ +(q?"":`<h3 style="margin-top:18px">Total acheté par lieu</h3><table><thead><tr><th>Lieu</th><th class="n">Achats</th><th class="n">Montant total</th></tr></thead><tbody>${F.lieux.map(L=>`<tr><td>${esc(L.lieu)}<br><span class="d">dernier achat le ${fDate(L.dd.slice(0,10))}</span></td><td class="n">${L.n}</td><td class="n">${fF(L.tot)}</td></tr>`).join("")}</tbody></table>`)}
 function calcRapport(){const per=lirePer("r"),l=S.M.filter(m=>estVente(m)&&!m.an&&dans(m.d,per)),an=S.M.filter(m=>estVente(m)&&m.an&&dans(m.d,per));
  const pp=new Map(),pj=new Map();for(const m of l){const a=pp.get(m.p)||{g:0,d:0,ca:0};if(m.t==="G")a.g+=m.u;else a.d+=m.u;a.ca+=m.m;pp.set(m.p,a);
   const j=m.d.slice(0,10),b=pj.get(j)||{g:0,d:0};b[m.t==="G"?"g":"d"]+=m.m;pj.set(j,b)}
@@ -721,7 +744,7 @@ function majRapport(){const R=calcRapport(),g=R.l.filter(m=>m.t==="G").reduce((a
   ["Achats de marchandise",fF(R.ach.reduce((a,m)=>a+m.pa,0))],["dont payés avec la caisse",fF(R.ach.filter(m=>m.cs).reduce((a,m)=>a+m.pa,0))],
   ["Bénéfice sur les ventes",fF(R.B.ben),R.B.ben<0]].map(([t,v,r])=>`<div class="${r?"rouge":""}"><span>${t}</span><b>${v}</b></div>`).join("");
  $("rp").innerHTML=R.pp.length?`<table><thead><tr><th>Produit</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Montant</th></tr></thead><tbody>${R.pp.map(x=>`<tr><td>${esc(x.p.nom)}</td><td class="n">${esc(fQ(x.g,x.p.upc))}</td><td class="n">${x.d} u</td><td class="n">${fF(x.ca)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`;
- $("rb").innerHTML=tableBenefices(R.B);
+ $("rb").innerHTML=tableBenefices(R.B);majFournisseurs();
  $("rj").innerHTML=R.pj.length?`<table><thead><tr><th>Jour</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Total</th></tr></thead><tbody>${R.pj.map(([j,b])=>`<tr><td>${j}</td><td class="n">${fF(b.g)}</td><td class="n">${fF(b.d)}</td><td class="n">${fF(b.g+b.d)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`}
 
 // ===================================================== JOURNAL (admin)
@@ -875,7 +898,7 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("btnLock").addEventListener("click",()=>deconnecter());
 const vue=$("vue");
 vue.addEventListener("input",e=>{const id=e.target.id;
- if(id==="vq"||id==="vx"||id==="kp")majVente();else if(id==="kq"){KR.q=e.target.value;majCredits()}
+ if(id==="vq"||id==="vx"||id==="kp")majVente();else if(id==="kq"){KR.q=e.target.value;majCredits()}else if(id==="fq"){FO.q=e.target.value;majFournisseurs()}
  else if(id==="ec"||id==="eu"||id==="epa")majEntree();else if(id==="sq"){ST.q=e.target.value;majStock()}});
 vue.addEventListener("change",e=>{const id=e.target.id;
  if(id==="vp"){V.pid=Number(e.target.value)||null;const p=V.pid?prod(V.pid):null;$("vx").value=p?prixDefaut(p):"";majVente()}
