@@ -18,7 +18,8 @@
  */
 
 // Destinataire des rappels (modifiable ici)
-var VERSION_PONT = 4;   // 3 : un fichier par appareil et par jour (jour_…), données compressées ; 4 : deux appareils ne peuvent plus avoir le même nom
+var VERSION_PONT = 5;   // 3 : un fichier par appareil et par jour (jour_…), données compressées ; 4 : deux appareils ne peuvent plus avoir le même nom
+                        // 5 : appareils sans sauvegarde depuis 7 jours ignorés, e-mail « tout va bien » le lundi, fonction oublierAppareils
 var EMAIL_DESTINATAIRE = 'yamadoubass@gmail.com';
 // Numéro qui reçoit le SMS de rappel des crédits
 var TELEPHONE_PATRON = '+223 XX XX XX XX';   // <- votre numéro (non publié sur GitHub)
@@ -36,6 +37,13 @@ var JOURS_GARDER_AUTO = 30;      // anciennes sauvegardes « auto_ » : corbeill
 var JOURS_GARDER_JOUR = 90;      // fichiers du jour « jour_ » : corbeille après 90 jours (mettre 0 pour tout garder)
 var FUSEAU = 'Africa/Bamako';
 var HEURE_RAPPEL = 10;
+// Un appareil qui n'a rien envoyé depuis ce nombre de jours (ancien téléphone, appareil de test)
+// n'est plus compté dans le rappel des crédits.
+var JOURS_APPAREIL_ACTIF = 7;
+// Le lundi, s'il n'y a aucun crédit, un court e-mail « tout va bien » confirme que le rappel marche.
+var EMAIL_LUNDI_SANS_CREDIT = true;
+// Appareils à retirer pour de bon : écrire leurs noms ici, puis exécuter la fonction « oublierAppareils ».
+var APPAREILS_A_OUBLIER = ['AUTRE-NOM', 'PC-TEST'];
 
 // ------------------------------------------------------------------ installation
 function installer() {
@@ -153,7 +161,7 @@ function doPost(e) {
 function rappelQuotidien() {
   var p = PropertiesService.getScriptProperties();
   var email = EMAIL_DESTINATAIRE || p.getProperty('EMAIL') || Session.getEffectiveUser().getEmail();
-  var tout = lireCredits_();
+  var tout = appareilsActifs_(lireCredits_());
   var aujourdhui = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
   var lignes = [], total = 0, retard = 0;
   Object.keys(tout).forEach(function (appareil) {
@@ -165,7 +173,11 @@ function rappelQuotidien() {
       lignes.push({ appareil: appareil, depot: bloc.depot || 'Yo Beidy', maj: bloc.maj, k: k, j: j });
     });
   });
-  if (!lignes.length) return 0;
+  if (!lignes.length) {
+    // Aucun crédit : pas d'e-mail chaque jour, mais le lundi un court message confirme que tout marche
+    if (EMAIL_LUNDI_SANS_CREDIT && Utilities.formatDate(new Date(), FUSEAU, 'u') === '1') emailToutVaBien_(email, tout);
+    return 0;
+  }
   lignes.sort(function (a, b) { return a.j - b.j; });
 
   var depot = lignes[0].depot;
@@ -206,6 +218,59 @@ function rappelQuotidien() {
     htmlBody: html
   });
   return lignes.length;
+}
+
+/** Le lundi, sans crédit en cours : confirme que le rappel marche et quand chaque appareil a sauvegardé. */
+function emailToutVaBien_(email, tout) {
+  var appareils = Object.keys(tout), maintenant = Date.now();
+  var liste = appareils.length ? appareils.map(function (a) {
+    var maj = tout[a].maj ? new Date(tout[a].maj) : null;
+    var vieux = !maj || maintenant - maj.getTime() > 2 * 86400000;
+    return '<li>' + esc_(a) + ' : dernière sauvegarde ' + (maj ? Utilities.formatDate(maj, FUSEAU, 'dd/MM/yyyy HH:mm') : '?') +
+      (vieux ? ' <b style="color:#b3261e">(plus de 2 jours : ouvrez Yo Beidy sur cet appareil avec internet)</b>' : '') + '</li>';
+  }).join('') : '<li><b style="color:#b3261e">Aucun appareil n\'a envoyé de sauvegarde depuis ' + JOURS_APPAREIL_ACTIF + ' jours.</b></li>';
+  MailApp.sendEmail({
+    to: email,
+    subject: 'Yo Beidy : tout va bien, aucun crédit à encaisser',
+    htmlBody: '<div style="font-family:Arial,sans-serif;color:#14201b"><h3 style="margin:0 0 8px">Aucun crédit à encaisser cette semaine.</h3>' +
+      '<p>Ce message arrive chaque lundi quand personne ne doit d\'argent, pour confirmer que le rappel de ' + HEURE_RAPPEL + ' h fonctionne.</p>' +
+      '<p>Appareils :</p><ul>' + liste + '</ul></div>'
+  });
+}
+
+/** Garde seulement les appareils qui ont envoyé une sauvegarde depuis moins de JOURS_APPAREIL_ACTIF jours. */
+function appareilsActifs_(tout) {
+  var limite = Date.now() - JOURS_APPAREIL_ACTIF * 86400000, r = {};
+  Object.keys(tout).forEach(function (a) {
+    var maj = tout[a] && tout[a].maj ? new Date(tout[a].maj).getTime() : 0;
+    if (maj >= limite) r[a] = tout[a];
+  });
+  return r;
+}
+
+/**
+ * À exécuter à la main (choisir « oublierAppareils » puis « Exécuter ») :
+ * retire les appareils de APPAREILS_A_OUBLIER du rappel des crédits et libère leur nom.
+ * Les fichiers de sauvegarde dans Drive ne sont PAS touchés.
+ */
+function oublierAppareils() {
+  var p = PropertiesService.getScriptProperties();
+  var verrou = LockService.getScriptLock();
+  verrou.waitLock(25000);
+  try {
+    var tout = lireCredits_(), faits = [];
+    APPAREILS_A_OUBLIER.forEach(function (a) {
+      var trouve = false;
+      if (tout[a]) { delete tout[a]; trouve = true; }
+      if (p.getProperty('APPAREIL_' + a)) { p.deleteProperty('APPAREIL_' + a); trouve = true; }
+      if (trouve) faits.push(a);
+    });
+    fichierCredits_().setContent(JSON.stringify(tout));
+    Logger.log(faits.length ? 'Appareils oubliés : ' + faits.join(', ') : 'Aucun de ces appareils n\'était enregistré : ' + APPAREILS_A_OUBLIER.join(', '));
+    Logger.log('Appareils restants : ' + (Object.keys(tout).join(', ') || 'aucun'));
+  } finally {
+    verrou.releaseLock();
+  }
 }
 
 // ------------------------------------------------------------------ SMS Orange
