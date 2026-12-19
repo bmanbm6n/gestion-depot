@@ -1,6 +1,6 @@
 // Fonctionnement hors ligne : on garde les fichiers de l'application en cache.
 // Le nom du cache contient le dossier (scope) : la copie de test et la vraie application ne s'effacent pas l'une l'autre.
-const CACHE = "yb-v23|" + self.registration.scope;
+const CACHE = "yb-v24|" + self.registration.scope;
 const NOMDB = /\/test\/$/.test(self.registration.scope) ? "gestion-depot-test" : "gestion-depot";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./accueil.jpg"];
 self.addEventListener("install", e => {
