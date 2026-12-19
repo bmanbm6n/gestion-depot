@@ -1,6 +1,6 @@
 // Fonctionnement hors ligne : on garde les fichiers de l'application en cache.
 // Le nom du cache contient le dossier (scope) : la copie de test et la vraie application ne s'effacent pas l'une l'autre.
-const CACHE = "yb-v24|" + self.registration.scope;
+const CACHE = "yb-v25|" + self.registration.scope;
 const NOMDB = /\/test\/$/.test(self.registration.scope) ? "gestion-depot-test" : "gestion-depot";
 const FICHIERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./accueil.jpg"];
 self.addEventListener("install", e => {
@@ -14,14 +14,23 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  // réseau d'abord (pour les mises à jour), cache si pas de connexion ; on ne garde jamais une page d'erreur
-  e.respondWith(
-    fetch(e.request).then(r => {
-      if (r.ok) { const copie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copie)); }
-      return r;
-    }).catch(() => caches.match(e.request).then(r => r ||
-      (e.request.mode === "navigate" ? caches.match("./index.html") : Response.error())))
-  );
+  // Réseau d'abord (pour les mises à jour), mais au plus 3 secondes : avec un réseau faible,
+  // on ouvre tout de suite la copie gardée dans le téléphone. Le réseau continue en fond et
+  // met la copie à jour pour la prochaine ouverture. On ne garde jamais une page d'erreur.
+  const reseau = fetch(e.request).then(r => {
+    if (r.ok) { const copie = r.clone(); return caches.open(CACHE).then(c => c.put(e.request, copie)).then(() => r, () => r); }
+    return r;
+  });
+  e.waitUntil(reseau.catch(() => {}));
+  const secours = () => caches.match(e.request).then(r => r ||
+    (e.request.mode === "navigate" ? caches.match("./index.html") : undefined));
+  e.respondWith(new Promise(ok => {
+    let fini = false;
+    const rendre = r => { if (!fini && r) { fini = true; ok(r); } };
+    const minuteur = setTimeout(() => { secours().then(rendre); }, 3000);   // sans copie : on attend le réseau
+    reseau.then(r => { clearTimeout(minuteur); rendre(r); })
+      .catch(() => { clearTimeout(minuteur); secours().then(r => { if (!fini) { fini = true; ok(r || Response.error()); } }); });
+  }));
 });
 
 // ---------------------------------------------------------------------------

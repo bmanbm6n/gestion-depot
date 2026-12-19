@@ -103,6 +103,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .boite p{white-space:pre-line;margin:0 0 6px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.btns button{flex:1 1 110px;margin-top:0}
 .ferr{color:var(--rouge);font-size:14px;font-weight:600;margin-top:10px;white-space:pre-line}
 [hidden]{display:none!important}
+button:disabled{opacity:.55;cursor:wait}
 .scan{display:flex;gap:8px;padding:10px;border:2px dashed var(--vert2);border-radius:12px;background:var(--vertc)}
 .scan input{margin:0;background:var(--card);font-size:17px}
 .fiche{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
@@ -229,10 +230,18 @@ async function controleJournal(){let prev="";
 
 // ===================================================== boîtes de dialogue
 function valeursBoite(){const v={};for(const el of $("boite").querySelectorAll("input,select,textarea")){if(el.type==="radio"){if(el.checked)v[el.name]=el.value}else v[el.id]=el.type==="checkbox"?el.checked:el.value}return v}
-function formulaire(html,boutons,verif){return new Promise(ok=>{
+// Une boîte ouverte qu'on remplace (ou que le verrouillage ferme) est terminée comme « Annuler » :
+// l'opération en attente s'arrête proprement au lieu de rester bloquée.
+let finBoite=null;
+function annulerBoite(){if(finBoite){const f=finBoite;finBoite=null;f(0,{})}}
+// Bouton grisé pendant le traitement : un double appui ne fait pas deux fois la même opération
+const enCours=new Set();
+async function uneFois(b,cle,fn){if(enCours.has(cle))return;enCours.add(cle);if(b)b.disabled=true;
+ try{await fn()}finally{enCours.delete(cle);if(b)b.disabled=false}}
+function formulaire(html,boutons,verif){annulerBoite();return new Promise(ok=>{
  $("boite").innerHTML=html+`<div class="ferr" id="ferr"></div><div class="btns">${boutons.map((t,i)=>`<button type="button" class="${i===boutons.length-1?"p":"s"}" data-f="${i}">${esc(t)}</button>`).join("")}</div>`;
  $("modal").classList.add("on");const prem=$("boite").querySelector("input:not([type=radio]):not([type=checkbox]),select");if(prem)setTimeout(()=>prem.focus(),50);
- const fin=(i,v)=>{$("boite").onclick=null;$("boite").onkeydown=null;$("modal").classList.remove("on");ok({i,v})};
+ const fin=(i,v)=>{if(finBoite===fin)finBoite=null;$("boite").onclick=null;$("boite").onkeydown=null;$("modal").classList.remove("on");ok({i,v})};finBoite=fin;
  $("boite").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=Number(b.dataset.f),v=valeursBoite();
   if(i>0&&verif){let er;try{er=verif(i,v)}catch(x){er=x.message}if(er){$("ferr").textContent=er;return}}fin(i,v)};
  $("boite").onkeydown=e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();$("boite").querySelector(`[data-f="${boutons.length-1}"]`).click()}}})}
@@ -525,7 +534,7 @@ const ST={q:"",al:false};
 function etatStock(){const r=stocks();return actifs().map(p=>{const s=r.get(p.id)||0;const e=etatP(p,s);return{p,s,e,val:s*p.prix}})}
 function vStock(){return `<section class="card"><div class="outils"><input id="sq" placeholder="Rechercher…" value="${esc(ST.q)}">
  ${admin()?`<button class="s" type="button" data-a="xstock">Exporter</button>`:""}</div>
- ${admin()?`<div class="aj3"><button type="button" data-a="ajust" data-v="="><b>Corriger</b><span>après comptage</span></button><button type="button" data-a="ajust" data-v="-"><b>Retirer</b><span>casse, perte</span></button></div>`:""}
+ ${admin()?`<div class="aj3"><button type="button" data-a="ajust" data-v="="><b>Corriger</b><span>après comptage</span></button><button type="button" data-a="ajust" data-v="-"><b>Retirer</b><span>casse, perte</span></button><button type="button" data-a="inventaire" style="grid-column:1/-1"><b>Inventaire complet</b><span>compter tout le dépôt d'un coup</span></button></div>`:""}
  <label class="radio"><input type="checkbox" id="sal"${ST.al?" checked":""}> Seulement stock bas / rupture</label>
  <div id="sl" style="margin-top:8px"></div><div class="pied" id="spied"></div></section>`}
 function majStock(){const all=etatStock(),q=ST.q.toLowerCase();
@@ -547,6 +556,23 @@ async function ajustement(sens){const [titre,lq,mdef]=AJ[sens];
   s2=ec>0?"+":"-";u=Math.abs(ec)}
  const m=ajouterMvt({p:p.id,t:"A"+s2,u,n:motif});
  await journal("AJUSTEMENT",`${p.nom} : ${s2==="+"?"+":"−"}${u} u (${motif}). Stock : ${fQ(act,p.upc)} → ${fQ(stock(p.id),p.upc)}`,m.id);await sauver();afficher()}
+// Inventaire complet : on écrit ce qu'on a compté pour chaque produit ; un produit laissé vide ne change pas.
+// Chaque écart devient un ajustement (+ ou −) noté au journal, comme « Corriger ».
+async function inventaire(){if(!admin())return;const l=actifs();if(!l.length)return info("Aucun produit.");const st=stocks(),motifDef=`Inventaire du ${fDate(jour())}`;
+ const r=await formulaire(`<h2>Inventaire complet</h2><p class="note">Comptez le dépôt et écrivez ce que vous trouvez pour chaque produit.\nLaissez vide un produit que vous n'avez pas compté : son stock ne change pas.</p>
+ ${l.map(p=>`<div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--line)"><div class="n">${esc(p.nom)}</div><div class="d">Dans l'application : ${esc(fQ(st.get(p.id)||0,p.upc))}</div>
+ <div class="row2">${p.upc>1?`<label>Colis (de ${p.upc})<input id="ic_${p.id}" inputmode="numeric" autocomplete="off"></label>`:""}<label>Unités${p.upc>1?" en plus":""}<input id="iu_${p.id}" inputmode="numeric" autocomplete="off"></label></div></div>`).join("")}
+ <label>Motif<input id="imo" maxlength="120" placeholder="${motifDef}"></label>`,["Annuler","Voir les écarts"],
+  (i,v)=>{for(const p of l){num(v["ic_"+p.id],true);num(v["iu_"+p.id],true)}return null});
+ if(r.i!==1)return;const v=r.v,motif=(v.imo||"").trim()||motifDef,ec=[];let nbC=0;
+ for(const p of l){const c=String(v["ic_"+p.id]??"").trim(),u=String(v["iu_"+p.id]??"").trim();if(c===""&&u==="")continue;nbC++;
+  const compte=num(c,true)*p.upc+num(u,true),act=st.get(p.id)||0;if(compte!==act)ec.push({p,act,compte,d:compte-act})}
+ if(!nbC)return info("Aucun produit compté : rien n'a changé.");
+ if(!ec.length)return info(`${nbC} produit(s) compté(s) : aucun écart. Le stock de l'application est juste.`);
+ if(!await demander(`${nbC} produit(s) compté(s), ${ec.length} écart(s) :\n\n${ec.map(x=>`${x.p.nom} : ${fQ(x.act,x.p.upc)} → ${fQ(x.compte,x.p.upc)} (${x.d>0?"+":"−"}${Math.abs(x.d)} u)`).join("\n")}\n\nCorriger le stock de ces produits ?`,"Corriger"))return;
+ for(const x of ec){const s=x.d>0?"+":"-",m=ajouterMvt({p:x.p.id,t:"A"+s,u:Math.abs(x.d),n:motif});
+  await journal("AJUSTEMENT",`${x.p.nom} : ${s==="+"?"+":"−"}${Math.abs(x.d)} u (${motif}). Stock : ${fQ(x.act,x.p.upc)} → ${fQ(x.compte,x.p.upc)}`,m.id)}
+ await sauver();afficher();info(`Inventaire enregistré : ${ec.length} produit(s) corrigé(s).`)}
 // mise à jour de l'info stock dans la boîte d'ajustement
 document.addEventListener("change",e=>{if(e.target.id==="ap"){const p=prod(Number(e.target.value));$("ainfo").textContent=p.id?`Stock actuel : ${fQ(stock(p.id),p.upc)}`:""}});
 
@@ -573,15 +599,16 @@ function tableBenefices(B){if(!B.lignes.length)return `<p class="vide">Aucune ve
 
 // ===================================================== CAISSE
 const derniereCloture=()=>S.C.length?S.C[S.C.length-1]:null;
-function caisseEnCours(){const der=derniereCloture(),depuis=der?der.d:"";
+// après « Effacer les opérations », la caisse repart de l'heure de l'effacement (les crédits gardés ne comptent pas leurs anciens paiements)
+function caisseEnCours(){const der=derniereCloture(),depuis=der?der.d:(S.cfg.debutCaisse||"");
  const v=S.M.filter(m=>estVente(m)&&!m.an&&(m.ts||m.d)>depuis),a=S.M.filter(m=>estVente(m)&&m.an&&m.an.d>depuis);
  const comptant=v.filter(m=>!m.k).reduce((s,m)=>s+m.m,0);let credits=0;
  for(const k of S.K){if(k.an)continue;for(const x of k.pay)if(!x.an&&x.d>depuis)credits+=x.m}
  // achats de marchandise payés avec l'argent de la caisse : cet argent est sorti de la caisse
  const ach=S.M.filter(m=>m.t==="E"&&!m.an&&m.cs&&m.pa>0&&(m.ts||m.d)>depuis),achats=ach.reduce((s,m)=>s+m.pa,0);
- return{depuis,v,a,comptant,credits,ach,achats,nk:v.filter(m=>m.k).length,attendu:comptant+credits-achats}}
+ return{depuis,der,v,a,comptant,credits,ach,achats,nk:v.filter(m=>m.k).length,attendu:comptant+credits-achats}}
 function vCaisse(){const c=caisseEnCours(),l=S.C.slice().reverse().slice(0,admin()?50:5);
- return `<div class="grille"><section class="card"><h2>Caisse en cours</h2><p class="d">Depuis ${c.depuis?"la clôture du "+c.depuis.slice(0,16):"le début"}</p>
+ return `<div class="grille"><section class="card"><h2>Caisse en cours</h2><p class="d">Depuis ${c.depuis?(c.der?"la clôture du ":"l'effacement des opérations du ")+c.depuis.slice(0,16):"le début"}</p>
  <div class="fiche"><div class="ligne"><div>Ventes payées comptant<div class="d">${c.v.length} vente(s)${c.nk?` dont ${c.nk} à crédit`:""}${c.a.length?` · <b style="color:var(--rouge)">${c.a.length} annulée(s)</b>`:""}</div></div><div class="r"><b>${fF(c.comptant)}</b></div></div>
  <div class="ligne"><div>Argent reçu sur les crédits</div><div class="r"><b>+ ${fF(c.credits)}</b></div></div>
  <div class="ligne"><div>Achats payés avec la caisse<div class="d">${c.ach.length?c.ach.map(m=>`${esc(prod(m.p).nom)} ${esc(fQ(m.u,prod(m.p).upc))} à ${esc(m.c||"?")} : ${fF(m.pa)}`).join("<br>"):"aucun"}</div></div><div class="r"><b style="color:var(--rouge)">− ${fF(c.achats)}</b></div></div></div>
@@ -719,7 +746,7 @@ function majHisto(){const l=filtreHisto(),v=l.filter(m=>estVente(m)&&!m.an).redu
  $("hl").innerHTML=l.length?l.slice(0,500).map(m=>ligneMvt(m,{date:1,type:1})).join("")+(l.length>500?`<p class="vide">Seules les 500 premières sont affichées. Réduisez la période ou exportez.</p>`:""):`<p class="vide">Aucune opération sur cette période.</p>`}
 
 // ===================================================== RAPPORTS (admin)
-function vRapport(){return `<section class="card">${periodeHTML("r","mois")}<button class="s" type="button" data-a="xrapport">Exporter</button></section>
+function vRapport(){return `<section class="card">${periodeHTML("r","mois")}<div class="outils"><button class="s" type="button" data-a="xrapport">Exporter</button><button class="s" type="button" data-a="bilan">Bilan du mois</button></div></section>
  <div class="cartes" id="rc" style="margin-top:12px"></div><div class="grille"><section class="card"><h3>Ventes par produit</h3><div id="rp"></div></section><section class="card"><h3>Ventes par jour</h3><div id="rj"></div></section></div>
  <section class="card" style="margin-top:12px"><h3>Bénéfice par article</h3><div id="rb"></div></section>`}
 function calcRapport(){const per=lirePer("r"),l=S.M.filter(m=>estVente(m)&&!m.an&&dans(m.d,per)),an=S.M.filter(m=>estVente(m)&&m.an&&dans(m.d,per));
@@ -737,6 +764,34 @@ function majRapport(){const R=calcRapport(),g=R.l.filter(m=>m.t==="G").reduce((a
  $("rp").innerHTML=R.pp.length?`<table><thead><tr><th>Produit</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Montant</th></tr></thead><tbody>${R.pp.map(x=>`<tr><td>${esc(x.p.nom)}</td><td class="n">${esc(fQ(x.g,x.p.upc))}</td><td class="n">${x.d} u</td><td class="n">${fF(x.ca)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`;
  $("rb").innerHTML=tableBenefices(R.B);
  $("rj").innerHTML=R.pj.length?`<table><thead><tr><th>Jour</th><th class="n">Gros</th><th class="n">Détail</th><th class="n">Total</th></tr></thead><tbody>${R.pj.map(([j,b])=>`<tr><td>${j}</td><td class="n">${fF(b.g)}</td><td class="n">${fF(b.d)}</td><td class="n">${fF(b.g+b.d)}</td></tr>`).join("")}</tbody></table>`:`<p class="vide">Aucune vente.</p>`}
+
+// Bilan du mois : un résumé en texte, à lire, partager (WhatsApp, e-mail…) ou garder
+const nomMois=mo=>{const t=new Date(mo+"-01T12:00:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
+function texteBilan(mo){const per=[mo+"-01",mo+"-31"],som=(l,f)=>l.reduce((s,x)=>s+f(x),0);
+ const l=S.M.filter(m=>estVente(m)&&!m.an&&dans(m.d,per)),an=S.M.filter(m=>estVente(m)&&m.an&&dans(m.d,per));
+ const g=som(l.filter(m=>m.t==="G"),m=>m.m),d=som(l.filter(m=>m.t==="D"),m=>m.m),B=benefices(l);
+ const ach=S.M.filter(m=>m.t==="E"&&!m.an&&m.pa>0&&dans(m.d,per)),cl=S.C.filter(k=>dans(k.d,per));
+ const man=som(cl.filter(k=>k.ecart<0),k=>-k.ecart),trop=som(cl.filter(k=>k.ecart>0),k=>k.ecart);
+ const kM=S.K.filter(k=>!k.an&&dans(k.d,per));let encK=0;for(const k of S.K){if(k.an)continue;for(const x of k.pay)if(!x.an&&dans(x.d,per)&&x.d!==k.d)encK+=x.m}
+ const pp=new Map();for(const m of l)pp.set(m.p,(pp.get(m.p)||0)+m.m);const top=[...pp].sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const aj=S.M.filter(m=>m.t==="A-"&&!m.an&&dans(m.d,per));
+ return [`${S.cfg.nom} : bilan de ${nomMois(mo)}`,"",
+  `Ventes : ${fF(g+d)} (${l.length} vente${l.length>1?"s":""})`,`  dont en gros : ${fF(g)}`,`  dont au détail : ${fF(d)}`,
+  an.length?`Ventes annulées : ${an.length} (${fF(som(an,m=>m.m))})`:"",
+  `Achats de marchandise : ${fF(som(ach,m=>m.pa))}`,`  dont payés avec la caisse : ${fF(som(ach.filter(m=>m.cs),m=>m.pa))}`,
+  `Bénéfice sur les ventes : ${fF(B.ben)}`+(B.inconnu?` (${fF(B.inconnu)} de ventes sans prix d'achat connu, non comptées)`:""),"",
+  `Clôtures de caisse : ${cl.length}`+(man?` · manques : ${fF(man)}`:"")+(trop?` · en trop : ${fF(trop)}`:""),
+  `Crédits accordés ce mois : ${kM.length} (${fF(som(kM,k=>k.total))})`,`Paiements de crédits reçus ce mois : ${fF(encK)}`,
+  `Reste à encaisser aujourd'hui (tous crédits) : ${fF(som(creditsOuverts(),resteK))}`,
+  aj.length?`Retraits de stock (casse, perte, inventaire) : ${aj.length} fois`:"","",
+  top.length?"Meilleures ventes :":"Aucune vente ce mois.",...top.map(([id,m],i)=>`  ${i+1}. ${prod(id).nom} : ${fF(m)}`),"",
+  `Fait le ${fDate(jour())} à ${maintenant().slice(11,16)}`].filter((x,i,a)=>x!==""||(a[i-1]!==""&&i>0)).join("\n")}
+async function bilanMois(){if(!admin())return;const mo0=jour().slice(0,7);
+ const r=await formulaire(`<h2>Bilan du mois</h2><label>Mois<input type="month" id="bm" value="${mo0}" max="${mo0}"></label>
+ <pre id="bmx" style="white-space:pre-wrap;font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px">${esc(texteBilan(mo0))}</pre>`,
+  ["Fermer","Partager / enregistrer"],(i,v)=>/^\d{4}-\d{2}$/.test(v.bm||"")?null:"Choisissez un mois (année-mois, ex. 2026-12).");
+ if(r.i!==1)return;const mo=r.v.bm;telecharger(`bilan_${mo}.txt`,texteBilan(mo),"text/plain")}
+document.addEventListener("input",e=>{if(e.target.id==="bm"&&/^\d{4}-\d{2}$/.test(e.target.value)&&$("bmx"))$("bmx").textContent=texteBilan(e.target.value)});
 
 // ===================================================== JOURNAL (admin)
 const JO={par:"",a:""};let etatJournal="";
@@ -786,9 +841,9 @@ function vParam(){return `<div class="grille"><section class="card"><h2>Dépôt<
  <button class="s" type="button" data-a="reset" data-v="ops">Effacer les opérations<br><span class="d">garder les produits, les prix et les mots de passe</span></button>
  <button class="s" type="button" data-a="reset" data-v="tout">Tout effacer<br><span class="d">comme une nouvelle installation</span></button>
  <p class="note">Mot de passe administrateur demandé. Une sauvegarde est faite automatiquement juste avant.</p></section></div>`}
-async function reinitialiser(mode){const tout=mode==="tout";
+async function reinitialiser(mode){const tout=mode==="tout",ko=creditsOuverts(),kTot=ko.reduce((s,k)=>s+resteK(k),0);
  const r=await formulaire(`<h2 style="color:var(--rouge)">${tout?"Tout effacer":"Effacer les opérations"}</h2>
- <p>${tout?"Produits, ventes, entrées, caisse, journal et mots de passe seront supprimés.\nL'application redemandera la première configuration.":"Toutes les ventes, entrées, ajustements, clôtures de caisse et le journal seront supprimés.\nLes produits, les prix, les codes-barres et les mots de passe sont gardés.\nLe stock de chaque produit repart à zéro (à refaire avec « Corriger »)."}</p>
+ <p>${tout?`Produits, ventes, entrées, caisse, crédits clients, journal et mots de passe seront supprimés.${ko.length?`\nATTENTION : ${ko.length} client(s) doivent encore ${fF(kTot)} : cette liste sera aussi effacée.`:""}\nL'application redemandera la première configuration.`:`Toutes les ventes, entrées, ajustements, clôtures de caisse et le journal seront supprimés.\nLes produits, les prix, les codes-barres et les mots de passe sont gardés.\nLe stock de chaque produit repart à zéro (à refaire avec « Corriger » ou « Inventaire »).\n\nCrédits clients : ${ko.length?`les ${ko.length} crédit(s) en cours (${fF(kTot)} à encaisser) sont GARDÉS`:"aucun crédit en cours"}. Les crédits soldés ou annulés sont effacés.`}</p>
  <p class="note">Une sauvegarde complète est faite juste avant l'effacement.</p>
  <label>Mot de passe administrateur<input id="rm" type="password" autocomplete="current-password"></label>
  <label>Écrivez EFFACER pour confirmer<input id="rk" autocomplete="off" autocapitalize="characters"></label>`,["Annuler","Effacer"],
@@ -807,7 +862,8 @@ async function reinitialiser(mode){const tout=mode==="tout";
    if(!await demander("La sauvegarde a-t-elle bien été enregistrée (partagée, téléchargée ou copiée) ?\n\nSi vous n'êtes pas sûr, répondez « Annuler » : rien ne sera effacé.","Oui, effacer"))return info("Rien n'a été effacé.");
    ou="dans les téléchargements (ou là où vous l'avez partagée)"}}
  if(tout){S=migrer(null);delete S._ancien;U=null}
- else{const seq=S.seq;S.M=[];S.C=[];S.J=[];S.K=[];S.seq=seq;await journal("RESET",`${nb} opérations effacées par l'administrateur. Sauvegarde avant effacement : ${nom}`)}
+ else{const seq=S.seq,garde=S.K.filter(ouvert);S.M=[];S.C=[];S.J=[];S.K=garde;S.seq=seq;S.cfg.debutCaisse=maintenant();
+  await journal("RESET",`${nb} opérations effacées par l'administrateur. Crédits en cours gardés : ${garde.length}${garde.length?" ("+fF(garde.reduce((s,k)=>s+resteK(k),0))+")":""}. Sauvegarde avant effacement : ${nom}`)}
  await sauver();onglet=tout?"vente":"stock";afficher();
  info(`Données effacées.\n\nSauvegarde faite juste avant :\n${nom}\n${ou}`)}
 async function changerMdp(role){const min=role==="admin"?6:4;
@@ -873,7 +929,7 @@ async function alertesAdmin(){etatJournal=await controleJournal();
  if(pg.length)l.push(`${pg.length} produit(s) créé(s) par le gérant (vérifiez les prix) :\n${pg.map(e=>"• "+e.x).join("\n")}`);
  if(l.length){const r=await formulaire(`<h2>Depuis votre dernière visite${depuis?" ("+depuis.slice(0,16)+")":""}</h2><p>${esc(l.join("\n\n"))}</p>`,["Fermer","Voir le journal"]);
   if(r.i===1){PER.j=bornes("tout");JO.a="!";JO.par="";onglet="journal";afficher()}}}
-async function deconnecter(raison){if(!U)return;await journal(raison?"VERROUILLAGE":"DECONNEXION",raison||ROLES[U]);U=null;await sauver();$("modal").classList.remove("on");afficher()}
+async function deconnecter(raison){if(!U)return;annulerBoite();await journal(raison?"VERROUILLAGE":"DECONNEXION",raison||ROLES[U]);U=null;await sauver();$("modal").classList.remove("on");afficher()}
 
 // ===================================================== navigation
 const ONGLETS=[["vente","Vente",vVente,majVente,1],["entree","Entrée",vEntree,majEntree,1],["stock","Stock",vStock,majStock,1],["caisse","Caisse",vCaisse,null,1],["credits","Crédits",vCredits,majCredits,1],
@@ -899,22 +955,22 @@ vue.addEventListener("change",e=>{const id=e.target.id;
  else if(["hdu","hau","ht","hp","hu","he"].includes(id))majHisto();
  else if(["rdu","rau"].includes(id))majRapport();
  else if(["jdu","jau","ju","ja"].includes(id))majJournal()});
-vue.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="lm")connexion();
+vue.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.id==="lm")uneFois(vue.querySelector('[data-a="login"]'),"login",connexion);
  else if(e.target.id==="vscan"){e.preventDefault();choisirParCode(e.target.value)}});
 vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
  if(a==="role"){roleChoisi=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);$("lm").focus()}
- else if(a==="login")connexion();else if(a==="oubli")oubli();else if(a==="init")initialiser();
+ else if(a==="login")uneFois(b,"login",connexion);else if(a==="oubli")oubli();else if(a==="init")uneFois(b,"init",initialiser);
  else if(!U)return;
  else if(a==="mode"){V.mode=b.dataset.v;const p=V.pid?prod(V.pid):null;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);
   $("vlq").textContent=V.mode==="gros"?"Nombre de colis":"Nombre d'unités";$("vlp").textContent=V.mode==="gros"?"Prix d'un colis":"Prix d'une unité";$("vx").value=p?prixDefaut(p):"";majVente()}
  else if(a==="qte"){let q=parseInt($("vq").value)||0;q=Math.max(1,q+Number(b.dataset.v));$("vq").value=q;majVente()}
- else if(a==="vendre")vendre();else if(a==="entree")entree();else if(a==="cloturer")cloturer();
+ else if(a==="vendre")uneFois(b,a,vendre);else if(a==="entree")uneFois(b,a,entree);else if(a==="cloturer")uneFois(b,a,cloturer);
  else if(a==="annuler")annuler(Number(b.dataset.id));
  else if(a==="pay"){V.pay=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);$("vcred").hidden=V.pay!=="credit";majVente();if(V.pay==="credit")$("kc").focus()}
  else if(a==="kf"){KR.f=b.dataset.v;for(const x of b.parentNode.children)x.classList.toggle("on",x===b);majCredits()}
- else if(a==="kpay")encaisser(Number(b.dataset.id));
+ else if(a==="kpay")uneFois(b,"kpay",()=>encaisser(Number(b.dataset.id)));
  else if(a==="kdet")detailsCredit(Number(b.dataset.id));
- else if(a==="ticket")imprimerTicket(Number(b.dataset.id));
+ else if(a==="ticket")uneFois(b,"ticket",()=>imprimerTicket(Number(b.dataset.id)));
  else if(a==="cam"){const c=await scanCamera();if(c)choisirParCode(c)}
  else if(a==="alertes")reglerAlertes();
  else if(a==="fiche")fiche(b.dataset.id?Number(b.dataset.id):null);
@@ -924,6 +980,8 @@ vue.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!
   if(code){const p=parCode(code);if(p)fiche(p.id);else fiche(null,code)}}
  else if(!admin())return;
  else if(a==="ajust")ajustement(b.dataset.v);
+ else if(a==="inventaire")uneFois(b,a,inventaire);
+ else if(a==="bilan")bilanMois();
   else if(a==="per"){const k=b.dataset.k;PER[k]=bornes(b.dataset.v);$(k+"du").value=PER[k][0];$(k+"au").value=PER[k][1];({h:majHisto,r:majRapport,j:majJournal})[k]()}
  else if(a==="xstock")csv(`stock_${jour()}.csv`,["Produit","Catégorie","Stock","Unités","Prix unité","Valeur","État"],etatStock().map(x=>[x.p.nom,x.p.cat,fQ(x.s,x.p.upc),x.s,x.p.prix,x.val,{ok:"OK",alerte:"Stock bas",rupture:"Rupture"}[x.e]]));
  else if(a==="xhisto")csv(`historique_${jour()}.csv`,["Date","Opération","Produit","Quantité","Montant","Prix d'achat payé","Payé avec la caisse","Par","Client/Lieu d'achat","Note","Annulée le","Annulée par","Motif"],filtreHisto().map(m=>{const p=prod(m.p);return[m.d.slice(0,16),TYPES[m.t],p.nom,estVente(m)?qteVente(m):fQ(m.u,p.upc),m.m,m.pa||"",m.t==="E"&&m.pa?(m.cs?"oui":"non"):"",ROLES[m.par]||m.par,m.c,m.n,m.an?m.an.d.slice(0,16):"",m.an?ROLES[m.an.par]||m.an.par:"",m.an?m.an.motif:""]}));
