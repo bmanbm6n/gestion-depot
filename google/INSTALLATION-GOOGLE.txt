@@ -8,7 +8,7 @@ Ce que ça fait :
    chaque opération, toutes les 2 heures et avec « Sauvegarder ».
    Le lendemain, un nouveau fichier est créé.
  - Chaque jour vers 10 h (heure du Mali), un e-mail arrive sur
-   yamadoubass@gmail.com avec les clients qui doivent encore de l'argent
+   votre adresse Gmail avec les clients qui doivent encore de l'argent
    (et un SMS sur le votre numéro (TELEPHONE_PATRON dans Code.gs) une fois Orange configuré).
  - C'est gratuit (sauf les SMS Orange). Le script tourne dans VOTRE compte.
 
@@ -17,7 +17,7 @@ Ce que ça fait :
 
 1) CRÉER LE SCRIPT
 ------------------
- a. Ouvrir  https://script.google.com  connecté avec yamadoubass@gmail.com.
+ a. Ouvrir  https://script.google.com  connecté avec votre adresse Gmail.
  b. « Nouveau projet ». En haut à gauche, renommer : Pont Yo Beidy
  c. Effacer tout le texte de l'éditeur, puis coller TOUT le contenu du
     fichier  Code.gs . Cliquer sur l'icône « Enregistrer » (disquette).
@@ -64,7 +64,7 @@ Sur le PC, sur le téléphone (APK ou en ligne)... sur CHAQUE appareil :
  a. Dans Yo Beidy, faire une vente avec « Paiement partiel » (même un test).
  b. Attendre 1 minute (l'appareil envoie les crédits à Google).
  c. Dans script.google.com, choisir la fonction  testerRappel  > Exécuter.
- d. L'e-mail « … crédit(s) à encaisser » arrive sur yamadoubass@gmail.com.
+ d. L'e-mail « … crédit(s) à encaisser » arrive sur votre adresse Gmail.
  Ensuite, il arrive tout seul chaque jour vers 10 h, tant qu'un client doit
  de l'argent. (S'il n'y a aucun crédit, pas d'e-mail.)
 

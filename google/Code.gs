@@ -20,7 +20,7 @@
 // Destinataire des rappels (modifiable ici)
 var VERSION_PONT = 5;   // 3 : un fichier par appareil et par jour (jour_…), données compressées ; 4 : deux appareils ne peuvent plus avoir le même nom
                         // 5 : appareils sans sauvegarde depuis 7 jours ignorés, e-mail « tout va bien » le lundi, fonction oublierAppareils
-var EMAIL_DESTINATAIRE = 'yamadoubass@gmail.com';
+var EMAIL_DESTINATAIRE = 'VOTRE_EMAIL@gmail.com';   // <- votre adresse Gmail (non publiée sur GitHub)
 // Numéro qui reçoit le SMS de rappel des crédits
 var TELEPHONE_PATRON = '+223 XX XX XX XX';   // <- votre numéro (non publié sur GitHub)
 

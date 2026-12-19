@@ -20,7 +20,7 @@ CRÉDITS CLIENTS ET GOOGLE DRIVE (nouveau)
    imprimable). Les retards sont en rouge. La caisse compte seulement
    l'argent réellement reçu.
  - Rappel des crédits : dans l'application à chaque connexion puis toutes les 6 h ; par e-mail chaque jour vers 10 h
-   (yamadoubass@gmail.com) et SMS grâce au « pont Google ».
+   (votre adresse Gmail) et SMS grâce au « pont Google ».
  - Google Drive : UN fichier par appareil et par jour,
    « jour_<appareil>_<date>.json ». Il est mis à jour après chaque opération
    (vente, entrée, crédit… 20 s après), toutes les 2 heures et avec le bouton
